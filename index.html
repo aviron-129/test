@@ -1,0 +1,178 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>iPad Pro & iPhone 17</title>
+  <link rel="stylesheet" href="styles.css?v=19" />
+</head>
+<body>
+  <header class="local-nav" data-nav>
+    <a class="product" href="#ipad">iPad Pro</a>
+    <nav>
+      <a href="#ipad">iPad</a>
+      <a href="#highlights">Highlights</a>
+      <a href="#iphone">iPhone</a>
+      <a class="buy" href="#buy">Buy</a>
+    </nav>
+  </header>
+
+  <!-- ===== iPad Pro ===== -->
+  <section class="zone-ipad" id="ipad">
+    <section class="hero" id="overview">
+      <div class="hero-visual">
+        <img src="assets/ipad-hero-device.jpg?v=3" alt="iPad Pro" />
+      </div>
+      <div class="hero-cta">
+        <a class="buy-lg" id="buy" href="#highlights">Buy</a>
+        <p class="price">From $1199 or $99.91/mo. for 12 mo.<sup>*</sup></p>
+      </div>
+    </section>
+
+    <section class="highlights reveal" id="highlights">
+      <h2>Get the highlights.</h2>
+      <div class="carousel" data-carousel>
+        <div class="track" data-track>
+          <article class="slide is-active">
+            <img src="assets/ipad-slide-1.jpg" alt="Creative app on iPad" />
+          </article>
+          <article class="slide">
+            <img src="assets/ipad-slide-2.jpg" alt="iPadOS multitasking" />
+            <p class="caption"><strong>iPadOS 26. Powerfully redesigned.</strong><br />Game-changing capabilities.</p>
+          </article>
+          <article class="slide">
+            <img src="assets/ipad-slide-3.jpg" alt="Apple Intelligence on iPad" />
+            <p class="caption">Do more with Apple Intelligence** — from Image Wand to Live Translation.<sup>1</sup></p>
+          </article>
+          <article class="slide">
+            <img src="assets/ipad-card-1.jpg" alt="iPad highlight" />
+          </article>
+        </div>
+        <div class="controls">
+          <div class="dots" data-dots></div>
+          <button class="play" type="button" data-play aria-label="Pause carousel"></button>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ===== iPhone 17 ===== -->
+  <section class="zone-iphone" id="iphone" data-iphone-zone>
+    <div class="iphone-nav reveal">
+      <span>iPhone 17</span>
+    </div>
+
+    <section class="design reveal">
+      <div class="media-card">
+        <img src="assets/iphone-design-hero.jpg" alt="iPhone design detail" />
+      </div>
+      <div class="copy">
+        <p class="kicker">Design.</p>
+        <h2 class="gradient-title">Even more delightful.<br />Even more durable.</h2>
+        <p class="body">
+          Meet the new iPhone 17. Designed with contoured edges, thinner borders, and durable materials like Ceramic Shield 2 on the front, it <strong>looks — and stays — beautiful.</strong>
+          You can see and do more of everything you love on a 6.3-inch Super Retina XDR display. And enjoy <strong>smoother scrolling and more immersive gaming with ProMotion</strong>, with an adaptive refresh rate up to 120Hz.
+          <a class="spin" href="#spin">Take it for a spin.</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="spin-section reveal" id="spin">
+      <div class="spin-card" data-explorer>
+        <div class="explorer">
+          <div class="nav-arrows">
+            <button type="button" data-prev aria-label="Previous feature">⌃</button>
+            <button type="button" data-next aria-label="Next feature">⌄</button>
+          </div>
+          <div class="features" data-features>
+            <div class="feature-row">
+              <button class="pill" type="button" data-feature="colors">
+                <span class="swatch" data-active-swatch></span>
+                Colors
+              </button>
+              <div class="panel" data-panel="colors">
+                <div class="panel-inner">
+                  <p><strong>Colors.</strong> Choose from four gorgeous finishes.</p>
+                  <p class="note" data-color-note>iPhone 17 shown in Lavender.</p>
+                  <div class="swatches" data-swatches>
+                    <button type="button" class="is-selected" data-color="lavender" style="--c:#d7c6e0" aria-label="Lavender"></button>
+                    <button type="button" data-color="sage" style="--c:#b7c4a4" aria-label="Sage"></button>
+                    <button type="button" data-color="mist" style="--c:#a9c0d4" aria-label="Mist Blue"></button>
+                    <button type="button" data-color="white" style="--c:#f2f2f2" aria-label="White"></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="feature-row">
+              <button class="pill" type="button" data-feature="display">
+                <span class="plus">+</span> Display
+              </button>
+              <div class="panel" data-panel="display">
+                <div class="panel-inner">
+                  <p><strong>Display.</strong> 6.3-inch Super Retina XDR. Our best ever. 3000 nits peak brightness.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="feature-row">
+              <button class="pill" type="button" data-feature="ceramic">
+                <span class="plus">+</span> Ceramic Shield 2 front
+              </button>
+              <div class="panel" data-panel="ceramic">
+                <div class="panel-inner">
+                  <p><strong>Ceramic Shield 2 front.</strong> Tougher than any smartphone glass with 3x better scratch resistance.<sup>1</sup></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="feature-row">
+              <button class="pill" type="button" data-feature="camera">
+                <span class="plus">+</span> Camera Control
+              </button>
+              <div class="panel" data-panel="camera">
+                <div class="panel-inner">
+                  <p><strong>Camera Control.</strong> Instantly take a photo, record video, adjust settings, and more. So you never miss a moment.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="feature-row">
+              <button class="pill" type="button" data-feature="action">
+                <span class="plus">+</span> Action button
+              </button>
+              <div class="panel" data-panel="action">
+                <div class="panel-inner">
+                  <p><strong>Action button.</strong> A customizable button for the things you do most.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="feature-row">
+              <button class="pill" type="button" data-feature="island">
+                <span class="plus">+</span> Dynamic Island
+              </button>
+              <div class="panel" data-panel="island">
+                <div class="panel-inner">
+                  <p><strong>Dynamic Island.</strong> Live Activities and alerts, right up top.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="stage">
+          <img class="stage-img is-active" data-stage-a src="assets/iphone-angle-lavender.jpg?v=8" alt="iPhone 17" />
+          <img class="stage-img" data-stage-b src="assets/iphone-angle-lavender.jpg?v=8" alt="" aria-hidden="true" />
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <footer class="site-foot">
+    <span>iPad Pro · iPhone 17</span>
+    <a href="#ipad">Back to top</a>
+  </footer>
+
+  <script src="app.js?v=16"></script>
+</body>
+</html>
