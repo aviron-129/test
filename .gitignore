@@ -4,3 +4,9 @@ Thumbs.db
 *.log
 .vscode/
 .idea/
+.vercel
+.vercel-out/
+фотки/
+заказ/
+*.pyc
+__pycache__/

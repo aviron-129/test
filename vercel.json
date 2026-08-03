@@ -1,0 +1,6 @@
+{
+  "version": 2,
+  "buildCommand": "node -e \"const{cpSync,rmSync,mkdirSync,readdirSync,statSync}=require('fs');const{join}=require('path');const out='.vercel-out';try{rmSync(out,{recursive:true})}catch(e){}mkdirSync(out,{recursive:true});cpSync('combined',out,{recursive:true});\"",
+  "outputDirectory": ".vercel-out",
+  "cleanUrls": true
+}
