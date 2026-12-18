@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ c.t.get("departments-title") }}{% endblock %}
+{% block content %}
+<section class="stack">
+<div class="title-row"><h1>{{ c.t.get("departments-title") }}</h1>
+<span class="muted">{{ c.t.n("count-departments", rows.len()) }}, {{ c.t.n("count-teachers", total_teachers) }}, {{ c.t.n("count-students", total_students) }}</span></div>
+{% if rows.is_empty() %}
+<div class="empty"><strong>{{ c.t.get("departments-empty") }}</strong><p class="muted">{{ c.t.get("departments-empty-hint") }}</p></div>
+{% else %}
+<div class="tbl-scroll"><table class="t">
+<thead><tr><th scope="col">{{ c.t.get("col-department") }}</th><th scope="col">{{ c.t.get("col-heads") }}</th><th scope="col" class="r">{{ c.t.get("col-teachers") }}</th><th scope="col" class="r">{{ c.t.get("col-students") }}</th></tr></thead>
+<tbody>
+{% for d in rows %}
+<tr>
+<td><a href="/departments/{{ d.id }}" class="strong">{{ d.name }}</a> <span class="muted code small">{{ d.code }}</span></td>
+<td data-l="{{ c.t.get("col-heads") }}">{% if d.heads.is_empty() %}<span class="warn">{{ c.t.get("no-heads") }}</span>{% endif %}{% for (name, login) in d.heads %}<div>{{ name }} <span class="code small muted">{{ login }}</span></div>{% endfor %}</td>
+<td class="num r" data-l="{{ c.t.get("col-teachers") }}">{{ d.teachers }}</td>
+<td class="num r" data-l="{{ c.t.get("col-students") }}">{{ d.students }}</td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+</section>
+<form method="post" action="/admin/departments" class="panel form-grid">
+<input type="hidden" name="_csrf" value="{{ c.csrf }}">
+<h2 class="span-all">{{ c.t.get("department-new") }}</h2>
+<div class="fld grow2"><label for="dn">{{ c.t.get("department-name-ru") }}</label><input id="dn" name="name_ru" required maxlength="200"></div>
+<div class="fld"><label for="dc">{{ c.t.get("department-code") }}</label><input id="dc" name="code" required maxlength="16" class="code" aria-describedby="dc-hint"><span class="hint" id="dc-hint">{{ c.t.get("department-code-hint") }}</span></div>
+<div class="fld grow2"><label for="duz">{{ c.t.get("department-name-uz") }} <span class="opt">{{ c.t.get("optional") }}</span></label><input id="duz" name="name_uz" maxlength="200"></div>
+<div class="fld grow2"><label for="den">{{ c.t.get("department-name-en") }} <span class="opt">{{ c.t.get("optional") }}</span></label><input id="den" name="name_en" maxlength="200"></div>
+<div class="fld grow2"><label for="hn">{{ c.t.get("department-head-fio") }}</label><input id="hn" name="head_fio" required placeholder="{{ c.t.get("fio-placeholder") }}"></div>
+<div class="span-all"><button type="submit" class="btn btn-p">{{ c.t.get("department-create") }}</button></div>
+</form>
+{% endblock %}

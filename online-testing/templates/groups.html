@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ c.t.get("groups-title") }}{% endblock %}
+{% block content %}
+<h1>{{ c.t.get("groups-title") }}</h1>
+{% if mine.is_empty() %}
+<div class="empty"><strong>{{ c.t.get("groups-empty") }}</strong><p class="muted">{{ c.t.get("groups-empty-hint") }}</p></div>
+{% else %}
+<ul class="list">
+{% for g in mine %}<li><a href="/groups/{{ g.id }}"><strong>{{ g.name }}</strong><span class="muted small">{{ g.owner }}</span></a><span class="num muted">{{ c.t.n("count-students", g.students) }}</span></li>{% endfor %}
+</ul>
+{% endif %}
+{% if can_create %}
+<form method="post" action="/groups" class="panel form-row">
+<input type="hidden" name="_csrf" value="{{ c.csrf }}">
+<div class="fld"><label for="gn">{{ c.t.get("group-new-name") }}</label><input id="gn" name="name" required maxlength="64" placeholder="ЗФ-21"></div>
+<button type="submit" class="btn btn-p">{{ c.t.get("group-create") }}</button>
+</form>
+{% endif %}
+{% if !others.is_empty() %}
+<section class="stack">
+<h2>{{ c.t.get("groups-others") }}</h2>
+<ul class="list">
+{% for g in others %}<li><a href="/groups/{{ g.id }}"><strong>{{ g.name }}</strong><span class="muted small">{{ g.owner }}</span></a><span class="num muted">{{ c.t.n("count-students", g.students) }}</span></li>{% endfor %}
+</ul>
+</section>
+{% endif %}
+{% endblock %}

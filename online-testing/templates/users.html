@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="get" action="/users" class="filters">
+<div class="fld grow2"><label for="q">{{ c.t.get("search-label") }}</label><input id="q" name="q" type="search" value="{{ q }}" placeholder="{{ c.t.get("search-placeholder") }}"></div>
+{% if !filters.is_empty() %}
+<fieldset class="seg"><legend>{{ c.t.get("col-role") }}</legend>
+{% for f in filters %}<label class="seg-item"><input type="radio" name="role" value="{{ f.code }}"{% if f.on %} checked{% endif %}><span>{{ f.label }}</span></label>{% endfor %}
+</fieldset>
+{% endif %}
+<button type="submit" class="btn">{{ c.t.get("search-submit") }}</button>
+</form>
+{% if rows.is_empty() %}
+<div class="empty">
+{% if q.is_empty() %}<strong>{{ c.t.get("users-empty") }}</strong>{% else %}<strong>{{ c.t.a("users-empty-query", "q", q) }}</strong>
+<p class="muted">{{ c.t.get("users-empty-query-hint") }} <a href="/users">{{ c.t.get("search-reset") }}</a></p>{% endif %}
+</div>
+{% else %}
+<div class="tbl-scroll"><table class="t">
+<thead><tr><th scope="col">{{ c.t.get("col-name") }}</th><th scope="col">{{ c.t.get("login-label") }}</th><th scope="col">{{ c.t.get("col-role") }}</th><th scope="col">{{ c.t.get("col-place") }}</th><th scope="col">{{ c.t.get("col-last-login") }}</th><th scope="col"><span class="sr">{{ c.t.get("col-actions") }}</span></th></tr></thead>
+<tbody>
+{% for p in rows %}
+<tr{% if !p.active %} class="blocked"{% endif %}><td>{{ p.name }}{% if !p.active %} <span class="tag">{{ c.t.get("status-blocked") }}</span>{% endif %}</td><td class="code" data-l="{{ c.t.get("login-label") }}">{{ p.login }}</td><td data-l="{{ c.t.get("col-role") }}">{{ p.role_label }}</td><td data-l="{{ c.t.get("col-place") }}">{{ p.place }}</td><td class="num" data-l="{{ c.t.get("col-last-login") }}">{% include "last_login.html" %}</td><td class="r"><div class="row-actions">{% include "person_actions.html" %}</div></td></tr>
+{% endfor %}
+</tbody></table></div>
+{% if let Some(n) = next %}<p><a class="btn" href="/users?q={{ q|urlencode }}&amp;role={{ role }}&amp;after={{ n }}">{{ c.t.get("next-page") }}</a></p>{% endif %}
+{% endif %}
+<p class="muted small">{{ c.t.get("reset-rule") }}</p>
+{% endblock %}
