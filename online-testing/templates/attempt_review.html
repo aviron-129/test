@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ student }} · {{ no }}{% endblock %}
+{% block content %}
+<div class="title-row"><h1>{{ student }}</h1><span class="muted"><a href="/assignments/{{ assignment }}">{{ c.t.get("att-back") }}</a> · {{ c.t.a("res-attempt", "n", no.to_string().as_str()) }}</span></div>
+<dl class="facts">
+<dt>{{ c.t.get("att-status") }}</dt><dd>{{ c.t.get(format!("att-st-{}", self.status).as_str()) }}</dd>
+<dt>{{ c.t.get("att-score") }}</dt><dd class="num">{{ score }} / {{ max }}</dd>
+<dt>{{ c.t.get("att-device") }}</dt><dd>{{ c.t.get(format!("dev-{}", self.device).as_str()) }}</dd>
+<dt>{{ c.t.get("att-violations") }}</dt><dd{% if summary.4 %} class="err-text"{% endif %}>{{ c.t.a2("att-viol-line", "f", summary.0.to_string().as_str(), "s", summary.1.to_string().as_str()) }}; {{ c.t.a2("att-viol-line2", "b", summary.2.to_string().as_str(), "x", summary.3.to_string().as_str()) }}</dd>
+</dl>
+<section class="stack"><h2>{{ c.t.get("att-answers") }}</h2>
+{% for i in items %}
+<article class="panel q-paper review-item">
+<div class="title-row"><strong>{{ i.n }}.</strong> <span class="muted small">{{ self.kind_label(i.kind) }}</span><span class="review-score num{% if i.pending %} muted{% endif %}">{% if i.pending %}{{ c.t.get("my-pending") }}{% else %}{{ i.score }} / {{ i.max }}{% endif %}</span></div>
+<div class="q-stem">{{ i.stem|safe }}</div>
+{% if !i.options.is_empty() %}<ul class="q-view-opts review-opts">{% for o in i.options %}<li{% if o.2 %} class="q-ok"{% endif %}><strong>{{ o.0 }}</strong> {{ o.1|safe }}</li>{% endfor %}</ul>{% endif %}
+<p><strong>{{ c.t.get("att-given") }}:</strong> <span class="code">{% if i.answer.is_empty() %}—{% else %}{{ i.answer }}{% endif %}</span></p>
+<p class="muted"><strong>{{ c.t.get("att-key") }}:</strong> <span class="code">{{ i.correct }}</span></p>
+</article>
+{% endfor %}
+</section>
+<section class="stack"><h2>{{ c.t.get("att-log") }}</h2>
+<div class="tbl-scroll"><table class="t">
+<thead><tr><th scope="col">{{ c.t.get("att-at") }}</th><th scope="col">{{ c.t.get("att-event") }}</th><th scope="col">{{ c.t.get("att-q") }}</th><th scope="col">{{ c.t.get("att-duration") }}</th><th scope="col">{{ c.t.get("att-detail") }}</th></tr></thead>
+<tbody>{% for e in events %}<tr><td class="num">{{ e.at }}</td><td data-l="{{ c.t.get("att-event") }}">{{ self.event_label(e.kind) }}</td><td class="num" data-l="{{ c.t.get("att-q") }}">{{ e.pos }}</td><td class="num" data-l="{{ c.t.get("att-duration") }}">{{ e.duration }}</td><td data-l="{{ c.t.get("att-detail") }}">{{ e.detail }}</td></tr>{% endfor %}</tbody>
+</table></div>
+</section>
+{% endblock %}

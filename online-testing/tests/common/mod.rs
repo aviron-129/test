@@ -251,6 +251,21 @@ impl Client {
         self.post_raw(path, &f, &[]).await
     }
 
+    /// POST JSON с CSRF в заголовке, как делает страница теста.
+    pub async fn post_json(&mut self, path: &str, json: &str) -> Resp {
+        if self.csrf.is_none() && self.cookie.is_some() {
+            self.get("/profile").await;
+        }
+        let csrf = self.csrf.clone().unwrap_or_default();
+        let req = self
+            .base("POST", path)
+            .header(header::CONTENT_TYPE, "application/json")
+            .header("x-csrf", csrf)
+            .body(Body::from(json.to_owned()))
+            .unwrap();
+        self.send(req).await
+    }
+
     /// POST multipart-формы с файлом; CSRF подставляется первым полем.
     pub async fn post_file(&mut self, path: &str, fields: &[(&str, &str)], filename: &str, data: &[u8]) -> Resp {
         if self.csrf.is_none() && self.cookie.is_some() {

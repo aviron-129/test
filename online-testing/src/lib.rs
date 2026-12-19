@@ -10,6 +10,7 @@ pub mod i18n;
 pub mod import;
 pub mod mathjax;
 pub mod question;
+pub mod testing;
 pub mod security;
 pub mod text;
 pub mod web;
@@ -22,7 +23,7 @@ use crate::auth::LoginLimiter;
 use crate::db::Db;
 
 /// Меняется вместе со статикой, чтобы браузер не держал старый CSS из кэша.
-pub const STATIC_VERSION: &str = "3";
+pub const STATIC_VERSION: &str = "4";
 
 pub fn now_ms() -> i64 {
     std::time::SystemTime::now()
@@ -116,6 +117,22 @@ impl AppState {
             .expect("flash poisoned")
             .retain(|_, (t, _)| t.elapsed() < FLASH_TTL);
     }
+}
+
+/// Раз в 10 с: попытки с истёкшим сроком закрываются, разрывы связи пишутся
+/// в журнал (03-screens-api.md, «Фоновые задачи»).
+pub fn spawn_attempt_sweeper(state: Arc<AppState>) {
+    tokio::spawn(async move {
+        let mut tick = tokio::time::interval(Duration::from_secs(10));
+        loop {
+            tick.tick().await;
+            match state.db.write(|tx| testing::sweep(tx, now_ms())).await {
+                Ok((0, 0)) => {}
+                Ok((expired, lost)) => tracing::info!(expired, lost, "попытки: сроки и разрывы связи"),
+                Err(e) => tracing::error!(error = ?e, "проверка сроков попыток не удалась"),
+            }
+        }
+    });
 }
 
 /// Фоновая уборка: просроченные сессии, старые счётчики входа, сообщения.

@@ -5,6 +5,8 @@ mod audit;
 mod auth_pages;
 mod groups;
 mod bank;
+mod take;
+mod tests;
 mod import;
 mod subjects;
 mod users;
@@ -87,7 +89,31 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/import/file/{file}", get(import::download))
         .route("/import/{token}", get(import::map_page))
         .route("/import/{token}/commit", post(import::commit))
-        .route("/tests", get(student_home))
+        .route("/tests", get(tests::list_handler).post(tests::create))
+        .route("/tests/{id}", get(tests::page).post(tests::update))
+        .route("/tests/{id}/items", post(tests::add_item))
+        .route("/test-items/{id}", post(tests::item_action))
+        .route("/tests/{id}/publish", post(tests::publish))
+        .route("/tests/{id}/copy", post(tests::copy))
+        .route("/tests/{id}/archive", post(tests::archive))
+        .route("/tests/{id}/assign", post(tests::assign))
+        .route("/assignments/{id}", get(tests::assignment_page))
+        .route("/assignments/{id}/close", post(tests::close_assignment))
+        .route("/attempts/{id}", get(take::review))
+        .route("/take/{id}", get(take::take_page))
+        .route("/take/{id}/start", post(take::start))
+        .route("/attempt/{id}", get(take::attempt_page))
+        .route("/attempt/{id}/state", get(take::attempt_state))
+        .route("/attempt/{id}/q/{file}", get(take::question_image))
+        .route("/attempt/{id}/answer", post(take::answer))
+        .route("/attempt/{id}/heartbeat", post(take::heartbeat))
+        .route("/attempt/{id}/submit", post(take::submit))
+        .route("/attempt/{id}/tex", post(take::formula_preview))
+        .route(
+            "/attempt/{id}/photo",
+            post(take::upload_photo).layer(axum::extract::DefaultBodyLimit::max(6 * 1024 * 1024)),
+        )
+        .route("/attempt/{id}/result", get(take::result))
         .route("/audit", get(audit::page))
         .route("/static/{*path}", get(static_file))
         .route("/brand/emblem.svg", get(emblem))
@@ -230,6 +256,7 @@ pub fn ctx(state: &AppState, auth: &Auth, path: &str) -> Ctx {
                 nav.push((format!("/departments/{d}"), "nav-department"));
                 nav.push((format!("/departments/{d}/subjects"), "nav-subjects"));
                 nav.push(("/bank".into(), "nav-bank"));
+                nav.push(("/tests".into(), "nav-tests"));
             }
             nav.push(("/groups".into(), "nav-groups"));
             nav.push(("/users".into(), "nav-people"));
@@ -241,6 +268,7 @@ pub fn ctx(state: &AppState, auth: &Auth, path: &str) -> Ctx {
             if let Some(d) = u.department_id {
                 nav.push((format!("/departments/{d}/subjects"), "nav-subjects"));
                 nav.push(("/bank".into(), "nav-bank"));
+                nav.push(("/tests".into(), "nav-tests"));
             }
         }
         Role::Student => nav.push(("/tests".into(), "nav-tests")),
@@ -471,37 +499,6 @@ async fn healthz(State(state): State<Arc<AppState>>) -> Response {
     }
 }
 
-#[derive(Template)]
-#[template(path = "student_home.html")]
-struct StudentHome {
-    c: Ctx,
-    groups: Vec<String>,
-}
-
-async fn student_home(State(state): State<Arc<AppState>>, auth: Auth) -> AppResult<Response> {
-    if auth.user.role != Role::Student {
-        return Err(AppError::NotFound);
-    }
-    let uid = auth.user.id;
-    let groups = state
-        .db
-        .read(move |c| {
-            let mut st = c.prepare_cached(
-                "SELECT g.name FROM group_students gs JOIN groups g ON g.id = gs.group_id
-                 WHERE gs.student_id = ?1 AND g.status = 'active' ORDER BY g.name",
-            )?;
-            let v = st
-                .query_map([uid], |r| r.get::<_, String>(0))?
-                .collect::<Result<Vec<_>, _>>()?;
-            Ok(v)
-        })
-        .await?;
-    render(&StudentHome {
-        c: ctx(&state, &auth, "/tests"),
-        groups,
-    })
-}
-
 // ---------------------------------------------------------------------------
 // Статика: вкомпилирована в бинарник, кэшируется надолго (адрес с ?v=).
 // ---------------------------------------------------------------------------
@@ -522,6 +519,11 @@ const ASSETS: &[Asset] = &[
         path: "app.js",
         mime: "text/javascript; charset=utf-8",
         body: include_bytes!("../../static/app.js"),
+    },
+    Asset {
+        path: "test.js",
+        mime: "text/javascript; charset=utf-8",
+        body: include_bytes!("../../static/test.js"),
     },
     Asset {
         path: "fonts/nunito-latin.woff2",

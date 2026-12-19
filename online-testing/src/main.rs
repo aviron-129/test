@@ -15,7 +15,7 @@ use zaochka_test::db::Db;
 use zaochka_test::error::AppError;
 use zaochka_test::security::{generate_password, hash_password_sync};
 use zaochka_test::text::{normalize_login, parse_fio};
-use zaochka_test::{AppState, Config, now_ms, spawn_housekeeping, web};
+use zaochka_test::{AppState, Config, now_ms, spawn_attempt_sweeper, spawn_housekeeping, web};
 
 const USAGE: &str = "Использование:
   zaochka-test serve [--db data/app.db] [--addr 127.0.0.1:8080] [--secure-cookies] [--emblem файл.svg]
@@ -133,6 +133,7 @@ fn serve(args: Args) -> Result<(), String> {
         .map_err(|e| e.to_string())?;
     rt.block_on(async move {
         spawn_housekeeping(state.clone());
+        spawn_attempt_sweeper(state.clone());
         let app = web::router(state).into_make_service_with_connect_info::<SocketAddr>();
         let listener = tokio::net::TcpListener::bind(args.addr)
             .await

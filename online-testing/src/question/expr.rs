@@ -258,6 +258,73 @@ impl Expr {
     }
 }
 
+impl Expr {
+    /// Запись в LaTeX для предпросмотра ответа студента.
+    pub fn to_tex(&self) -> String {
+        self.tex(0)
+    }
+
+    fn prec(&self) -> u8 {
+        match self {
+            Expr::Bin(Op::Add | Op::Sub, ..) => 1,
+            Expr::Bin(Op::Mul | Op::Div, ..) => 2,
+            Expr::Neg(_) => 3,
+            Expr::Bin(Op::Pow, ..) => 4,
+            _ => 5,
+        }
+    }
+
+    fn tex(&self, min: u8) -> String {
+        let s = match self {
+            Expr::Num(x) => {
+                if (*x - std::f64::consts::PI).abs() < 1e-15 {
+                    "\\pi".to_owned()
+                } else if (*x - std::f64::consts::E).abs() < 1e-15 {
+                    "e".to_owned()
+                } else {
+                    super::fmt_num(*x).replace(',', "{,}")
+                }
+            }
+            Expr::Var(v) if v.chars().count() > 1 => format!("\\mathit{{{v}}}"),
+            Expr::Var(v) => v.clone(),
+            Expr::Neg(a) => format!("-{}", a.tex(3)),
+            Expr::Call(f, a) => {
+                let arg = a.tex(0);
+                match f {
+                    Func::Sqrt => format!("\\sqrt{{{arg}}}"),
+                    Func::Abs => format!("\\left|{arg}\\right|"),
+                    Func::Exp => format!("e^{{{arg}}}"),
+                    _ => {
+                        let name = match f {
+                            Func::Sin => "\\sin",
+                            Func::Cos => "\\cos",
+                            Func::Tan => "\\operatorname{tg}",
+                            Func::Asin => "\\arcsin",
+                            Func::Acos => "\\arccos",
+                            Func::Atan => "\\operatorname{arctg}",
+                            Func::Ln => "\\ln",
+                            _ => "\\lg",
+                        };
+                        format!("{name}\\left({arg}\\right)")
+                    }
+                }
+            }
+            Expr::Bin(Op::Div, a, b) => format!("\\frac{{{}}}{{{}}}", a.tex(0), b.tex(0)),
+            Expr::Bin(Op::Pow, a, b) => format!("{{{}}}^{{{}}}", a.tex(5), b.tex(0)),
+            Expr::Bin(op, a, b) => {
+                let p = self.prec();
+                let sign = match op {
+                    Op::Add => " + ",
+                    Op::Sub => " - ",
+                    _ => " \\cdot ",
+                };
+                format!("{}{sign}{}", a.tex(p), b.tex(p + 1))
+            }
+        };
+        if self.prec() < min { format!("\\left({s}\\right)") } else { s }
+    }
+}
+
 /// Совпадение двух чисел с допуском: абсолютным или в долях (0,01 = 1 %).
 pub fn close(got: f64, want: f64, tol_abs: f64, tol_rel: f64) -> bool {
     if !got.is_finite() || !want.is_finite() {

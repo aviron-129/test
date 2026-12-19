@@ -141,6 +141,34 @@ pub fn format_utc(ms: i64) -> String {
 }
 
 /// Алгоритм Говарда Хиннанта: дни от 1970-01-01 в григорианскую дату.
+/// Время из поля `datetime-local` («2026-12-20T09:30») и смещения часового
+/// пояса браузера в минутах (`Date.getTimezoneOffset`, для Ташкента −300).
+pub fn parse_local_datetime(s: &str, tz_offset_min: i64) -> Option<i64> {
+    let (d, t) = s.trim().split_once('T')?;
+    let mut dp = d.split('-').map(|x| x.parse::<i64>().ok());
+    let (y, m, day) = (dp.next()??, dp.next()??, dp.next()??);
+    let mut tp = t.split(':').map(|x| x.parse::<i64>().ok());
+    let (hh, mm) = (tp.next()??, tp.next()??);
+    if !(2000..=2100).contains(&y) || !(1..=12).contains(&m) || !(1..=31).contains(&day) || !(0..24).contains(&hh) || !(0..60).contains(&mm) {
+        return None;
+    }
+    let days = days_from_civil(y, m as u32, day as u32);
+    if civil_from_days(days) != (y, m as u32, day as u32) {
+        return None;
+    }
+    Some(((days * 86_400 + hh * 3600 + mm * 60) + tz_offset_min.clamp(-900, 900) * 60) * 1000)
+}
+
+fn days_from_civil(y: i64, m: u32, d: u32) -> i64 {
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = y.div_euclid(400);
+    let yoe = y.rem_euclid(400);
+    let mp = if m > 2 { m - 3 } else { m + 9 } as i64;
+    let doy = (153 * mp + 2) / 5 + d as i64 - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146_097 + doe - 719_468
+}
+
 fn civil_from_days(z: i64) -> (i64, u32, u32) {
     let z = z + 719_468;
     let era = z.div_euclid(146_097);
@@ -157,6 +185,15 @@ fn civil_from_days(z: i64) -> (i64, u32, u32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn local_datetime() {
+        // 20.12.2026 09:30 в Ташкенте (UTC+5) = 04:30 UTC.
+        let ms = parse_local_datetime("2026-12-20T09:30", -300).unwrap();
+        assert_eq!(format_utc(ms), "20.12.2026 04:30 UTC");
+        assert_eq!(parse_local_datetime("2026-02-30T09:30", 0), None);
+        assert_eq!(parse_local_datetime("вчера", 0), None);
+    }
 
     #[test]
     fn fio_parsing() {

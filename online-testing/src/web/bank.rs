@@ -713,7 +713,9 @@ fn auto_title(stem: &[Block]) -> String {
     let mut s = String::new();
     for b in stem {
         match b {
-            Block::Text(t) | Block::Tex(t) | Block::Var(t) => s.push_str(t),
+            Block::Text(t) | Block::Var(t) => s.push_str(t),
+            // В названии формула без разметки: «\\sin x» → «sin x», «9{,}8» → «9,8».
+            Block::Tex(t) => s.push_str(&t.replace("\\,", " ").replace("\\ ", " ").replace(['\\', '{', '}'], "")),
             Block::Image(_) | Block::Graph(_) => s.push(' '),
         }
         if s.chars().count() > 200 {
@@ -1115,8 +1117,13 @@ fn media_path(dir: &std::path::Path, hash: &[u8; 32]) -> std::path::PathBuf {
 }
 
 /// Загрузка картинки из редактора. Ответ — JSON `{"id": 12}` или `{"error": "текст"}`.
-pub async fn upload_media(State(state): State<Arc<AppState>>, auth: Auth, mut mp: Multipart) -> AppResult<Response> {
+pub async fn upload_media(State(state): State<Arc<AppState>>, auth: Auth, mp: Multipart) -> AppResult<Response> {
     staff(&auth.user)?;
+    upload_media_any(state, auth, mp).await
+}
+
+/// Загрузка без проверки роли: права проверяет вызывающий (банк или фото к ответу).
+pub async fn upload_media_any(state: Arc<AppState>, auth: Auth, mut mp: Multipart) -> AppResult<Response> {
     let dir = state.cfg.media_dir.clone().ok_or(AppError::NotFound)?;
     let t = crate::i18n::Tr::new(auth.user.lang);
     let mut csrf = None;

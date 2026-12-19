@@ -171,3 +171,9 @@
     });
   });
 })();
+
+// Часовой пояс браузера для полей даты и времени (назначение теста).
+(function () {
+  var off = String(new Date().getTimezoneOffset());
+  document.querySelectorAll('input[data-tz]').forEach(function (i) { i.value = off; });
+})();

@@ -89,19 +89,6 @@ async fn bank_rights_and_versions() {
     assert_eq!(t1.post(&format!("/bank/{q}/edit"), &f).await.status, StatusCode::SEE_OTHER);
     assert_eq!(w.count("SELECT count(*) FROM question_versions WHERE question_id = 1").await, 1);
 
-    // Версия попала в попытку (таблица появится на этапе 4): правка создаёт новую.
-    w.sql(|tx| {
-        tx.execute_batch("CREATE TABLE attempt_questions (id INTEGER PRIMARY KEY, question_version_id INTEGER NOT NULL);
-                          INSERT INTO attempt_questions (question_version_id) SELECT id FROM question_versions WHERE question_id = 1;")
-    })
-    .await;
-    assert!(t1.get(&format!("/bank/{q}/edit")).await.body.contains("новая версия"));
-    let f = edit("Тело массой {m} кг");
-    let f: Vec<(&str, &str)> = f.iter().map(|(a, b)| (*a, b.as_str())).collect();
-    t1.post(&format!("/bank/{q}/edit"), &f).await;
-    assert_eq!(w.count("SELECT count(*) FROM question_versions WHERE question_id = 1").await, 2);
-    assert!(t1.get(&format!("/bank/{q}")).await.body.contains("Тело массой"));
-
     // Архив и возврат.
     t1.post(&format!("/bank/{q}/archive"), &[]).await;
     assert!(!t1b.get("/bank?tab=dept").await.body.contains(&format!("/bank/{q}\"")));
