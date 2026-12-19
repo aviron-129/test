@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ c.t.get("groups-title") }}{% endblock %}
 {% block content %}
-<h1>{{ c.t.get("groups-title") }}</h1>
+<div class="title-row"><h1>{{ c.t.get("groups-title") }}</h1>{% if can_create %}<a href="/import">{{ c.t.get("imp-link") }}</a>{% endif %}</div>
 {% if mine.is_empty() %}
 <div class="empty"><strong>{{ c.t.get("groups-empty") }}</strong><p class="muted">{{ c.t.get("groups-empty-hint") }}</p></div>
 {% else %}

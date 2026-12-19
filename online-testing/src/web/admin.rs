@@ -118,12 +118,12 @@ pub struct CreateDepartmentForm {
     head_fio: String,
 }
 
-fn opt(s: &str) -> Option<String> {
+pub(super) fn opt(s: &str) -> Option<String> {
     let s = s.trim();
     (!s.is_empty()).then(|| s.to_owned())
 }
 
-fn valid_name(s: &str) -> bool {
+pub(super) fn valid_name(s: &str) -> bool {
     let n = s.trim().chars().count();
     (1..=200).contains(&n)
 }

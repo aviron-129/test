@@ -172,3 +172,35 @@ input.code{font-family:var(--mono)}
   .t td .row-actions{margin:4px 0 0 -10px;justify-content:flex-start;flex-wrap:wrap}
   .form-row>.btn{margin-top:0;width:100%}
 }
+
+/* Темы предмета */
+.topics li{padding:6px 12px;gap:10px;min-height:52px}
+.topic-n{flex:0 0 2ch;text-align:right}
+.topic-name{flex:1;display:flex;gap:6px;align-items:center;min-width:0;margin:0}
+.topic-name input{min-height:36px;border-color:transparent;background:transparent}
+.topic-name input:hover{border-color:var(--line)}
+.topic-name input:focus{background:var(--panel)}
+.topics .row-actions{flex-wrap:nowrap}
+.tag-soft{color:var(--accent-h);background:var(--accent-soft)}
+.err-text{color:var(--err)}
+
+/* Импорт */
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+input[type=file]{padding:9px 12px;min-height:44px}
+.t-map{border-collapse:separate;border-spacing:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-panel);font-size:14px;min-width:100%}
+.t-map th{vertical-align:bottom;padding:8px 6px;min-width:160px;border-bottom:1px solid var(--line);text-align:left;font-weight:600;color:var(--ink2);font-size:13px}
+.t-map th:first-child{min-width:0}
+.t-map td{padding:8px 10px;border-bottom:1px solid var(--line2);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-map tbody tr:last-child td{border-bottom:0}
+.t-map select{min-height:36px;font-size:14px;padding:0 8px;color:var(--ink2)}
+.t-map select.on{color:var(--ink);font-weight:600;border-color:var(--accent);background:var(--accent-soft)}
+.t-map tr.before td{color:#8A8594;background:var(--bg)}
+.t tr.imp-error td{background:var(--err-bg);color:var(--err-ink)}
+.t tr.imp-already td{color:var(--ink2)}
+@media (max-width:720px){
+  .topics li{flex-wrap:wrap}
+}
+[hidden]{display:none!important}
+.topic-name .btn{opacity:0;transition:opacity .12s}
+.topic-name:focus-within .btn,.topic-name:hover .btn{opacity:1}
+.actions{align-items:center}

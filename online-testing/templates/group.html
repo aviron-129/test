@@ -5,7 +5,7 @@
 <p class="muted">{{ c.t.get("group-teachers") }}: {% for (tn, tl, owner) in teachers %}{% if !loop.first %}, {% endif %}{{ tn }}{% if owner %} ({{ c.t.get("group-owner") }}){% endif %}{% endfor %}</p>
 
 <section class="stack">
-<div class="title-row"><h2>{{ c.t.get("students-title") }}</h2></div>
+<div class="title-row"><h2>{{ c.t.get("students-title") }}</h2><a href="/import?group={{ id }}" class="small">{{ c.t.get("imp-link") }}</a></div>
 <form method="post" action="/groups/{{ id }}/students/new" class="panel form-row">
 <input type="hidden" name="_csrf" value="{{ c.csrf }}">
 <div class="fld grow2"><label for="sf">{{ c.t.get("student-new-fio") }}</label><input id="sf" name="fio" required placeholder="{{ c.t.get("fio-placeholder") }}" aria-describedby="sf-hint"><span class="hint" id="sf-hint">{{ c.t.get("student-login-hint") }}</span></div>

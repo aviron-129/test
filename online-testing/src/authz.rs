@@ -172,3 +172,74 @@ pub fn audit_scope(actor: &User) -> Option<Option<i64>> {
         _ => None,
     }
 }
+
+/// Предметы кафедры: что можно делать с ними (01-tz.md, 3.2).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SubjectRights {
+    /// Создавать, переименовывать, убирать в архив: админ и руководители кафедры.
+    pub edit: bool,
+    /// Темы внутри предмета: ещё и преподаватели кафедры [Д], им темы нужны для вопросов.
+    pub edit_topics: bool,
+}
+
+/// Список предметов кафедры видят админ, руководители и преподаватели этой кафедры.
+pub fn subject_rights(actor: &User, department_id: i64) -> Option<SubjectRights> {
+    match actor.role {
+        Role::Admin => Some(SubjectRights { edit: true, edit_topics: true }),
+        Role::Head if actor.department_id == Some(department_id) => {
+            Some(SubjectRights { edit: true, edit_topics: true })
+        }
+        Role::Teacher if actor.department_id == Some(department_id) => {
+            Some(SubjectRights { edit: false, edit_topics: true })
+        }
+        _ => None,
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct SubjectScope {
+    pub id: i64,
+    pub department_id: i64,
+    pub name_ru: String,
+    pub name_uz: Option<String>,
+    pub name_en: Option<String>,
+    pub archived: bool,
+    pub rights: SubjectRights,
+}
+
+/// Предмет, если `actor` его видит. Иначе 404.
+pub fn subject_scope(c: &Connection, actor: &User, subject_id: i64) -> Result<SubjectScope, AppError> {
+    let s = c
+        .query_row(
+            "SELECT id, department_id, name_ru, name_uz, name_en, status FROM subjects WHERE id = ?1",
+            [subject_id],
+            |r| {
+                Ok((
+                    r.get::<_, i64>(0)?,
+                    r.get::<_, i64>(1)?,
+                    r.get::<_, String>(2)?,
+                    r.get::<_, Option<String>>(3)?,
+                    r.get::<_, Option<String>>(4)?,
+                    r.get::<_, String>(5)? == "archived",
+                ))
+            },
+        )
+        .optional()?
+        .ok_or(AppError::NotFound)?;
+    let rights = subject_rights(actor, s.1).ok_or(AppError::NotFound)?;
+    Ok(SubjectScope {
+        id: s.0,
+        department_id: s.1,
+        name_ru: s.2,
+        name_uz: s.3,
+        name_en: s.4,
+        archived: s.5,
+        rights,
+    })
+}
+
+/// Импорт студентов: преподаватели и руководители, в свои группы.
+/// Администратор студентов напрямую не создаёт (README, «Допущения»).
+pub fn can_import_students(actor: &User) -> bool {
+    matches!(actor.role, Role::Teacher | Role::Head) && actor.department_id.is_some()
+}

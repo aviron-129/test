@@ -219,3 +219,150 @@ audit-group-member-remove = Removed from group
 audit-score-override = Score changed
 audit-test-publish = Test published
 audit-login-failed-lockout = Sign-in paused after 10 failures
+
+## Subjects and topics
+nav-subjects = Subjects
+subjects-title = Department subjects
+dept-subjects-link = Department subjects and topics
+to-department = to the department
+subject-new = New subject
+subject-name-ru = Name in Russian
+subject-name-uz = Name in Uzbek
+subject-name-en = Name in English
+subject-placeholder = Higher mathematics
+create = Create
+add = Add
+delete = Delete
+subjects-empty = No subjects yet
+subjects-empty-hint-edit = Create a subject, then add topics to it. Questions and tests belong to a subject.
+subjects-empty-hint = Subjects are created by the head of the department.
+count-topics = { $n ->
+    [one] { $n } topic
+   *[other] { $n } topics
+}
+subjects-archived = { $n ->
+    [one] { $n } archived subject
+   *[other] { $n } archived subjects
+}
+status-archived = archived
+topics-title = Topics
+topics-hint = A test can draw random questions from a topic, for example 5 questions from topic 3. Keep topics in course order.
+topic-new = New topic
+topic-name = Topic name
+topic-placeholder = Limits and continuity
+topics-empty = No topics yet
+move-up = Up
+move-down = Down
+subject-edit = Rename subject
+subject-archive = Archive
+subject-archive-hint = An archived subject is not offered for new tests. Existing tests and questions stay.
+subject-restore = Restore from archive
+subject-created = Subject “{ $name }” created. Now add its topics.
+subject-archived = Subject archived.
+subject-restored = Subject restored.
+topic-deleted = Topic “{ $name }” deleted.
+err-subject-name = Subject name: 1 to 200 characters. Translations are optional.
+err-subject-taken = The department already has a subject with this name.
+err-topic-name = Topic name: 1 to 200 characters.
+err-topic-taken = This subject already has a topic with this name.
+
+## Student import
+imp-link = Import from Excel or CSV
+imp-title = Import students
+imp-file = File with the student list
+imp-file-hint = Excel (xlsx, xls), OpenDocument (ods) or CSV. Up to { $mb } MB and { $rows } rows.
+imp-upload = Upload and match columns
+imp-how-title = How it works
+imp-how-1 = Any table works: with or without a header row, with extra columns, in any order.
+imp-how-2 = On the next step, say what each column holds. The system guesses it for you; check the guess.
+imp-how-3 = Before anything is created you see every row and every error. Afterwards, download the file with logins and passwords.
+imp-template-text = You can fill in a ready template, but it is optional.
+imp-template-link = Download template
+imp-other-file = upload another file
+imp-sheet = Sheet
+imp-delim = Separator
+imp-delim-semicolon = Semicolon
+imp-delim-comma = Comma
+imp-delim-tab = Tab
+imp-enc = Encoding
+imp-start = Data starts at row
+imp-default-group = Group for rows without one
+imp-no-default-group = Not selected
+imp-default-group-hint = If the file has a Group column, it wins. Groups you do not have yet will be created.
+imp-existing = If a student with the same full name is already in your groups
+imp-existing-add = Add the existing one
+imp-existing-new = Create a new one
+imp-columns = Columns
+imp-columns-guessed = Columns were guessed from headers and content. If the guess is wrong, pick the right one above each column.
+imp-columns-hint = Above each column, choose what it holds.
+imp-line = Row
+imp-column-n = Column { $n }
+imp-field-skip = Do not use
+imp-field-fio = Full name in one cell
+imp-field-last = Last name
+imp-field-first = First name
+imp-field-middle = Middle name
+imp-field-group = Group
+imp-field-login = Login
+imp-apply = Apply
+imp-preview = What will happen
+imp-sum-create = { $n ->
+    [one] { $n } student will be created
+   *[other] { $n } students will be created
+}
+imp-sum-existing = { $n ->
+    [one] { $n } already exists and will be added to the group
+   *[other] { $n } already exist and will be added to the group
+}
+imp-sum-already = { $n } already in the group
+imp-sum-error = { $n ->
+    [one] { $n } row with an error
+   *[other] { $n } rows with errors
+}
+imp-new-groups = Groups to be created
+imp-truncated = The file has more than { $n } rows. The first { $n } were taken; upload the rest as a second file.
+imp-commit = { $n ->
+    [one] Create and add { $n } student
+   *[other] Create and add { $n } students
+}
+imp-errors-skipped = Rows with errors will be skipped. Fix the file and upload them separately.
+imp-no-rows = No student rows found in the file
+imp-no-rows-hint = Check which row the data starts at and which column holds the names.
+imp-col-result = Result
+imp-col-note = Note
+imp-group-new = new
+imp-will-create = Will be created
+imp-login-auto = from name
+imp-will-add-existing = Exists, will be added to the group
+imp-already-in = Already in the group
+imp-err-too-big = The file is larger than 2 MB. Split the list into several files.
+imp-err-unreadable = The file cannot be read. Save it from Excel as xlsx or CSV and upload again.
+imp-err-empty = The file is empty.
+imp-err-fio = Last or first name is missing
+imp-err-fio-long = A name part is longer than 64 characters
+imp-err-group-long = Group name is longer than 64 characters
+imp-err-login = Login: Latin letters, digits, dot, hyphen, 3 to 64 characters
+imp-err-login-taken = Login is taken
+imp-err-login-dup = Login repeats in the file
+imp-err-dup = Duplicate: this student appears above in the file
+imp-err-no-group = No group given
+imp-err-group-archived = A group with this name is archived
+imp-done-title = Students added
+imp-done-created = { $n ->
+    [one] { $n } student created
+   *[other] { $n } students created
+}
+imp-done-added = { $n } added from existing accounts
+imp-done-groups = { $n ->
+    [one] { $n } group created
+   *[other] { $n } groups created
+}
+imp-done-skipped = { $n ->
+    [one] { $n } row skipped because of errors
+   *[other] { $n } rows skipped because of errors
+}
+imp-done-passwords = Passwords are shown only now
+imp-download = Download logins and passwords (xlsx)
+imp-done-hint = The file can be downloaded for 15 minutes, then it is deleted. Passwords are not stored: if the file is lost, passwords have to be reset.
+imp-note-existing = existing account, password unchanged
+imp-to-groups = To groups

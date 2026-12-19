@@ -3,6 +3,7 @@
 {% block content %}
 <div class="title-row"><h1>{{ name }}</h1>
 <span class="muted">{{ c.t.n("count-teachers", teachers.len()) }}, {{ c.t.n("count-groups", groups.len()) }}, {{ c.t.n("count-students", students_total) }}</span></div>
+<p><a href="/departments/{{ id }}/subjects">{{ c.t.get("dept-subjects-link") }}</a></p>
 
 <section class="stack">
 <h2>{{ c.t.get("heads-title") }}</h2>

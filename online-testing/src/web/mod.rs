@@ -4,6 +4,8 @@ mod admin;
 mod audit;
 mod auth_pages;
 mod groups;
+mod import;
+mod subjects;
 mod users;
 
 use std::sync::Arc;
@@ -50,6 +52,26 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/groups/{id}/students/add", post(groups::add_student))
         .route("/groups/{id}/students/{uid}/remove", post(groups::remove_student))
         .route("/groups/{id}/teachers/add", post(groups::add_teacher))
+        .route("/subjects", get(subjects::mine))
+        .route("/departments/{id}/subjects", get(subjects::list).post(subjects::create))
+        .route("/subjects/{id}", get(subjects::page).post(subjects::update))
+        .route("/subjects/{id}/archive", post(subjects::archive))
+        .route("/subjects/{id}/restore", post(subjects::restore))
+        .route("/subjects/{id}/topics", post(subjects::add_topic))
+        .route("/topics/{id}", post(subjects::rename_topic))
+        .route("/topics/{id}/move", post(subjects::move_topic))
+        .route("/topics/{id}/delete", post(subjects::delete_topic))
+        .route(
+            "/import",
+            get(import::upload_page)
+                .post(import::upload)
+                // Файл до 2 МБ плюс поля формы и обвязка multipart.
+                .layer(axum::extract::DefaultBodyLimit::max(crate::import::MAX_BYTES + 64 * 1024)),
+        )
+        .route("/import/template.xlsx", get(import::template))
+        .route("/import/file/{file}", get(import::download))
+        .route("/import/{token}", get(import::map_page))
+        .route("/import/{token}/commit", post(import::commit))
         .route("/tests", get(student_home))
         .route("/audit", get(audit::page))
         .route("/static/{*path}", get(static_file))
@@ -191,6 +213,7 @@ pub fn ctx(state: &AppState, auth: &Auth, path: &str) -> Ctx {
         Role::Head => {
             if let Some(d) = u.department_id {
                 nav.push((format!("/departments/{d}"), "nav-department"));
+                nav.push((format!("/departments/{d}/subjects"), "nav-subjects"));
             }
             nav.push(("/groups".into(), "nav-groups"));
             nav.push(("/users".into(), "nav-people"));
@@ -199,15 +222,26 @@ pub fn ctx(state: &AppState, auth: &Auth, path: &str) -> Ctx {
         Role::Teacher => {
             nav.push(("/groups".into(), "nav-groups"));
             nav.push(("/users".into(), "nav-students"));
+            if let Some(d) = u.department_id {
+                nav.push((format!("/departments/{d}/subjects"), "nav-subjects"));
+            }
         }
         Role::Student => nav.push(("/tests".into(), "nav-tests")),
     }
+    // Текущий раздел — самый длинный подходящий адрес: «/departments/1/subjects»
+    // относится к «Предметам», а не к «Кафедре».
+    let matches = |href: &str| path == href || (href != "/" && path.starts_with(&format!("{href}/")));
+    let current = nav
+        .iter()
+        .filter(|(href, _)| matches(href))
+        .max_by_key(|(href, _)| href.len())
+        .map(|(href, _)| href.clone());
     let nav = if u.must_change_password {
         Vec::new()
     } else {
         nav.into_iter()
             .map(|(href, key)| NavItem {
-                current: path == href || (href != "/" && path.starts_with(&format!("{href}/"))),
+                current: current.as_deref() == Some(href.as_str()),
                 label: t.get(key),
                 href,
             })

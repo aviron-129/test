@@ -1,11 +1,13 @@
 //! Система онлайн-тестирования заочного отделения. Этап «каркас и
-//! пользователи»: вход, сессии, роли, кафедры, группы, сброс пароля.
+//! пользователи»: вход, сессии, роли, кафедры, группы, сброс пароля,
+//! предметы и темы, импорт студентов из Excel и CSV.
 
 pub mod auth;
 pub mod authz;
 pub mod db;
 pub mod error;
 pub mod i18n;
+pub mod import;
 pub mod security;
 pub mod text;
 pub mod web;
@@ -18,7 +20,7 @@ use crate::auth::LoginLimiter;
 use crate::db::Db;
 
 /// Меняется вместе со статикой, чтобы браузер не держал старый CSS из кэша.
-pub const STATIC_VERSION: &str = "1";
+pub const STATIC_VERSION: &str = "2";
 
 pub fn now_ms() -> i64 {
     std::time::SystemTime::now()
@@ -60,6 +62,8 @@ pub struct AppState {
     pub db: Arc<Db>,
     pub cfg: Config,
     pub limiter: LoginLimiter,
+    /// Загруженные для импорта файлы и готовые файлы с паролями.
+    pub imports: import::Store,
     flashes: Mutex<FlashStore>,
 }
 
@@ -71,6 +75,7 @@ impl AppState {
             db,
             cfg,
             limiter: LoginLimiter::new(10, 50, Duration::from_secs(15 * 60)),
+            imports: import::Store::default(),
             flashes: Mutex::new(HashMap::new()),
         })
     }
@@ -108,6 +113,7 @@ pub fn spawn_housekeeping(state: Arc<AppState>) {
             tick.tick().await;
             state.limiter.prune();
             state.prune_flashes();
+            state.imports.prune();
             let now = now_ms();
             match state
                 .db

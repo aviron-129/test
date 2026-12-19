@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ c.t.get("subjects-title") }}{% endblock %}
+{% block content %}
+<div class="title-row"><h1>{{ c.t.get("subjects-title") }}</h1><span class="muted">{{ dept_name }}{% if is_admin %} · <a href="/departments/{{ dept_id }}">{{ c.t.get("to-department") }}</a>{% endif %}</span></div>
+
+{% if rights.edit %}
+<details class="panel"{% if active.is_empty() %} open{% endif %}>
+<summary>{{ c.t.get("subject-new") }}</summary>
+<form method="post" action="/departments/{{ dept_id }}/subjects" class="form-grid">
+<input type="hidden" name="_csrf" value="{{ c.csrf }}">
+<div class="fld grow2"><label for="sn">{{ c.t.get("subject-name-ru") }}</label><input id="sn" name="name_ru" required maxlength="200" placeholder="{{ c.t.get("subject-placeholder") }}"></div>
+<div class="fld grow2"><label for="suz">{{ c.t.get("subject-name-uz") }} <span class="opt">{{ c.t.get("optional") }}</span></label><input id="suz" name="name_uz" maxlength="200"></div>
+<div class="fld grow2"><label for="sen">{{ c.t.get("subject-name-en") }} <span class="opt">{{ c.t.get("optional") }}</span></label><input id="sen" name="name_en" maxlength="200"></div>
+<div class="span-all"><button type="submit" class="btn btn-p">{{ c.t.get("create") }}</button></div>
+</form>
+</details>
+{% endif %}
+
+{% if active.is_empty() %}
+<div class="empty"><strong>{{ c.t.get("subjects-empty") }}</strong><p class="muted">{% if rights.edit %}{{ c.t.get("subjects-empty-hint-edit") }}{% else %}{{ c.t.get("subjects-empty-hint") }}{% endif %}</p></div>
+{% else %}
+<ul class="list">
+{% for s in active %}<li><a href="/subjects/{{ s.id }}"><strong>{{ s.name }}</strong><span class="muted small">{{ c.t.n("count-topics", s.topics) }}</span></a></li>{% endfor %}
+</ul>
+{% endif %}
+
+{% if !archived.is_empty() %}
+<details class="panel">
+<summary>{{ c.t.n("subjects-archived", archived.len()) }}</summary>
+<ul class="list">
+{% for s in archived %}<li><a href="/subjects/{{ s.id }}"><strong>{{ s.name }}</strong><span class="muted small">{{ c.t.n("count-topics", s.topics) }}</span></a></li>{% endfor %}
+</ul>
+</details>
+{% endif %}
+{% endblock %}

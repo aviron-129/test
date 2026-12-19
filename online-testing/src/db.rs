@@ -14,8 +14,10 @@ use rusqlite::{Connection, OpenFlags, Transaction, TransactionBehavior};
 
 use crate::error::AppError;
 
-const MIGRATIONS: &[(i64, &str, &str)] =
-    &[(1, "users", include_str!("../migrations/0001_users.sql"))];
+const MIGRATIONS: &[(i64, &str, &str)] = &[
+    (1, "users", include_str!("../migrations/0001_users.sql")),
+    (2, "subjects", include_str!("../migrations/0002_subjects.sql")),
+];
 
 pub struct Db {
     writer: Mutex<Connection>,

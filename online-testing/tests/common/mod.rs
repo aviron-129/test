@@ -190,8 +190,8 @@ impl Client {
                 };
             }
         }
-        let body = String::from_utf8(res.into_body().collect().await.unwrap().to_bytes().to_vec())
-            .unwrap();
+        // Файлы xlsx приходят двоичными: в тестах достаточно текста с заменой байтов.
+        let body = String::from_utf8_lossy(&res.into_body().collect().await.unwrap().to_bytes()).into_owned();
         if let Some(t) = extract_csrf(&body) {
             self.csrf = Some(t);
         }
@@ -245,6 +245,30 @@ impl Client {
         let mut f: Vec<(&str, &str)> = vec![("_csrf", csrf.as_str())];
         f.extend_from_slice(form);
         self.post_raw(path, &f, &[]).await
+    }
+
+    /// POST multipart-формы с файлом; CSRF подставляется первым полем.
+    pub async fn post_file(&mut self, path: &str, fields: &[(&str, &str)], filename: &str, data: &[u8]) -> Resp {
+        if self.csrf.is_none() && self.cookie.is_some() {
+            self.get("/profile").await;
+        }
+        let boundary = "----zaochka-test-boundary";
+        let mut body: Vec<u8> = Vec::new();
+        let csrf = self.csrf.clone().unwrap_or_default();
+        let mut all: Vec<(&str, &str)> = vec![("_csrf", csrf.as_str())];
+        all.extend_from_slice(fields);
+        for (k, v) in all {
+            body.extend_from_slice(format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n").as_bytes());
+        }
+        body.extend_from_slice(
+            format!("--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{filename}\"\r\nContent-Type: application/octet-stream\r\n\r\n").as_bytes(),
+        );
+        body.extend_from_slice(data);
+        body.extend_from_slice(format!("\r\n--{boundary}--\r\n").as_bytes());
+        let b = self
+            .base("POST", path)
+            .header(header::CONTENT_TYPE, format!("multipart/form-data; boundary={boundary}"));
+        self.send(b.body(Body::from(body)).unwrap()).await
     }
 
     pub async fn login(&mut self, login: &str, password: &str) -> Resp {
