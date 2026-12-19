@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Кафедра: преподаватели</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#F3F2EE;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2{letter-spacing:-0.012em;text-wrap:balance}p{text-wrap:pretty}
+a{color:#1E4E8C;text-decoration-color:rgba(30,78,140,.35);text-underline-offset:3px;transition:color .12s,text-decoration-color .12s}a:hover{color:#163B6A;text-decoration-color:currentColor}
+.hd a{color:#F3F2EE;text-decoration:none}.hd a:hover{color:#fff;text-decoration:underline}
+.btn{font:inherit;font-weight:500;min-height:40px;padding:0 16px;border:1px solid #8E8C84;border-radius:6px;background:#fff;color:#1B1D1F;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;white-space:nowrap;transition:background-color .12s ease,border-color .12s ease,color .12s ease,transform .1s cubic-bezier(.23,1,.32,1)}
+.btn:hover{background:#ECEBE6;border-color:#565B61;color:#1B1D1F}.btn:active{transform:scale(.97)}.btn[disabled]{opacity:.55;cursor:default;transform:none}
+.btn-p{background:#1E4E8C;border-color:#1E4E8C;color:#fff}.btn-p:hover{background:#163B6A;border-color:#163B6A;color:#fff}
+.btn-q{border-color:transparent;background:transparent;color:#1E4E8C}.btn-q:hover{background:#E3EAF4;color:#163B6A}
+:focus-visible{outline:2px solid #1E4E8C;outline-offset:2px}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;background:#fff;border:1px solid #D6D4CD;border-radius:8px}
+.t th{font-weight:500;text-align:left;color:#565B61;font-size:12px;padding:10px 12px 8px;border-bottom:1px solid #D6D4CD;white-space:nowrap}
+.t td{padding:10px 12px;border-bottom:1px solid #E8E6E0;vertical-align:top;transition:background-color .12s}
+.t tbody tr:last-child td{border-bottom:0}.t tbody tr:hover td{background:#F7F6F2}
+.num{font-variant-numeric:tabular-nums}.code{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.93em}
+input,select,textarea{font:inherit;color:#1B1D1F;background:#fff;border:1px solid #8E8C84;border-radius:6px;min-height:40px;padding:0 10px;box-sizing:border-box;transition:border-color .12s,box-shadow .12s}
+input:hover,select:hover,textarea:hover{border-color:#45494E}input:focus,select:focus,textarea:focus{outline:none;border-color:#1E4E8C;box-shadow:0 0 0 3px rgba(30,78,140,.18)}
+input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#A3231A;box-shadow:0 0 0 3px rgba(163,35,26,.12)}
+input::placeholder,textarea::placeholder{color:#6B6F74}
+label{font-size:12px;font-weight:500;color:#45494E}.err{font-size:13px;color:#A3231A;animation:fadein .16s ease-out}
+@keyframes fadein{from{opacity:0}}@keyframes rise{from{opacity:0;transform:translateY(10px)}}@keyframes riseB{from{opacity:0;transform:translateY(10px)}}
+@keyframes drop{from{opacity:0;transform:translateY(-10px) scale(.98)}}@keyframes slidein{from{transform:translateX(100%)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.5}}
+.swapA{animation:rise .2s cubic-bezier(.23,1,.32,1)}.swapB{animation:riseB .2s cubic-bezier(.23,1,.32,1)}.drop{animation:drop .18s cubic-bezier(.23,1,.32,1)}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;box-sizing:border-box}
+.skel{background:#E8E6E0;height:12px;animation:pulse 1.1s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.swapA,.swapB,.drop,.err{animation:fadein .15s ease-out!important}.btn:active{transform:none}*{transition-duration:.01ms!important}.bar .fill,.hb{animation:none!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F3F2EE; color: #1B1D1F; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+<header class="hd" style="background: #1B1D1F; color: #F3F2EE; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 8px 24px; min-height: 48px; box-sizing: border-box; font-size: 14px">
+<span style="font-weight: 600">[НАЗВАНИЕ ВУЗА]</span>
+<nav style="display: flex; flex-wrap: wrap; gap: 6px 20px"><a href="Department.dc.html" aria-current="page" style="text-decoration: underline; text-underline-offset: 6px">Преподаватели</a><a href="#">Группы</a><a href="#">Сводка</a></nav>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 14px">
+<span style="color: #D8D6CF">RU · <a href="#">UZ</a> · <a href="#">EN</a></span>
+<span style="color: #D8D6CF">Хасанова Г. М. · руководитель каф. высшей математики</span>
+<a href="Main.dc.html">Выйти</a>
+</div>
+</header>
+<div style="max-width: 1240px; margin: 0 auto; padding: 28px 24px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<div><h1 style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 600">Преподаватели кафедры высшей математики</h1><p style="margin: 2px 0 0; color: #565B61">5 преподавателей, 11 групп, 283 студента</p></div>
+<form style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; background: #fff; border: 1px solid #D6D4CD; border-radius: 8px; padding: 14px 16px">
+<div style="display: flex; flex-direction: column; gap: 4px; flex: 2 1 260px"><label for="fio">ФИО нового преподавателя</label><input id="fio" value="{{fio}}" onChange="{{onFio}}" aria-invalid="{{fioErr}}" placeholder="Фамилия Имя Отчество"><sc-if value="{{showErr}}" hint-placeholder-val="{{ false }}"><span class="err">Введите фамилию и имя.</span></sc-if></div>
+<div style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 180px"><label for="lgn">Логин</label><input id="lgn" class="code" value="{{login}}" readonly="{{ true }}" placeholder="Создаётся из ФИО" style="background: #F7F6F2"></div>
+<button type="button" class="btn btn-p" onClick="{{create}}" style="margin-top: 20px">Создать и выдать пароль</button>
+</form>
+<sc-if value="{{shown}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="{{panelStyle}}">
+<span>Новый пароль для <strong style="font-weight: 600">{{who}}</strong>:</span>
+<span class="code" style="font-size: 16px; font-weight: 500">{{pw}}</span>
+<span style="font-size: 14px; color: #565B61; flex: 1 1 260px">Передайте его преподавателю. Второй раз пароль не покажется, при входе его попросят сменить.</span>
+<button type="button" class="btn" onClick="{{copy}}">{{copyLabel}}</button><button type="button" class="btn btn-q" onClick="{{hide}}">Закрыть</button>
+</div>
+</sc-if>
+<div style="overflow-x: auto"><table class="t" style="min-width: 900px">
+<thead><tr><th scope="col" style="width: 27%">ФИО</th><th scope="col" style="width: 13%">Логин</th><th scope="col" style="width: 8%; text-align: right">Групп</th><th scope="col" style="width: 10%; text-align: right">Студентов</th><th scope="col" style="width: 11%; text-align: right">Открыто тестов</th><th scope="col" style="width: 15%">Последний вход</th><th scope="col" style="width: 16%"><br></th></tr></thead>
+<tbody>
+<sc-for list="{{teachers}}" as="p" hint-placeholder-count="5"><tr><td>{{p.name}}</td><td class="code">{{p.login}}</td><td class="num" style="text-align: right">{{p.groups}}</td><td class="num" style="text-align: right">{{p.studs}}</td><td class="num" style="text-align: right">{{p.tests}}</td><td class="num">{{p.last}}</td><td style="text-align: right"><button type="button" class="btn btn-q" onClick="{{p.reset}}" style="min-height: 32px; font-size: 14px">Сбросить пароль</button></td></tr></sc-for>
+</tbody></table></div>
+<p style="margin: 0; font-size: 14px; color: #565B61">Руководитель кафедры может сбросить пароль своим преподавателям и их студентам. Свой пароль руководителю сбрасывает администратор.</p>
+<section style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Тесты за семестр по группам</h2>
+<div style="overflow-x: auto"><table class="t" style="min-width: 760px">
+<thead><tr><th scope="col" style="width: 14%">Группа</th><th scope="col" style="width: 30%">Преподаватель</th><th scope="col" style="width: 14%; text-align: right">Тестов</th><th scope="col" style="width: 22%; text-align: right">Сдали хотя бы раз</th><th scope="col" style="width: 20%; text-align: right">Средний лучший балл</th></tr></thead>
+<tbody>
+<tr><td class="num">ЗФ-21</td><td>Тошматов Б. Р.</td><td class="num" style="text-align: right">3</td><td class="num" style="text-align: right">23 из 28</td><td class="num" style="text-align: right">68</td></tr>
+<tr><td class="num">ЗФ-22</td><td>Тошматов Б. Р.</td><td class="num" style="text-align: right">3</td><td class="num" style="text-align: right">25 из 31</td><td class="num" style="text-align: right">71</td></tr>
+<tr><td class="num">ЗБ-11</td><td>Юсупова Н. К.</td><td class="num" style="text-align: right">2</td><td class="num" style="text-align: right">14 из 24</td><td class="num" style="text-align: right">59</td></tr>
+<tr><td class="num">ЗМ-31</td><td>Алимов Ш. Т.</td><td class="num" style="text-align: right">2</td><td class="num" style="text-align: right">19 из 19</td><td class="num" style="text-align: right">77</td></tr>
+</tbody></table></div>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":930}}'>
+const TEACHERS = [{id:'t1',name:'Тошматов Бахром Рустамович',login:'toshmatov.b',groups:'4',studs:'102',tests:'2',last:'18.12.2026 10:58'},{id:'t2',name:'Юсупова Нигора Камиловна',login:'yusupova.n',groups:'3',studs:'77',tests:'1',last:'17.12.2026 16:20'},{id:'t3',name:'Алимов Шерзод Тахирович',login:'alimov.sh',groups:'2',studs:'55',tests:'1',last:'15.12.2026 09:03'},{id:'t4',name:'Петрова Ольга Викторовна',login:'petrova.o',groups:'2',studs:'49',tests:'0',last:'02.12.2026 14:47'},{id:'t5',name:'Мирзаев Улугбек Анварович',login:'mirzaev.u',groups:'0',studs:'0',tests:'0',last:'—'}];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { who: null, closing: false, fio: '', tried: false, copied: false }; }
+  renderVals() {
+    const st = this.state; const parts = st.fio.trim().split(/\s+/).filter(Boolean); const bad = parts.length < 2;
+    const TR = { а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'yo',ж:'j',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'sh',ъ:'',ы:'i',ь:'',э:'e',ю:'yu',я:'ya' };
+    const lat = (w) => w.toLowerCase().split('').map((c) => TR[c] ?? c).join('').replace(/[^a-z]/g, '');
+    const login = parts.length ? lat(parts[0]) + (parts[1] ? '.' + lat(parts[1])[0] : '') : '';
+    return {
+      teachers: TEACHERS.map((t) => ({ ...t, reset: () => this.setState({ who: t.name, closing: false, copied: false, pwTick: (this.state.pwTick || 0) + 1 }) })),
+      shown: !!st.who, who: st.who || '', pw: ['k7Q-mR4-2xv', 'Hx3-p9L-c2W', 'u5N-zT8-q4R'][(st.pwTick || 0) % 3],
+      panelStyle: 'display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 12px 16px; border: 2px solid #1B1D1F; border-radius: 8px; background: #fff; transition: opacity .16s, transform .16s; animation: drop .2s ease-out; ' + (st.closing ? 'opacity: 0; transform: translateY(-6px)' : 'opacity: 1'),
+      copy: () => this.setState({ copied: true }), copyLabel: st.copied ? 'Скопировано' : 'Скопировать',
+      hide: () => { this.setState({ closing: true }); setTimeout(() => this.setState({ who: null, closing: false }), 170); },
+      fio: st.fio, onFio: (e) => this.setState({ fio: e.target.value }), login, showErr: st.tried && bad, fioErr: st.tried && bad ? 'true' : 'false',
+      create: () => bad ? this.setState({ tried: true }) : this.setState({ who: parts.slice(0, 2).join(' '), fio: '', tried: false, closing: false, copied: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

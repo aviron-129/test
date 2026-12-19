@@ -1,0 +1,21 @@
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":930}}'>
+const TEACHERS = [{id:'t1',name:'Тошматов Бахром Рустамович',login:'toshmatov.b',groups:'4',studs:'102',tests:'2',last:'18.12.2026 10:58'},{id:'t2',name:'Юсупова Нигора Камиловна',login:'yusupova.n',groups:'3',studs:'77',tests:'1',last:'17.12.2026 16:20'},{id:'t3',name:'Алимов Шерзод Тахирович',login:'alimov.sh',groups:'2',studs:'55',tests:'1',last:'15.12.2026 09:03'},{id:'t4',name:'Петрова Ольга Викторовна',login:'petrova.o',groups:'2',studs:'49',tests:'0',last:'02.12.2026 14:47'},{id:'t5',name:'Мирзаев Улугбек Анварович',login:'mirzaev.u',groups:'0',studs:'0',tests:'0',last:'—'}];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { who: null, closing: false, fio: '', tried: false, copied: false }; }
+  renderVals() {
+    const st = this.state; const parts = st.fio.trim().split(/\s+/).filter(Boolean); const bad = parts.length < 2;
+    const TR = { а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'yo',ж:'j',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'sh',ъ:'',ы:'i',ь:'',э:'e',ю:'yu',я:'ya' };
+    const lat = (w) => w.toLowerCase().split('').map((c) => TR[c] ?? c).join('').replace(/[^a-z]/g, '');
+    const login = parts.length ? lat(parts[0]) + (parts[1] ? '.' + lat(parts[1])[0] : '') : '';
+    return {
+      teachers: TEACHERS.map((t) => ({ ...t, reset: () => this.setState({ who: t.name, closing: false, copied: false, pwTick: (this.state.pwTick || 0) + 1 }) })),
+      shown: !!st.who, who: st.who || '', pw: ['k7Q-mR4-2xv', 'Hx3-p9L-c2W', 'u5N-zT8-q4R'][(st.pwTick || 0) % 3],
+      panelStyle: 'display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 12px 16px; border: 2px solid #1B1D1F; border-radius: 8px; background: #fff; transition: opacity .16s, transform .16s; animation: drop .2s ease-out; ' + (st.closing ? 'opacity: 0; transform: translateY(-6px)' : 'opacity: 1'),
+      copy: () => this.setState({ copied: true }), copyLabel: st.copied ? 'Скопировано' : 'Скопировать',
+      hide: () => { this.setState({ closing: true }); setTimeout(() => this.setState({ who: null, closing: false }), 170); },
+      fio: st.fio, onFio: (e) => this.setState({ fio: e.target.value }), login, showErr: st.tried && bad, fioErr: st.tried && bad ? 'true' : 'false',
+      create: () => bad ? this.setState({ tried: true }) : this.setState({ who: parts.slice(0, 2).join(' '), fio: '', tried: false, closing: false, copied: false })
+    };
+  }
+}
+</script>

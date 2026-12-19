@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Создание теста и вопросов, телефон</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Nunito:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&amp;text=%CA%BB&amp;display=swap">
+<style>
+body{margin:0;background:#FBF7EE;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2{letter-spacing:-0.012em;text-wrap:balance}p{text-wrap:pretty}
+a{color:#2B5BA6;text-decoration-color:rgba(43,91,166,.35);text-underline-offset:3px;transition:color .12s,text-decoration-color .12s}a:hover{color:#21487F;text-decoration-color:currentColor}
+.hd a{color:#2B5BA6;text-decoration:none}.hd a:hover{color:#21487F;text-decoration:underline}
+.btn{font:inherit;font-weight: 600;min-height:40px;padding:0 16px;border:1px solid #8C8372;border-radius: 10px;background: #FFFEFA;color:#2B2A33;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;white-space:nowrap;transition:background-color .12s ease,border-color .12s ease,color .12s ease,transform .1s cubic-bezier(.23,1,.32,1)}
+.btn:hover{background:#F3EDE1;border-color:#5F5C68;color:#2B2A33}.btn:active{transform:scale(.97)}.btn[disabled]{opacity:.55;cursor:default;transform:none}
+.btn-p{background:#2B5BA6;border-color:#2B5BA6;color:#fff}.btn-p:hover{background:#21487F;border-color:#21487F;color:#fff}
+.btn-q{border-color:transparent;background:transparent;color:#2B5BA6}.btn-q:hover{background:#E3EBF7;color:#21487F}
+:focus-visible{outline:2px solid #2B5BA6;outline-offset:2px}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;background: #FFFEFA;border:1px solid #E4DCCB;border-radius: 14px}
+.t th{font-weight: 600;text-align:left;color:#5F5C68;font-size:12px;padding:10px 12px 8px;border-bottom:1px solid #E4DCCB;white-space:nowrap}
+.t td{padding:10px 12px;border-bottom:1px solid #EFE8DA;vertical-align:top;transition:background-color .12s}
+.t tbody tr:last-child td{border-bottom:0}.t tbody tr:hover td{background:#FBF7EE}
+.num{font-variant-numeric:tabular-nums}.code{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.93em}
+input,select,textarea{font:inherit;color:#2B2A33;background: #FFFEFA;border:1px solid #8C8372;border-radius: 10px;min-height:40px;padding:0 10px;box-sizing:border-box;transition:border-color .12s,box-shadow .12s}
+input:hover,select:hover,textarea:hover{border-color:#4A4754}input:focus,select:focus,textarea:focus{outline:none;border-color:#2B5BA6;box-shadow:0 0 0 3px rgba(43,91,166,.18)}
+input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#B23A2E;box-shadow:0 0 0 3px rgba(178,58,46,.12)}
+input::placeholder,textarea::placeholder{color:#6E6A76}
+label{font-size:12px;font-weight: 600;color:#4A4754}.err{font-size:13px;color:#B23A2E;animation:fadein .16s ease-out}
+@keyframes fadein{from{opacity:0}}@keyframes rise{from{opacity:0;transform:translateY(10px)}}@keyframes riseB{from{opacity:0;transform:translateY(10px)}}
+@keyframes drop{from{opacity:0;transform:translateY(-10px) scale(.98)}}@keyframes slidein{from{transform:translateX(100%)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.5}}
+.swapA{animation:rise .2s cubic-bezier(.23,1,.32,1)}.swapB{animation:riseB .2s cubic-bezier(.23,1,.32,1)}.drop{animation:drop .18s cubic-bezier(.23,1,.32,1)}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;box-sizing:border-box}
+.skel{background:#EFE8DA;height:12px;animation:pulse 1.1s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.swapA,.swapB,.drop,.err{animation:fadein .15s ease-out!important}.btn:active{transform:none}*{transition-duration:.01ms!important}.bar .fill,.hb{animation:none!important}}
+.dl{position:relative}.dl summary{list-style:none}.dl summary::-webkit-details-marker{display:none}.dl summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);margin-left:2px}
+.dl .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:5;min-width:220px;display:flex;flex-direction:column;padding:6px;background:#FFFEFA;border:1px solid #E4DCCB;border-radius:14px;box-shadow:0 8px 24px rgba(43,42,51,.12)}
+.dl .menu a{padding:8px 10px;border-radius:10px;color:#2B2A33;text-decoration:none}.dl .menu a:hover{background:#F3EDE1}
+@media (max-width:720px){
+ .hd{padding:8px 16px!important;gap:6px 16px!important}
+ main,[style*="max-width: 1240px"],[style*="max-width: 1180px"],[style*="max-width: 1080px"]{padding-left:16px!important;padding-right:16px!important;padding-top:20px!important}
+ aside,section,form{max-width:none!important}
+ h1{font-size:24px!important}
+ .t{min-width:0!important;border-radius:14px}
+ .t thead{display:none}
+ .t,.t tbody,.t tr{display:block}
+ .t tr{padding:10px 12px;border-bottom:1px solid #EFE8DA}.t tbody tr:last-child{border-bottom:0}
+ .t td{display:flex;gap:12px;align-items:baseline;border:0!important;padding:3px 0!important;text-align:left!important;width:auto!important}
+ .t td[data-l]::before{content:attr(data-l);flex:0 0 42%;font-size:12px;color:#5F5C68}
+ .t td:empty{display:none}
+ .t td .btn{width:100%}
+ .dl .menu{left:0;right:auto}
+ [style*="flex-wrap: wrap"]{align-content:flex-start}
+ div:has(> svg[role=img]){overflow-x:auto;-webkit-overflow-scrolling:touch}
+ svg[role=img][viewBox^="0 0 760"]{min-width:600px}
+ [style*="text-overflow: ellipsis"]{white-space:normal!important}
+}
+
+</style>
+</helmet>
+<div style="min-height: 100vh; background-color: #FBF7EE; background-image: linear-gradient(#E9EEF4 1px, transparent 1px), linear-gradient(90deg, #E9EEF4 1px, transparent 1px); background-size: 24px 24px; color: #2B2A33; font-family: 'Source Sans 3', 'Nunito', system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+<header class="hd" style="background: #FFFEFA; color: #2B2A33; border-bottom: 1px solid #E4DCCB; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 8px 24px; min-height: 48px; box-sizing: border-box; font-size: 14px">
+<span class="brand" style="font-weight: 700; letter-spacing: 0.02em">МИСИС</span>
+<nav style="display: flex; flex-wrap: wrap; gap: 6px 20px"><a href="Teacher-phone.dc.html" aria-current="page" style="text-decoration: underline; text-underline-offset: 6px">Группы и тесты</a><a href="Results-phone.dc.html">Результаты</a></nav>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 14px">
+<span style="color: #5F5C68">RU · <a href="#">UZ</a> · <a href="#">EN</a></span>
+<span style="color: #5F5C68">Тошматов Б. Р. · каф. высшей математики</span>
+<a href="Main-phone.dc.html">Выйти</a>
+</div>
+</header>
+<div style="max-width: 1240px; margin: 0 auto; padding: 28px 24px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px">
+<div><p style="margin: 0; font-size: 14px; color: #5F5C68"><a href="Teacher-phone.dc.html">Группы и тесты</a> / ЗФ-21, ЗФ-22</p>
+<h1 style="margin: 2px 0 0; font-size: 28px; line-height: 1.2; font-weight: 700">Контрольная 3: числовые ряды <span style="font-size: 14px; font-weight: 400; color: #5F5C68; border: 1px dashed #8C8372; padding: 1px 8px; vertical-align: middle">Черновик</span></h1></div>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span aria-live="polite" style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: #5F5C68"><sc-if value="{{saving}}" hint-placeholder-val="{{ false }}"><span class="spin" aria-hidden="true"></span></sc-if>{{savedText}}</span><button type="button" class="btn">Пройти как студент</button><a class="btn btn-p" href="Teacher-phone.dc.html">Открыть для групп</a></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<aside style="flex: 1 1 300px; max-width: 360px; display: flex; flex-direction: column; gap: 16px; background: #FFFEFA; border: 1px solid #E4DCCB; border-radius: 14px; padding: 16px; box-sizing: border-box">
+<h2 style="margin: 0; font-size: 14px; font-weight: 700">Настройки теста</h2>
+<div style="display: flex; flex-direction: column; gap: 4px"><label>Название</label><input value="Контрольная 3: числовые ряды"></div>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px"><legend style="font-size: 12px; font-weight: 600; color: #5F5C68; padding: 0 0 4px">Группы</legend><label style="display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 400; color: #2B2A33; min-height: 28px"><input type="checkbox" checked style="min-height: 0; width: 16px; height: 16px; margin: 0">ЗФ-21 · 28 студентов</label><label style="display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 400; color: #2B2A33; min-height: 28px"><input type="checkbox" checked style="min-height: 0; width: 16px; height: 16px; margin: 0">ЗФ-22 · 31 студент</label><label style="display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 400; color: #2B2A33; min-height: 28px"><input type="checkbox" style="min-height: 0; width: 16px; height: 16px; margin: 0">ЗБ-11 · 24 студента</label></fieldset>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><div style="display: flex; flex-direction: column; gap: 4px"><label>Время на попытку, мин</label><input class="num" value="45"></div><div style="display: flex; flex-direction: column; gap: 4px"><label>Попыток</label><select><option>без ограничения</option><option>1</option><option>2</option><option>3</option></select></div></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label>В ведомость идёт</label><select><option>лучший балл</option><option>последний балл</option><option>средний балл</option></select></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label>После попытки студент видит</label><select><option>только балл, разбор после проверки</option><option>балл и разбор сразу</option><option>ничего до закрытия теста</option></select></div>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px"><legend style="font-size: 12px; font-weight: 600; color: #5F5C68; padding: 0 0 4px">Порядок и защита</legend><label style="display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 400; color: #2B2A33; min-height: 28px"><input type="checkbox" checked style="min-height: 0; width: 16px; height: 16px; margin: 0">Случайный порядок вопросов</label><label style="display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 400; color: #2B2A33; min-height: 28px"><input type="checkbox" checked style="min-height: 0; width: 16px; height: 16px; margin: 0">Случайный порядок вариантов</label><label style="display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 400; color: #2B2A33; min-height: 28px"><input type="checkbox" checked style="min-height: 0; width: 16px; height: 16px; margin: 0">Полноэкранный режим, журнал событий</label><label style="display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 400; color: #2B2A33; min-height: 28px"><input type="checkbox" checked style="min-height: 0; width: 16px; height: 16px; margin: 0">Вопрос картинкой с шумом</label><label style="display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 400; color: #2B2A33; min-height: 28px"><input type="checkbox" checked style="min-height: 0; width: 16px; height: 16px; margin: 0">Водяной знак: ФИО, попытка, время</label></fieldset>
+</aside>
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px"><h2 style="margin: 0; font-size: 14px; font-weight: 700">Вопросы</h2><span style="font-size: 14px; color: #5F5C68">5 вопросов на <span class="num">55</span> баллов</span><span style="margin-left: auto; display: flex; gap: 8px"><button type="button" class="btn" style="min-height: 32px; font-size: 14px">Добавить вопрос</button><button type="button" class="btn" style="min-height: 32px; font-size: 14px">Взять из банка</button></span></div>
+<ol style="list-style: none; margin: 0; padding: 0; background: #FFFEFA; border: 1px solid #E4DCCB; border-radius: 14px; font-size: 14px">
+<li><a href="#q1" style="display: grid; grid-template-columns: 28px 112px minmax(0, 1fr) 48px; gap: 8px; padding: 8px 10px; text-decoration: none; color: #2B2A33; border-bottom: 1px solid #EFE8DA"><span class="num" style="color: #5F5C68">1</span><span style="font-size: 12px; color: #5F5C68">Один вариант</span><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Признак Даламбера применяется, если…</span><span class="num" style="text-align: right">5</span></a></li>
+<li><a href="#q2" style="display: grid; grid-template-columns: 28px 112px minmax(0, 1fr) 48px; gap: 8px; padding: 8px 10px; text-decoration: none; color: #2B2A33; border-bottom: 1px solid #EFE8DA"><span class="num" style="color: #5F5C68">2</span><span style="font-size: 12px; color: #5F5C68">Несколько</span><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Отметьте сходящиеся ряды</span><span class="num" style="text-align: right">10</span></a></li>
+<li><a href="#q3" style="display: grid; grid-template-columns: 28px 112px minmax(0, 1fr) 48px; gap: 8px; padding: 8px 10px; text-decoration: none; color: #2B2A33; background: #E3EBF7; border-bottom: 1px solid #EFE8DA"><span class="num" style="color: #5F5C68">3</span><span style="font-size: 12px; color: #5F5C68">Число</span><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Найдите сумму ряда Σ a·rⁿ при a = {a}, r = {r}</span><span class="num" style="text-align: right">10</span></a></li>
+<li><a href="#q4" style="display: grid; grid-template-columns: 28px 112px minmax(0, 1fr) 48px; gap: 8px; padding: 8px 10px; text-decoration: none; color: #2B2A33; border-bottom: 1px solid #EFE8DA"><span class="num" style="color: #5F5C68">4</span><span style="font-size: 12px; color: #5F5C68">Открытый</span><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Докажите расходимость гармонического ряда</span><span class="num" style="text-align: right">20</span></a></li>
+<li><a href="#q5" style="display: grid; grid-template-columns: 28px 112px minmax(0, 1fr) 48px; gap: 8px; padding: 8px 10px; text-decoration: none; color: #2B2A33; border-bottom: 1px solid #EFE8DA"><span class="num" style="color: #5F5C68">5</span><span style="font-size: 12px; color: #5F5C68">Соответствие</span><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Сопоставьте ряд и признак сходимости</span><span class="num" style="text-align: right">10</span></a></li>
+</ol>
+</section>
+<section id="q3" style="background: #FFFEFA; border: 1px solid #E4DCCB; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px"><h2 style="margin: 0; font-size: 16px; font-weight: 700">Вопрос 3</h2><span style="font-size: 14px; color: #5F5C68">Изменения сохраняются сами</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 600; color: #5F5C68">Тип ответа</span>
+<div role="radiogroup" aria-label="Тип ответа" style="display: flex; flex-wrap: wrap; gap: 0; border-radius: 10px; overflow: hidden; width: fit-content">
+<sc-for list="{{types}}" as="ty" hint-placeholder-count="5"><button type="button" role="radio" aria-checked="{{ty.on}}" onClick="{{ty.pick}}" style="{{ty.style}}">{{ty.label}}</button></sc-for>
+</div></div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="qt">Текст вопроса</label>
+<div style="display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid #8C8372; border-bottom: 0; background: #FBF7EE">
+<button type="button" class="btn" style="min-height: 30px; font-size: 14px; border-color: #D9CFBC">Формула</button>
+<button type="button" class="btn" style="min-height: 30px; font-size: 14px; border-color: #D9CFBC">Картинка</button>
+<button type="button" class="btn" style="min-height: 30px; font-size: 14px; border-color: #D9CFBC">График функции</button>
+<button type="button" class="btn" style="min-height: 30px; font-size: 14px; border-color: #D9CFBC">Параметр {a}</button>
+</div>
+<textarea id="qt" rows="3" value="{{qText}}" style="padding: 8px 10px; resize: vertical; border-radius: 0"></textarea>
+<span style="font-size: 12px; color: #5F5C68">Формулы пишутся в LaTeX: <span class="code">\sum_{n=0}^{\infty} a r^n</span>. Сервер сразу рисует их в картинку вопроса.</span>
+</div>
+<div class="{{swap}}" style="display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{isNumber}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 12px; font-weight: 600; color: #5F5C68">Числа в условии: у каждой попытки свои</span>
+<table class="t" style="max-width: 560px"><thead><tr><th scope="col" style="width: 22%">Параметр</th><th scope="col" style="width: 26%">От</th><th scope="col" style="width: 26%">До</th><th scope="col" style="width: 26%">Шаг</th></tr></thead>
+<tbody><tr><td class="num">a</td><td class="num" data-l="От">2</td><td class="num" data-l="До">9</td><td class="num" data-l="Шаг">1</td></tr><tr><td class="num">r</td><td class="num" data-l="От">0,1</td><td class="num" data-l="До">0,9</td><td class="num" data-l="Шаг">0,1</td></tr></tbody></table>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="fx">Правильный ответ (формула)</label><input id="fx" class="code" value="a / (1 - r)" style="width: 220px"></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="tol">Допуск, ±</label><input id="tol" class="num" value="0,01" style="width: 100px"></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="pts">Баллы</label><input id="pts" class="num" value="10" style="width: 80px"></div>
+</div>
+<p style="margin: 0; font-size: 14px; color: #5F5C68">Пример для проверки: a = <span class="num">4</span>, r = <span class="num">0,5</span> → ответ <span class="num">8</span>.</p>
+</div>
+</sc-if>
+<sc-if value="{{isChoice}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 600; color: #5F5C68">Варианты ответа. {{choiceHint}}</span>
+<sc-for list="{{opts}}" as="o" hint-placeholder-count="4">
+<div class="drop" style="display: flex; gap: 8px; align-items: center"><input type="{{inputType}}" name="correct" checked="{{o.ok}}" aria-label="Правильный" style="min-height: 0; width: 18px; height: 18px; margin: 0"><input value="{{o.text}}" placeholder="Текст варианта" style="flex: 1; min-width: 0"><button type="button" class="btn btn-q" aria-label="Удалить вариант" onClick="{{o.del}}" style="min-height: 40px; padding: 0 10px"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6"></path></svg></button></div>
+</sc-for>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" class="btn" onClick="{{addOpt}}">Добавить вариант</button><span style="align-self: center; font-size: 14px; color: #5F5C68">{{scoreHint}}</span></div>
+</div>
+</sc-if>
+<sc-if value="{{isOpen}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; gap: 10px"><div style="display: flex; flex-direction: column; gap: 4px"><label for="mx">Максимум баллов</label><input id="mx" class="num" value="20" style="width: 100px"></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="ans">Студент отвечает</label><select id="ans"><option>текстом и формулами</option><option>фото решения с бумаги</option><option>текстом и фото</option></select></div></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="cr">Критерии для проверки (студент их не видит)</label><textarea id="cr" rows="3" style="padding: 8px 10px; border-radius: 0">10 — сравнение с интегралом или группировка членов; 10 — вывод о расходимости.</textarea></div>
+<p style="margin: 0; font-size: 14px; color: #5F5C68">Пока ответ не проверен, балл студента предварительный.</p>
+</div>
+</sc-if>
+<sc-if value="{{isMatch}}" hint-placeholder-val="{{ false }}">
+<table class="t" style="max-width: 640px"><thead><tr><th scope="col" style="width: 50%">Левый столбец</th><th scope="col" style="width: 50%">Правильная пара</th></tr></thead>
+<tbody><tr><td class="num">Σ 1/n²</td><td data-l="Правильная пара">интегральный признак</td></tr><tr><td class="num">Σ n!/nⁿ</td><td data-l="Правильная пара">признак Даламбера</td></tr><tr><td class="num">Σ (−1)ⁿ/n</td><td data-l="Правильная пара">признак Лейбница</td></tr></tbody></table>
+</sc-if>
+</div>
+</section>
+</main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2900}}'>
+const TYPES = [
+  { id: 'single', label: 'Один вариант' }, { id: 'multi', label: 'Несколько вариантов' },
+  { id: 'number', label: 'Число' }, { id: 'open', label: 'Открытый ответ' }, { id: 'match', label: 'Соответствие' }
+];
+const TEXT = {
+  single: 'Признак Даламбера применяется, если общий член ряда содержит…',
+  multi: 'Отметьте сходящиеся ряды.',
+  number: 'Найдите сумму ряда $\\sum_{n=0}^{\\infty} a r^n$ при a = {a}, r = {r}. Ответ округлите до сотых.',
+  open: 'Докажите, что гармонический ряд $\\sum 1/n$ расходится.',
+  match: 'Сопоставьте ряд и признак, которым удобнее доказать его сходимость.'
+};
+const OPTS = {
+  single: [{ text: 'факториалы или показательные функции', ok: true }, { text: 'только степени n', ok: false }, { text: 'знакочередующиеся члены', ok: false }, { text: 'логарифмы', ok: false }],
+  multi: [{ text: 'Σ 1/n²', ok: true }, { text: 'Σ 1/n', ok: false }, { text: 'Σ 1/2ⁿ', ok: true }, { text: 'Σ n/(n+1)', ok: false }]
+};
+const SEG = 'font: inherit; font-size: 14px; min-height: 36px; padding: 0 12px; margin-right: -1px; cursor: pointer; border: 1px solid #8C8372; border-radius: 0; transition: background-color .15s, color .15s; ';
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { type: 'number', flip: false, extra: { single: [], multi: [] }, removed: { single: [], multi: [] }, saving: false, savedAt: '10:52' }; }
+  renderVals() {
+    const st = this.state; const ty = st.type;
+    const pad = (n) => String(n).padStart(2, '0');
+    const touch = (patch) => { this.setState(Object.assign({ saving: true }, patch)); clearTimeout(this.sv); this.sv = setTimeout(() => { const d = new Date(); this.setState({ saving: false, savedAt: pad(d.getHours()) + ':' + pad(d.getMinutes()) }); }, 700); };
+    const base = (OPTS[ty] || []).concat((st.extra[ty] || []).map(() => ({ text: '', ok: false })));
+    const opts = base.map((o, i) => ({ ...o, i })).filter((o) => !(st.removed[ty] || []).includes(o.i)).map((o) => ({ ...o,
+      del: () => touch({ removed: { ...st.removed, [ty]: (st.removed[ty] || []).concat(o.i) } }) }));
+    return {
+      types: TYPES.map((x) => ({ label: x.label, on: x.id === ty ? 'true' : 'false',
+        style: SEG + (x.id === ty ? 'background: #2B2A33; color: #fff; border-color: #2B2A33; position: relative' : 'background: #FFFEFA; color: #2B2A33'),
+        pick: () => { if (x.id !== ty) touch({ type: x.id, flip: !st.flip }); } })),
+      swap: st.flip ? 'swapA' : 'swapB', saving: st.saving, savedText: st.saving ? 'Сохраняем…' : 'Сохранено в ' + st.savedAt,
+      addOpt: () => touch({ extra: { ...st.extra, [ty]: (st.extra[ty] || []).concat(1) } }),
+      qText: TEXT[ty],
+      isNumber: ty === 'number', isOpen: ty === 'open', isMatch: ty === 'match', isChoice: ty === 'single' || ty === 'multi',
+      opts, inputType: ty === 'multi' ? 'checkbox' : 'radio',
+      choiceHint: ty === 'multi' ? 'Отметьте все правильные.' : 'Отметьте правильный.',
+      scoreHint: ty === 'multi' ? 'Балл частичный: за каждый верный выбор доля, за неверный — минус доля.' : 'Порядок вариантов у каждой попытки свой.'
+    };
+  }
+}
+</script>
+</body>
+</html>

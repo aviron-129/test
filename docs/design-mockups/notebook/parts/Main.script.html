@@ -1,0 +1,43 @@
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+const DICT = {
+  ru: { dept: 'Заочное отделение · онлайн-тестирование', title: 'Вход', show: 'Показать', hide: 'Скрыть', login: 'Логин', pass: 'Пароль', submit: 'Войти',
+    forgot: 'Логин и пароль выдаёт преподаватель. Забыли пароль — обратитесь к нему или на кафедру.',
+    rulesTitle: 'Перед началом теста', errText: 'Неверный логин или пароль. Проверьте раскладку клавиатуры и Caps Lock. Логины пишутся латиницей.',
+    rules: ['Тест открывается на весь экран. Выход из него, переключение окна и вкладки записываются в журнал.',
+      'Копирование, вставка и печать отключены.',
+      'На каждом вопросе стоят ваше ФИО и номер попытки. Фото экрана покажет, чья это попытка.',
+      'Время считает сервер, поэтому перезагрузка страницы таймер не останавливает.'] },
+  uz: { dept: 'Sirtqi boʻlim · onlayn test', title: 'Tizimga kirish', show: 'Koʻrsatish', hide: 'Yashirish', login: 'Login', pass: 'Parol', submit: 'Kirish',
+    forgot: 'Login va parolni oʻqituvchingiz beradi. Parolni unutsangiz, oʻqituvchingiz yoki kafedraga murojaat qiling.',
+    rulesTitle: 'Test boshlanishidan oldin', errText: 'Login yoki parol notoʻgʻri. Klaviatura tilini va Caps Lock tugmasini tekshiring. Loginlar lotin harflarida yoziladi.',
+    rules: ['Test butun ekranda ochiladi. Undan chiqsangiz yoki boshqa oyna, varaqqa oʻtsangiz, bu jurnalga yoziladi.',
+      'Nusxa olish, matn qoʻyish va chop etish oʻchirib qoʻyilgan.',
+      'Har bir savolda familiyangiz va urinish raqami yozilgan. Ekrandan olingan suratdan uning kimniki ekani bilinadi.',
+      'Vaqtni server hisoblaydi, sahifani yangilasangiz ham taymer toʻxtamaydi.'] },
+  en: { dept: 'Distance learning department · online testing', title: 'Sign in', show: 'Show', hide: 'Hide', login: 'Login', pass: 'Password', submit: 'Sign in',
+    forgot: 'Your teacher issues your login and password. If you forgot the password, ask your teacher or the department.',
+    rulesTitle: 'Before you start', errText: 'Wrong login or password. Check the keyboard layout and Caps Lock. Logins use Latin letters.',
+    rules: ['The test opens full screen. If you leave it or switch to another window or tab, it is logged.',
+      'Copying, pasting and printing are turned off.',
+      'Your name and attempt number are on every question, so any photo of the screen shows whose attempt it is.',
+      'The server keeps time, so reloading the page does not stop the timer.'] }
+};
+const BASE = 'font: inherit; font-size: 14px; min-height: 32px; padding: 0 10px; border-radius: 2px; cursor: pointer; transition: background-color .15s, color .15s, border-color .15s; ';
+const ON = BASE + 'background: #E3EBF7; color: #21487F; border: 1px solid #E3EBF7';
+const OFF = BASE + 'background: transparent; color: #5F5C68; border: 1px solid #D9CFBC';
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { lang: 'ru', flip: false, err: false, showPw: false }; }
+  renderVals() {
+    const l = this.state.lang; const go = (x) => () => { if (x !== l) this.setState({ lang: x, flip: !this.state.flip }); };
+    return {
+      t: DICT[l],
+      ruStyle: l === 'ru' ? ON : OFF, uzStyle: l === 'uz' ? ON : OFF, enStyle: l === 'en' ? ON : OFF,
+      setRu: go('ru'), setUz: go('uz'), setEn: go('en'), swap: this.state.flip ? 'swapA' : 'swapB',
+      err: this.state.err, errFlag: this.state.err ? 'true' : 'false',
+      pwType: this.state.showPw ? 'text' : 'password', pwBtn: DICT[l][this.state.showPw ? 'hide' : 'show'], togglePw: () => this.setState({ showPw: !this.state.showPw }),
+      errLabel: this.state.err ? 'Скрыть ошибку входа' : 'Показать ошибку входа',
+      toggleErr: () => this.setState({ err: !this.state.err })
+    };
+  }
+}
+</script>

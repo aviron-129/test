@@ -1,0 +1,43 @@
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":960}}'>
+const DICT = {
+  ru: { navTests: 'Тесты', logout: 'Выйти', h1: 'Мои тесты', sub: 'Группа ЗФ-21, экономика, 2 курс заочно',
+    open: 'Открыты сейчас', soon: 'Скоро откроются', done: 'Завершённые',
+    cTest: 'Предмет и тест', cTeacher: 'Преподаватель', cUntil: 'Доступен до', cTime: 'Время', cAttempts: 'Попытки', cBest: 'Лучший балл',
+    cDate: 'Дата', cResult: 'Итог', min: 'мин', unlimited: 'Без ограничения', left2: 'Осталось 2 дня', start: 'Начать',
+    pending: 'Проверяется', review: 'Разбор ответов', reviewLater: 'Разбор после проверки',
+    attemptNo: 'Номер попытки', questions: 'Вопросов', go: 'Начать попытку', cancel: 'Не сейчас', r1: 'Тест откроется на весь экран. Выход из него и переключение окна попадут в журнал.', r2: 'Ответ отправляется сразу, вернуться к прошлому вопросу нельзя.', r3: 'Таймер идёт на сервере и не останавливается при перезагрузке.', bestNote: 'В ведомость идёт лучший балл из всех попыток. Открытые ответы проверяет преподаватель, до этого балл предварительный.' },
+  uz: { navTests: 'Testlar', logout: 'Chiqish', h1: 'Mening testlarim', sub: 'ZF-21 guruhi, iqtisodiyot, 2-kurs sirtqi',
+    open: 'Hozir ochiq', soon: 'Tez orada ochiladi', done: 'Yakunlangan',
+    cTest: 'Fan va test', cTeacher: 'Oʻqituvchi', cUntil: 'Topshirish muddati', cTime: 'Vaqt', cAttempts: 'Urinishlar', cBest: 'Eng yaxshi ball',
+    cDate: 'Sana', cResult: 'Natija', min: 'daqiqa', unlimited: 'Cheklanmagan', left2: '2 kun qoldi', start: 'Boshlash',
+    pending: 'Tekshirilmoqda', review: 'Javoblar tahlili', reviewLater: 'Tekshiruvdan soʻng tahlil',
+    attemptNo: 'Urinish raqami', questions: 'Savollar', go: 'Urinishni boshlash', cancel: 'Hozir emas', r1: 'Test butun ekranda ochiladi. Undan chiqsangiz yoki boshqa oynaga oʻtsangiz, jurnalga yoziladi.', r2: 'Javob shu zahoti yuboriladi, oldingi savolga qaytib boʻlmaydi.', r3: 'Taymer serverda ishlaydi va sahifa yangilanganda toʻxtamaydi.', bestNote: 'Qaydnomaga eng yaxshi urinish bali yoziladi. Ochiq javoblarni oʻqituvchi tekshiradi, shungacha ball dastlabki hisoblanadi.' },
+  en: { navTests: 'Tests', logout: 'Sign out', h1: 'My tests', sub: 'Group ZF-21, Economics, year 2, part-time',
+    open: 'Open now', soon: 'Opening soon', done: 'Finished',
+    cTest: 'Subject and test', cTeacher: 'Teacher', cUntil: 'Open until', cTime: 'Time', cAttempts: 'Attempts', cBest: 'Best score',
+    cDate: 'Date', cResult: 'Result', min: 'min', unlimited: 'No limit', left2: '2 days left', start: 'Start',
+    pending: 'Being checked', review: 'Review answers', reviewLater: 'Review after checking',
+    attemptNo: 'Attempt number', questions: 'Questions', go: 'Start attempt', cancel: 'Not now', r1: 'The test opens full screen. Leaving it or switching windows is logged.', r2: 'Each answer is sent right away, and you cannot go back to an earlier question.', r3: 'The timer runs on the server and does not stop if you reload the page.', bestNote: 'The best score of all attempts goes to the record. Open answers are checked by the teacher; until then the score is provisional.' }
+};
+const BASE = 'font: inherit; font-size: 12px; min-height: 28px; min-width: 34px; padding: 0 6px; border-radius: 2px; cursor: pointer; transition: background-color .15s, color .15s; ';
+const TESTS = { A: { subject: 'Высшая математика', teacher: 'Тошматов Б. Р.', name: 'Контрольная 2: определённые интегралы', time: '40', next: '3', q: '12', until: '20.12 23:59' }, B: { subject: 'Физика', teacher: 'Юсупова Н. К.', name: 'Механика: кинематика и динамика', time: '30', next: '1', q: '10', until: '22.12 18:00' }, C: { subject: 'Эконометрика', teacher: 'Алимов Ш. Т.', name: 'Тест 1. Парная регрессия', time: '60', next: '2', q: '15', until: '25.12 23:59' } };
+const ON = BASE + 'background: #E3EBF7; color: #21487F; border: 1px solid #E3EBF7';
+const OFF = BASE + 'background: transparent; color: #5F5C68; border: 1px solid #D9CFBC';
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { lang: 'ru', flip: false, open: null, closing: false }; }
+  renderVals() {
+    const l = this.state.lang; const st = this.state; const go = (x) => () => { if (x !== l) this.setState({ lang: x, flip: !st.flip }); };
+    const close = () => { if (st.closing) return; this.setState({ closing: true }); setTimeout(() => this.setState({ open: null, closing: false }), 180); };
+    const out = st.closing;
+    return {
+      t: DICT[l],
+      ruStyle: l === 'ru' ? ON : OFF, uzStyle: l === 'uz' ? ON : OFF, enStyle: l === 'en' ? ON : OFF,
+      setRu: go('ru'), setUz: go('uz'), setEn: go('en'), swap: st.flip ? 'swapA' : 'swapB',
+      openA: () => this.setState({ open: 'A', closing: false }), openB: () => this.setState({ open: 'B', closing: false }), openC: () => this.setState({ open: 'C', closing: false }),
+      panel: !!st.open, p: TESTS[st.open || 'A'], close,
+      backdrop: 'position: absolute; inset: 0; background: rgba(43, 42, 51, 0.32); transition: opacity .18s ease; animation: fadein .18s ease-out; opacity: ' + (out ? '0' : '1'),
+      sheet: 'position: absolute; top: 0; right: 0; bottom: 0; width: min(440px, 100%); box-sizing: border-box; background: #FFFEFA; border-left: 1px solid #2B2A33; padding: 28px; display: flex; flex-direction: column; gap: 20px; overflow-y: auto; transition: transform .2s cubic-bezier(.32,.72,0,1); animation: slidein .3s cubic-bezier(.32,.72,0,1); transform: translateX(' + (out ? '100%' : '0') + ')'
+    };
+  }
+}
+</script>

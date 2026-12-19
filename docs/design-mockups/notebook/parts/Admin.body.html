@@ -1,0 +1,46 @@
+<div style="min-height: 100vh; background-color: #FBF7EE; background-image: linear-gradient(#E9EEF4 1px, transparent 1px), linear-gradient(90deg, #E9EEF4 1px, transparent 1px); background-size: 24px 24px; color: #2B2A33; font-family: 'Source Sans 3', 'Nunito', system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+<header class="hd" style="background: #FFFEFA; color: #2B2A33; border-bottom: 1px solid #E4DCCB; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 8px 24px; min-height: 48px; box-sizing: border-box; font-size: 14px">
+<!--BRAND-->
+<nav style="display: flex; flex-wrap: wrap; gap: 6px 20px"><a href="Admin.dc.html" aria-current="page" style="text-decoration: underline; text-underline-offset: 6px">Кафедры и пользователи</a><a href="#">Журнал входов</a><a href="#">Резервные копии</a></nav>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 14px">
+<span style="color: #5F5C68">RU · <a href="#">UZ</a> · <a href="#">EN</a></span>
+<span style="color: #5F5C68">Администратор · admin</span>
+<a href="Main.dc.html">Выйти</a>
+</div>
+</header>
+<div style="max-width: 1240px; margin: 0 auto; padding: 28px 24px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+<section style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px"><h1 style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700">Кафедры</h1><span style="color: #5F5C68">4 кафедры, 22 преподавателя, 1 249 студентов</span></div>
+<div style="overflow-x: auto"><table class="t" style="min-width: 860px">
+<thead><tr><th scope="col" style="width: 26%">Кафедра</th><th scope="col" style="width: 32%">Руководитель</th><th scope="col" style="width: 12%; text-align: right">Преподавателей</th><th scope="col" style="width: 10%; text-align: right">Студентов</th><th scope="col" style="width: 20%"><br></th></tr></thead>
+<tbody>
+<tr><td style="font-weight: 600">Высшая математика</td><td data-l="Руководитель">Хасанова Гулнора Маратовна<div class="code" style="font-size: 12px; color: #5F5C68">khasanova.g</div></td><td class="num" style="text-align: right" data-l="Преподавателей">5</td><td class="num" style="text-align: right" data-l="Студентов">283</td><td style="text-align: right"><button type="button" class="btn btn-q" style="min-height: 32px; font-size: 14px">Сбросить пароль</button></td></tr>
+<tr><td style="font-weight: 600">Экономика и менеджмент</td><td data-l="Руководитель">Ибрагимов Фаррух Садуллаевич<div class="code" style="font-size: 12px; color: #5F5C68">ibragimov.f</div></td><td class="num" style="text-align: right" data-l="Преподавателей">7</td><td class="num" style="text-align: right" data-l="Студентов">412</td><td style="text-align: right"><button type="button" class="btn btn-q" style="min-height: 32px; font-size: 14px">Сбросить пароль</button></td></tr>
+<tr><td style="font-weight: 600">Информатика</td><td data-l="Руководитель">Ли Сергей Владимирович<div class="code" style="font-size: 12px; color: #5F5C68">li.s</div></td><td class="num" style="text-align: right" data-l="Преподавателей">4</td><td class="num" style="text-align: right" data-l="Студентов">198</td><td style="text-align: right"><button type="button" class="btn btn-q" style="min-height: 32px; font-size: 14px">Сбросить пароль</button></td></tr>
+<tr><td style="font-weight: 600">Гуманитарные дисциплины</td><td data-l="Руководитель">Назарова Феруза Бахтияровна<div class="code" style="font-size: 12px; color: #5F5C68">nazarova.f</div></td><td class="num" style="text-align: right" data-l="Преподавателей">6</td><td class="num" style="text-align: right" data-l="Студентов">356</td><td style="text-align: right"><button type="button" class="btn btn-q" style="min-height: 32px; font-size: 14px">Сбросить пароль</button></td></tr>
+</tbody></table></div>
+<form style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; background: #FFFEFA; border: 1px solid #E4DCCB; border-radius: 14px; padding: 14px 16px">
+<div style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 220px"><label for="dn">Новая кафедра</label><input id="dn" placeholder="Название кафедры"></div>
+<div style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 260px"><label for="hn">Руководитель, ФИО</label><input id="hn" placeholder="Фамилия Имя Отчество"></div>
+<button type="button" class="btn btn-p">Создать кафедру и логин руководителя</button>
+</form>
+</section>
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">Все пользователи</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 260px"><label for="q">Поиск по ФИО или логину</label><input id="q" type="search" value="{{q}}" onChange="{{onQ}}" placeholder="например, karimov или Каримов"></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 600; color: #5F5C68">Роль</span>
+<div role="radiogroup" aria-label="Роль" style="display: flex; flex-wrap: wrap; border-radius: 10px; overflow: hidden">
+<sc-for list="{{roles}}" as="r" hint-placeholder-count="5"><button type="button" role="radio" aria-checked="{{r.on}}" onClick="{{r.pick}}" style="{{r.style}}">{{r.label}}</button></sc-for>
+</div></div>
+</div>
+<sc-if value="{{has}}" hint-placeholder-val="{{ true }}"><div class="{{swap}}" style="overflow-x: auto"><table class="t" style="min-width: 900px">
+<thead><tr><th scope="col" style="width: 26%">ФИО</th><th scope="col" style="width: 15%">Логин</th><th scope="col" style="width: 14%">Роль</th><th scope="col" style="width: 17%">Кафедра / группа</th><th scope="col" style="width: 13%">Создал</th><th scope="col" style="width: 15%">Последний вход</th></tr></thead>
+<tbody>
+<sc-for list="{{users}}" as="u" hint-placeholder-count="8"><tr><td>{{u.name}}</td><td class="code" data-l="Логин">{{u.login}}</td><td data-l="Роль">{{u.roleLabel}}</td><td data-l="Кафедра / группа">{{u.where}}</td><td class="code" data-l="Создал">{{u.by}}</td><td class="num" data-l="Последний вход">{{u.last}}</td></tr></sc-for>
+</tbody></table></div></sc-if>
+<sc-if value="{{none}}" hint-placeholder-val="{{ false }}"><div class="swapA" style="background: #FFFEFA; border: 1px dashed #B5AC9A; border-radius: 14px; padding: 24px"><strong style="font-weight: 700">Никого не нашлось по запросу «{{q}}»</strong><p style="margin: 4px 0 0; color: #5F5C68; font-size: 14px">Ищем по ФИО и логину. Логины пишутся латиницей: karimov, а не каримов. <button type="button" class="btn btn-q" onClick="{{clearQ}}" style="min-height: 32px; padding: 0 6px; font-size: 14px">Сбросить поиск</button></p></div></sc-if>
+<p style="margin: 0; font-size: 14px; color: #5F5C68">Пароль сбрасывает тот, кто выше по цепочке: студенту — его преподаватель, кафедра или администратор; преподавателю — кафедра или администратор; руководителю кафедры — администратор.</p>
+</section>
+</div>
+</div>

@@ -1,0 +1,75 @@
+<div style="min-height: 100vh; background: #E9E7E1; color: #1B1D1F; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.5; display: flex; flex-direction: column">
+<header style="background: #fff; border-bottom: 1px solid #1B1D1F; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 8px 24px; min-height: 60px; box-sizing: border-box">
+<div style="display: flex; flex-direction: column; line-height: 1.3">
+<span style="font-size: 13px; color: #565B61">Высшая математика · Тошматов Б. Р.</span>
+<span style="font-weight: 600">Контрольная 2: определённые интегралы</span>
+</div>
+<span style="font-size: 14px; color: #45494E">Вопрос <span class="num" style="color: #1B1D1F; font-weight: 500">4</span> из <span class="num">12</span></span>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 16px">
+<div style="display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2">
+<span style="font-size: 12px; color: #565B61">осталось</span>
+<span class="num" style="font-size: 24px; font-weight: 500" aria-live="off">23:41</span>
+</div>
+<a class="btn" href="Student.dc.html" style="min-height: 44px">Завершить тест</a>
+</div>
+</header>
+<div style="flex: 1; display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; box-sizing: border-box; max-width: 1240px; width: 100%; margin: 0 auto; align-items: flex-start">
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section style="position: relative; overflow: hidden; background: #fff; border: 1px solid #C9C7C0; padding: 24px 28px 28px; display: flex; flex-direction: column; gap: 20px; user-select: none">
+<div style="display: flex; justify-content: space-between; gap: 16px; font-size: 13px; color: #565B61"><span>Вопрос 4 · число</span><span class="num">8 баллов</span></div>
+<div style="{{qStyle}}">
+<!--SVG-->
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; position: relative; z-index: 2">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="ans">Ответ (число, разделитель — запятая)</label>
+<input id="ans" class="num" inputmode="decimal" value="12,07" style="width: 220px; min-height: 48px; font-size: 20px">
+</div>
+<button type="button" class="btn btn-p" style="min-height: 48px; font-size: 15px">Ответить и перейти к вопросу 5</button>
+</div>
+<p style="margin: 0; font-size: 13px; color: #565B61; position: relative; z-index: 2">Ответ отправляется на сервер сразу. Вернуться к прошлым вопросам нельзя.</p>
+<div aria-hidden="true" style="position: absolute; inset: -60% -30%; transform: rotate(-18deg); display: flex; flex-direction: column; justify-content: space-around; pointer-events: none; color: rgba(27, 29, 31, 0.07); font-size: 15px; white-space: nowrap; z-index: 1">
+<!--WM-->
+</div>
+<sc-if value="{{blurred}}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="position: absolute; inset: 0; z-index: 3; background: rgba(27, 29, 31, 0.86); color: #F3F2EE; display: flex; flex-direction: column; justify-content: center; padding: 32px 48px; gap: 8px">
+<strong style="font-size: 20px; font-weight: 600">Окно теста неактивно</strong>
+<span>Событие записано в журнал: окно потеряло фокус в <span class="num">10:47:12</span>. Вернитесь в это окно, чтобы продолжить. Таймер идёт.</span>
+</div>
+</sc-if>
+</section>
+</main>
+<aside style="flex: 1 1 240px; max-width: 300px; display: flex; flex-direction: column; gap: 20px; font-size: 14px">
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600">Ход теста</h2>
+<ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px" aria-label="Вопросы">
+<li class="num" style="height: 36px; display: flex; align-items: center; justify-content: center; background: #1B1D1F; color: #fff; font-size: 13px">1</li>
+<li class="num" style="height: 36px; display: flex; align-items: center; justify-content: center; background: #1B1D1F; color: #fff; font-size: 13px">2</li>
+<li class="num" style="height: 36px; display: flex; align-items: center; justify-content: center; background: #1B1D1F; color: #fff; font-size: 13px">3</li>
+<li class="num" aria-current="step" style="height: 36px; display: flex; align-items: center; justify-content: center; background: #fff; border: 2px solid #1E4E8C; box-sizing: border-box; color: #1E4E8C; font-weight: 500; font-size: 13px">4</li>
+<li class="num" style="height: 36px; display: flex; align-items: center; justify-content: center; border: 1px solid #A8A69F; box-sizing: border-box; color: #565B61; font-size: 13px">5</li>
+<li class="num" style="height: 36px; display: flex; align-items: center; justify-content: center; border: 1px solid #A8A69F; box-sizing: border-box; color: #565B61; font-size: 13px">6</li>
+<li class="num" style="height: 36px; display: flex; align-items: center; justify-content: center; border: 1px solid #A8A69F; box-sizing: border-box; color: #565B61; font-size: 13px">7</li>
+<li class="num" style="height: 36px; display: flex; align-items: center; justify-content: center; border: 1px solid #A8A69F; box-sizing: border-box; color: #565B61; font-size: 13px">8</li>
+<li class="num" style="height: 36px; display: flex; align-items: center; justify-content: center; border: 1px solid #A8A69F; box-sizing: border-box; color: #565B61; font-size: 13px">9</li>
+<li class="num" style="height: 36px; display: flex; align-items: center; justify-content: center; border: 1px solid #A8A69F; box-sizing: border-box; color: #565B61; font-size: 13px">10</li>
+<li class="num" style="height: 36px; display: flex; align-items: center; justify-content: center; border: 1px solid #A8A69F; box-sizing: border-box; color: #565B61; font-size: 13px">11</li>
+<li class="num" style="height: 36px; display: flex; align-items: center; justify-content: center; border: 1px solid #A8A69F; box-sizing: border-box; color: #565B61; font-size: 13px">12</li>
+</ol>
+<p style="margin: 0; font-size: 12px; color: #565B61">Чёрные — отвечено, рамка — текущий.</p>
+</section>
+<section style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #C9C7C0; padding-top: 16px">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600">Записано в журнал <span class="num" style="font-weight: 400; color: #565B61">· 2</span></h2>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+<li style="display: flex; gap: 10px"><span class="num" style="color: #565B61">10:44:03</span><span>Копирование (Ctrl+C) заблокировано</span></li>
+<li style="display: flex; gap: 10px"><span class="num" style="color: #565B61">10:45:30</span><span>Окно неактивно 4 с</span></li>
+</ul>
+<p style="margin: 0; font-size: 12px; color: #565B61">Этот список видит и преподаватель. Тест из-за записей не прерывается.</p>
+</section>
+</aside>
+</div>
+<footer style="border-top: 1px dashed #8E8C84; padding: 10px 24px; font-size: 13px; color: #45494E; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; background: #F3F2EE">
+<span>Макет, не часть экрана:</span>
+<button type="button" class="btn" onClick="{{toggle}}">{{toggleLabel}}</button>
+</footer>
+</div>

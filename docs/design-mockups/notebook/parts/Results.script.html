@@ -1,0 +1,56 @@
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1520}}'>
+const SEV = {
+  i: { sev: 'Запись', icon: 'M6 0a6 6 0 1 0 0 12A6 6 0 0 0 6 0zM5.3 5h1.4v4.5H5.3zm0-2.4h1.4V4H5.3z', c: 'color: #5F5C68; background: #F3EDE1' },
+  w: { sev: 'Внимание', icon: 'M6 .5l5.8 10.5H.2zM5.3 4.3v3.4h1.4V4.3zm0 4.4V10h1.4V8.7z', c: 'color: #865000; background: #FCEFD2' },
+  s: { sev: 'Серьёзно', icon: 'M3.5 0h5L12 3.5v5L8.5 12h-5L0 8.5v-5zM5.3 2.6v4.6h1.4V2.6zm0 5.6v1.4h1.4V8.2z', c: 'color: #B23A2E; background: #FBE4E0' }
+};
+const E = (t, s, what, detail, q) => ({ t, s, what, detail, q });
+const STUDENTS = [
+  { id: 'kar', name: 'Каримов Азиз Бахтиёрович', tries: '3', best: '64', last: '18.12 10:41', events: '6', check: 'Проверено',
+    attempt: 'Попытка 3 из 3, 10:41–11:13, 31 мин, 64 балла',
+    summary: 'Окно теряло фокус 2 раза. По одному разу: выход из полноэкранного режима, PrintScreen, копирование и перезагрузка.',
+    log: [E('10:41:02', 'i', 'Попытка начата', 'полноэкранный режим включён, Chrome 131, Windows', '—'),
+      E('10:42:15', 'w', 'Окно потеряло фокус', 'неактивно 4 с', '2'),
+      E('10:44:03', 'i', 'Копирование (Ctrl+C)', 'заблокировано, в буфер ушла заглушка', '3'),
+      E('10:45:30', 'w', 'Окно потеряло фокус', 'неактивно 4 с', '3'),
+      E('10:46:58', 's', 'Нажата PrintScreen', 'вопрос затемнён на 1,5 с', '4'),
+      E('10:47:12', 's', 'Выход из полноэкранного режима', 'вернулся через 9 с, вопрос был скрыт', '4'),
+      E('10:52:40', 'w', 'Перезагрузка страницы', 'попытка продолжена, таймер не останавливался', '6'),
+      E('11:13:20', 'i', 'Попытка сдана', '12 из 12 ответов', '—')] },
+  { id: 'abd', name: 'Абдуллаева Малика Рустамовна', tries: '1', best: '81', last: '17.12 21:08', events: '0', check: 'Проверено',
+    attempt: 'Попытка 1 из 1, 21:08–21:44, 36 мин, 81 балл', summary: 'Нарушений не записано.',
+    log: [E('21:08:11', 'i', 'Попытка начата', 'полноэкранный режим включён', '—'), E('21:44:52', 'i', 'Попытка сдана', '12 из 12 ответов', '—')] },
+  { id: 'kim', name: 'Ким Виктор Сергеевич', tries: '2', best: '58', last: '16.12 19:55', events: '1', check: 'Ждёт проверки В12',
+    attempt: 'Попытка 2 из 2, 19:55–20:33, 38 мин, 58 баллов (предварительно)', summary: 'Один раз курсор уходил за пределы окна.',
+    log: [E('19:55:40', 'i', 'Попытка начата', 'полноэкранный режим включён', '—'), E('20:10:05', 'i', 'Курсор за пределами окна', '2 с', '5'), E('20:33:18', 'i', 'Попытка сдана', '12 из 12 ответов', '—')] },
+  { id: 'ras', name: 'Расулова Дилноза Ахмедовна', tries: '2', best: '92', last: '18.12 08:12', events: '0', check: 'Проверено',
+    attempt: 'Попытка 2 из 2, 08:12–08:39, 27 мин, 92 балла', summary: 'Нарушений не записано.',
+    log: [E('08:12:30', 'i', 'Попытка начата', 'полноэкранный режим включён', '—'), E('08:39:47', 'i', 'Попытка сдана', '12 из 12 ответов', '—')] },
+  { id: 'saf', name: 'Сафаров Отабек Иргашевич', tries: '4', best: '47', last: '12.12 22:30', events: '11', check: 'Ждёт проверки В12',
+    attempt: 'Попытка 4 из 4, 22:30–23:10, 40 мин, время вышло, 47 баллов (предварительно)',
+    summary: 'Окно теряло фокус 6 раз, вставка 2 раза. По одному разу: признаки DevTools, правка водяного знака и потеря связи.',
+    log: [E('22:30:02', 'w', 'Признаки DevTools', 'окно браузера на 340 px шире страницы', '—'),
+      E('22:31:44', 's', 'Слой водяного знака изменён', 'стиль слоя изменён вручную, слой восстановлен', '1'),
+      E('22:33:10', 'w', 'Окно потеряло фокус', 'неактивно 41 с', '2'),
+      E('22:35:02', 'i', 'Вставка (Ctrl+V)', 'заблокирована', '2'),
+      E('22:48:30', 's', 'Нет связи', 'сервер не получал пульс 22 с', '7'),
+      E('23:10:00', 'i', 'Время вышло', 'попытка закрыта сервером, 10 из 12 ответов', '—')] },
+  { id: 'nur', name: 'Нурматов Жасур Олимович', tries: '0', best: '—', last: '—', events: '—', check: 'Не начинал',
+    attempt: '', summary: '', log: [] }
+];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: 'kar', loading: false }; }
+  renderVals() {
+    const cur = STUDENTS.find((s) => s.id === this.state.sel);
+    return {
+      students: STUDENTS.map((s) => ({ ...s,
+        cell: s.id === cur.id ? 'background: #E3EBF7; box-shadow: inset 0 0 0 0 transparent' : '',
+        weight: s.id === cur.id ? 'font-weight: 700' : '',
+        pick: () => { if (s.id === this.state.sel) return; this.setState({ sel: s.id, loading: true }); clearTimeout(this.lt); this.lt = setTimeout(() => this.setState({ loading: false }), 380); } })),
+      sel: cur, loading: this.state.loading, hasLog: !this.state.loading && cur.log.length > 0, emptyLog: !this.state.loading && cur.log.length === 0,
+      log: cur.log.map((e) => ({ ...e, detail: e.detail.charAt(0).toUpperCase() + e.detail.slice(1), sev: SEV[e.s].sev, isI: e.s === 'i', isW: e.s === 'w', isS: e.s === 's',
+        sevStyle: 'display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 1px 7px; border-radius: 2px; ' + SEV[e.s].c }))
+    };
+  }
+}
+</script>

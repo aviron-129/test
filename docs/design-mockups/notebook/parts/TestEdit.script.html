@@ -1,0 +1,41 @@
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1040}}'>
+const TYPES = [
+  { id: 'single', label: 'Один вариант' }, { id: 'multi', label: 'Несколько вариантов' },
+  { id: 'number', label: 'Число' }, { id: 'open', label: 'Открытый ответ' }, { id: 'match', label: 'Соответствие' }
+];
+const TEXT = {
+  single: 'Признак Даламбера применяется, если общий член ряда содержит…',
+  multi: 'Отметьте сходящиеся ряды.',
+  number: 'Найдите сумму ряда $\\sum_{n=0}^{\\infty} a r^n$ при a = {a}, r = {r}. Ответ округлите до сотых.',
+  open: 'Докажите, что гармонический ряд $\\sum 1/n$ расходится.',
+  match: 'Сопоставьте ряд и признак, которым удобнее доказать его сходимость.'
+};
+const OPTS = {
+  single: [{ text: 'факториалы или показательные функции', ok: true }, { text: 'только степени n', ok: false }, { text: 'знакочередующиеся члены', ok: false }, { text: 'логарифмы', ok: false }],
+  multi: [{ text: 'Σ 1/n²', ok: true }, { text: 'Σ 1/n', ok: false }, { text: 'Σ 1/2ⁿ', ok: true }, { text: 'Σ n/(n+1)', ok: false }]
+};
+const SEG = 'font: inherit; font-size: 14px; min-height: 36px; padding: 0 12px; margin-right: -1px; cursor: pointer; border: 1px solid #8C8372; border-radius: 0; transition: background-color .15s, color .15s; ';
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { type: 'number', flip: false, extra: { single: [], multi: [] }, removed: { single: [], multi: [] }, saving: false, savedAt: '10:52' }; }
+  renderVals() {
+    const st = this.state; const ty = st.type;
+    const pad = (n) => String(n).padStart(2, '0');
+    const touch = (patch) => { this.setState(Object.assign({ saving: true }, patch)); clearTimeout(this.sv); this.sv = setTimeout(() => { const d = new Date(); this.setState({ saving: false, savedAt: pad(d.getHours()) + ':' + pad(d.getMinutes()) }); }, 700); };
+    const base = (OPTS[ty] || []).concat((st.extra[ty] || []).map(() => ({ text: '', ok: false })));
+    const opts = base.map((o, i) => ({ ...o, i })).filter((o) => !(st.removed[ty] || []).includes(o.i)).map((o) => ({ ...o,
+      del: () => touch({ removed: { ...st.removed, [ty]: (st.removed[ty] || []).concat(o.i) } }) }));
+    return {
+      types: TYPES.map((x) => ({ label: x.label, on: x.id === ty ? 'true' : 'false',
+        style: SEG + (x.id === ty ? 'background: #2B2A33; color: #fff; border-color: #2B2A33; position: relative' : 'background: #FFFEFA; color: #2B2A33'),
+        pick: () => { if (x.id !== ty) touch({ type: x.id, flip: !st.flip }); } })),
+      swap: st.flip ? 'swapA' : 'swapB', saving: st.saving, savedText: st.saving ? 'Сохраняем…' : 'Сохранено в ' + st.savedAt,
+      addOpt: () => touch({ extra: { ...st.extra, [ty]: (st.extra[ty] || []).concat(1) } }),
+      qText: TEXT[ty],
+      isNumber: ty === 'number', isOpen: ty === 'open', isMatch: ty === 'match', isChoice: ty === 'single' || ty === 'multi',
+      opts, inputType: ty === 'multi' ? 'checkbox' : 'radio',
+      choiceHint: ty === 'multi' ? 'Отметьте все правильные.' : 'Отметьте правильный.',
+      scoreHint: ty === 'multi' ? 'Балл частичный: за каждый верный выбор доля, за неверный — минус доля.' : 'Порядок вариантов у каждой попытки свой.'
+    };
+  }
+}
+</script>
