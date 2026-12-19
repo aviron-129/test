@@ -117,6 +117,14 @@ fn serve(args: Args) -> Result<(), String> {
         Config {
             secure_cookies: args.secure_cookies,
             emblem_svg,
+            // Картинки вопросов лежат рядом с базой: data/media/ab/cd/<sha256>.
+            media_dir: Some(
+                args.db
+                    .parent()
+                    .filter(|d| !d.as_os_str().is_empty())
+                    .unwrap_or(Path::new("."))
+                    .join("media"),
+            ),
         },
     );
     let rt = tokio::runtime::Builder::new_multi_thread()

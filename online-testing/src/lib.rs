@@ -8,6 +8,8 @@ pub mod db;
 pub mod error;
 pub mod i18n;
 pub mod import;
+pub mod mathjax;
+pub mod question;
 pub mod security;
 pub mod text;
 pub mod web;
@@ -20,7 +22,7 @@ use crate::auth::LoginLimiter;
 use crate::db::Db;
 
 /// Меняется вместе со статикой, чтобы браузер не держал старый CSS из кэша.
-pub const STATIC_VERSION: &str = "2";
+pub const STATIC_VERSION: &str = "3";
 
 pub fn now_ms() -> i64 {
     std::time::SystemTime::now()
@@ -35,6 +37,8 @@ pub struct Config {
     pub secure_cookies: bool,
     /// Файл эмблемы (SVG), если положен рядом с базой. Без него в шапке текст «МИСИС».
     pub emblem_svg: Option<Vec<u8>>,
+    /// Папка картинок вопросов. Без неё загрузка картинок выключена.
+    pub media_dir: Option<std::path::PathBuf>,
 }
 
 /// Одноразовое сообщение для следующей страницы (после POST → redirect).
@@ -64,6 +68,8 @@ pub struct AppState {
     pub limiter: LoginLimiter,
     /// Загруженные для импорта файлы и готовые файлы с паролями.
     pub imports: import::Store,
+    /// Отрисовка формул: MathJax, если он установлен, иначе исходный текст.
+    pub tex: Arc<dyn question::render::TexRender + Send + Sync>,
     flashes: Mutex<FlashStore>,
 }
 
@@ -76,6 +82,13 @@ impl AppState {
             cfg,
             limiter: LoginLimiter::new(10, 50, Duration::from_secs(15 * 60)),
             imports: import::Store::default(),
+            tex: match mathjax::MathJax::locate() {
+                Some(script) => Arc::new(mathjax::MathJax::new(script)),
+                None => {
+                    tracing::warn!("MathJax не найден (tools/mathjax, npm install): формулы будут показаны текстом");
+                    Arc::new(question::render::NoTex)
+                }
+            },
             flashes: Mutex::new(HashMap::new()),
         })
     }

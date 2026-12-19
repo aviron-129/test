@@ -5,6 +5,19 @@ cd /d "%~dp0"
 
 cargo build --release || exit /b 1
 
+rem Формулы рисует MathJax через Node.js. Без Node сервер работает, формулы видны текстом.
+if not exist tools\mathjax\node_modules (
+  where node >nul 2>nul
+  if errorlevel 1 (
+    echo Node.js не найден: формулы будут видны исходным текстом. Поставьте Node.js 18+ с nodejs.org.
+  ) else (
+    echo Ставлю MathJax для формул...
+    pushd tools\mathjax
+    call npm ci --no-audit --no-fund
+    popd
+  )
+)
+
 set EXE=target\release\zaochka-test.exe
 set EMBLEM=..\docs\design-mockups\notebook\project\assets\misis-emblem.svg
 

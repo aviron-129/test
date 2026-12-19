@@ -4,6 +4,7 @@ mod admin;
 mod audit;
 mod auth_pages;
 mod groups;
+mod bank;
 mod import;
 mod subjects;
 mod users;
@@ -52,6 +53,20 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/groups/{id}/students/add", post(groups::add_student))
         .route("/groups/{id}/students/{uid}/remove", post(groups::remove_student))
         .route("/groups/{id}/teachers/add", post(groups::add_teacher))
+        .route("/bank", get(bank::list))
+        .route("/bank/new", get(bank::new_page).post(bank::create))
+        .route("/bank/{id}", get(bank::view))
+        .route("/bank/{id}/edit", get(bank::edit_page).post(bank::update))
+        .route("/bank/{id}/publish", post(bank::publish))
+        .route("/bank/{id}/unpublish", post(bank::unpublish))
+        .route("/bank/{id}/archive", post(bank::archive))
+        .route("/bank/{id}/restore", post(bank::restore))
+        .route("/bank/{id}/copy", post(bank::copy))
+        .route(
+            "/bank/media",
+            post(bank::upload_media).layer(axum::extract::DefaultBodyLimit::max(6 * 1024 * 1024)),
+        )
+        .route("/media/{id}", get(bank::media))
         .route("/subjects", get(subjects::mine))
         .route("/departments/{id}/subjects", get(subjects::list).post(subjects::create))
         .route("/subjects/{id}", get(subjects::page).post(subjects::update))
@@ -214,6 +229,7 @@ pub fn ctx(state: &AppState, auth: &Auth, path: &str) -> Ctx {
             if let Some(d) = u.department_id {
                 nav.push((format!("/departments/{d}"), "nav-department"));
                 nav.push((format!("/departments/{d}/subjects"), "nav-subjects"));
+                nav.push(("/bank".into(), "nav-bank"));
             }
             nav.push(("/groups".into(), "nav-groups"));
             nav.push(("/users".into(), "nav-people"));
@@ -224,6 +240,7 @@ pub fn ctx(state: &AppState, auth: &Auth, path: &str) -> Ctx {
             nav.push(("/users".into(), "nav-students"));
             if let Some(d) = u.department_id {
                 nav.push((format!("/departments/{d}/subjects"), "nav-subjects"));
+                nav.push(("/bank".into(), "nav-bank"));
             }
         }
         Role::Student => nav.push(("/tests".into(), "nav-tests")),

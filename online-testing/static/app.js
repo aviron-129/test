@@ -91,3 +91,83 @@
     }
   }
 })();
+
+// Банк вопросов: темы только выбранного предмета; в редакторе видны и
+// отправляются только поля выбранного вида; загрузка картинки вставляет
+// [img:N] в текст.
+(function () {
+  'use strict';
+  document.querySelectorAll('select[data-topics]').forEach(function (subj) {
+    var topics = document.getElementById(subj.getAttribute('data-topics'));
+    if (!topics) return;
+    function sync() {
+      Array.prototype.forEach.call(topics.options, function (o) {
+        var s = o.getAttribute('data-subject');
+        var show = !s || !subj.value || s === subj.value;
+        o.hidden = !show;
+        o.disabled = !show;
+        if (!show && o.selected) topics.value = '';
+      });
+    }
+    subj.addEventListener('change', sync);
+    sync();
+  });
+
+  var form = document.getElementById('q-form');
+  if (!form) return;
+  var kind = form.elements.kind;
+  function apply() {
+    form.querySelectorAll('[data-kinds]').forEach(function (el) {
+      var on = el.getAttribute('data-kinds').split(' ').indexOf(kind.value) >= 0;
+      el.hidden = !on;
+      var inputs = el.matches('input,textarea,select') ? [el] : el.querySelectorAll('input,textarea,select');
+      Array.prototype.forEach.call(inputs, function (i) {
+        // Поле, скрытое родителем, тоже выключено.
+        var off = false;
+        for (var p = i; p && p !== form; p = p.parentElement) {
+          if (p.hasAttribute('data-kinds') && p.getAttribute('data-kinds').split(' ').indexOf(kind.value) < 0) { off = true; break; }
+        }
+        i.disabled = off;
+      });
+    });
+    // У одного верного варианта отметки ведут себя как переключатель.
+    if (kind.value === 'single') {
+      var boxes = form.querySelectorAll('input[name=correct]');
+      var seen = false;
+      boxes.forEach(function (b) { if (b.checked) { if (seen) b.checked = false; seen = true; } });
+    }
+  }
+  kind.addEventListener('change', apply);
+  form.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.name === 'correct' && t.checked && kind.value === 'single') {
+      form.querySelectorAll('input[name=correct]').forEach(function (b) { if (b !== t) b.checked = false; });
+    }
+  });
+  apply();
+
+  var err = document.getElementById('upload-err');
+  form.querySelectorAll('input[type=file][data-into]').forEach(function (inp) {
+    inp.addEventListener('change', function () {
+      var file = inp.files && inp.files[0];
+      if (!file) return;
+      var target = document.getElementById(inp.getAttribute('data-into'));
+      var fd = new FormData();
+      fd.append('_csrf', form.elements._csrf.value);
+      fd.append('file', file);
+      err.textContent = '';
+      fetch('/bank/media', { method: 'POST', body: fd, credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j.error) { err.textContent = j.error; return; }
+          var pos = target.selectionStart != null ? target.selectionStart : target.value.length;
+          var v = target.value;
+          var ins = (pos > 0 && v[pos - 1] !== '\n' ? '\n' : '') + j.markup + '\n';
+          target.value = v.slice(0, pos) + ins + v.slice(pos);
+          target.focus();
+        })
+        .catch(function () { err.textContent = inp.getAttribute('data-fail') || 'Ошибка'; })
+        .then(function () { inp.value = ''; });
+    });
+  });
+})();

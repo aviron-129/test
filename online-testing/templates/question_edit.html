@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{% if id.is_some() %}{{ c.t.get("q-edit") }}{% else %}{{ c.t.get("q-new") }}{% endif %}{% endblock %}
+{% block content %}
+<div class="title-row"><h1>{% if id.is_some() %}{{ c.t.get("q-edit") }}{% else %}{{ c.t.get("q-new") }}{% endif %}</h1><span class="muted"><a href="/bank">{{ c.t.get("bank-title") }}</a></span></div>
+{% if let Some(e) = error %}<div class="alert" role="alert">{{ e }}</div>{% endif %}
+{% if version_note %}<p class="notice">{{ c.t.get("q-version-note") }}</p>{% endif %}
+{% if subjects.is_empty() %}
+<div class="empty"><strong>{{ c.t.get("q-no-subjects") }}</strong><p class="muted">{{ c.t.get("q-no-subjects-hint") }}</p></div>
+{% else %}
+<form method="post" action="{{ self.action() }}" class="q-form stack" id="q-form">
+<input type="hidden" name="_csrf" value="{{ c.csrf }}">
+<div class="panel form-grid">
+<div class="fld grow2"><label for="qt">{{ c.t.get("q-title") }} <span class="opt">{{ c.t.get("optional") }}</span></label><input id="qt" name="title" value="{{ d.title }}" maxlength="200"><span class="hint">{{ c.t.get("q-title-hint") }}</span></div>
+<div class="fld"><label for="qs">{{ c.t.get("q-subject") }}</label><select id="qs" name="subject" data-topics="qtp" required>{% for s in subjects %}<option value="{{ s.id }}"{% if self.is_subject(s.id) %} selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></div>
+<div class="fld"><label for="qtp">{{ c.t.get("q-topic") }} <span class="opt">{{ c.t.get("optional") }}</span></label><select id="qtp" name="topic"><option value="">{{ c.t.get("q-no-topic") }}</option>{% for s in subjects %}{% for tp in s.topics %}<option value="{{ tp.0 }}" data-subject="{{ s.id }}"{% if self.is_topic(tp.0) %} selected{% endif %}>{{ tp.1 }}</option>{% endfor %}{% endfor %}</select></div>
+<div class="fld"><label for="qk">{{ c.t.get("q-kind") }}</label><select id="qk" name="kind">{% for k in kinds %}<option value="{{ k }}"{% if self.is_kind(k) %} selected{% endif %}>{{ self.kind_label(k) }}</option>{% endfor %}</select></div>
+<div class="fld fld-num"><label for="qp">{{ c.t.get("q-points") }}</label><input id="qp" name="points" value="{{ d.points }}" inputmode="decimal" required maxlength="8"></div>
+</div>
+
+<section class="panel stack">
+<div class="fld"><div class="fld-head"><label for="stem">{{ c.t.get("q-stem") }}</label>{% if can_upload %}<label class="btn btn-q btn-sm q-upload">{{ c.t.get("q-add-image") }}<input type="file" accept="image/png,image/jpeg,image/webp" class="sr" data-into="stem"></label>{% endif %}</div>
+<textarea id="stem" name="stem" rows="6" maxlength="20000" class="q-src" required>{{ d.stem }}</textarea>
+<span class="hint">{{ c.t.get("q-markup-hint") }}</span>
+<span class="hint err-text" id="upload-err" role="status"></span></div>
+<details{% if d.params.len() > 2 || !d.params[0][0].is_empty() %} open{% endif %}>
+<summary>{{ c.t.get("q-params") }}</summary>
+<p class="hint">{{ c.t.get("q-params-hint") }}</p>
+<table class="q-grid q-params"><thead><tr><th scope="col">{{ c.t.get("q-param-name") }}</th><th scope="col">{{ c.t.get("q-param-min") }}</th><th scope="col">{{ c.t.get("q-param-max") }}</th><th scope="col">{{ c.t.get("q-param-step") }}</th></tr></thead><tbody>
+{% for p in d.params %}<tr><td><input name="pname" value="{{ p[0] }}" maxlength="20" aria-label="{{ c.t.get("q-param-name") }}" class="code"></td><td><input name="pmin" value="{{ p[1] }}" inputmode="decimal" aria-label="{{ c.t.get("q-param-min") }}"></td><td><input name="pmax" value="{{ p[2] }}" inputmode="decimal" aria-label="{{ c.t.get("q-param-max") }}"></td><td><input name="pstep" value="{{ p[3] }}" inputmode="decimal" aria-label="{{ c.t.get("q-param-step") }}" placeholder="1"></td></tr>{% endfor %}
+</tbody></table>
+</details>
+</section>
+
+<section class="panel stack" data-kinds="single multiple ordering">
+<h2 class="h3">{{ c.t.get("q-options") }}</h2>
+<p class="hint" data-kinds="single">{{ c.t.get("q-options-hint-single") }}</p>
+<p class="hint" data-kinds="multiple">{{ c.t.get("q-options-hint-multiple") }}</p>
+<p class="hint" data-kinds="ordering">{{ c.t.get("q-options-hint-ordering") }}</p>
+<ol class="q-opts">
+{% for o in d.options %}<li><label class="q-correct" data-kinds="single multiple"><input type="checkbox" name="correct" value="{{ loop.index0 }}"{% if o.1 %} checked{% endif %}><span class="sr">{{ c.t.get("q-correct") }}</span></label><textarea name="opt" rows="1" maxlength="2000" class="q-src" aria-label="{{ c.t.a("q-option-n", "n", loop.index.to_string().as_str()) }}">{{ o.0 }}</textarea></li>{% endfor %}
+</ol>
+<label class="check" data-kinds="multiple"><input type="checkbox" name="partial"{% if d.partial %} checked{% endif %}> {{ c.t.get("q-partial") }}</label>
+</section>
+
+<section class="panel stack" data-kinds="matching">
+<h2 class="h3">{{ c.t.get("q-pairs") }}</h2>
+<p class="hint">{{ c.t.get("q-pairs-hint") }}</p>
+<table class="q-grid q-pairs"><thead><tr><th scope="col">{{ c.t.get("q-left") }}</th><th scope="col">{{ c.t.get("q-right") }}</th></tr></thead><tbody>
+{% for p in d.pairs %}<tr><td><input name="left" value="{{ p.0 }}" maxlength="2000" aria-label="{{ c.t.get("q-left") }}"></td><td><input name="right" value="{{ p.1 }}" maxlength="2000" aria-label="{{ c.t.get("q-right") }}"></td></tr>{% endfor %}
+</tbody></table>
+<div class="fld"><label>{{ c.t.get("q-extra") }} <span class="opt">{{ c.t.get("optional") }}</span></label>
+{% for e in d.extra %}<input name="extra" value="{{ e }}" maxlength="2000" aria-label="{{ c.t.get("q-extra") }}">{% endfor %}</div>
+<label class="check"><input type="checkbox" name="partial"{% if d.partial %} checked{% endif %}> {{ c.t.get("q-partial") }}</label>
+</section>
+
+<section class="panel form-grid" data-kinds="number">
+<div class="fld grow2"><label for="an">{{ c.t.get("q-answer-number") }}</label><input id="an" name="answer" value="{{ d.answer }}" maxlength="500" class="code" data-kinds="number"><span class="hint">{{ c.t.get("q-answer-number-hint") }}</span></div>
+<div class="fld fld-num"><label for="ta">{{ c.t.get("q-tol-abs") }} <span class="opt">{{ c.t.get("optional") }}</span></label><input id="ta" name="tol_abs" value="{{ d.tol_abs }}" inputmode="decimal" maxlength="20"></div>
+<div class="fld fld-num"><label for="tr">{{ c.t.get("q-tol-rel") }} <span class="opt">{{ c.t.get("optional") }}</span></label><input id="tr" name="tol_rel" value="{{ d.tol_rel }}" inputmode="decimal" maxlength="20"></div>
+</section>
+
+<section class="panel form-grid" data-kinds="formula">
+<div class="fld grow2"><label for="af">{{ c.t.get("q-answer-formula") }}</label><input id="af" name="answer" value="{{ d.answer }}" maxlength="500" class="code" data-kinds="formula"><span class="hint">{{ c.t.get("q-answer-formula-hint") }}</span></div>
+<div class="fld"><label for="fv">{{ c.t.get("q-formula-vars") }}</label><input id="fv" name="formula_vars" value="{{ d.formula_vars }}" maxlength="100" class="code" placeholder="x"></div>
+</section>
+
+<section class="panel stack" data-kinds="short_text">
+<div class="fld"><label for="acc">{{ c.t.get("q-accepted") }}</label><textarea id="acc" name="accepted" rows="4" maxlength="5000">{{ d.accepted }}</textarea><span class="hint">{{ c.t.get("q-accepted-hint") }}</span></div>
+</section>
+
+<section class="panel stack" data-kinds="open">
+<div class="fld"><label for="cr">{{ c.t.get("q-criteria") }} <span class="opt">{{ c.t.get("optional") }}</span></label><textarea id="cr" name="criteria" rows="4" maxlength="5000">{{ d.criteria }}</textarea><span class="hint">{{ c.t.get("q-criteria-hint") }}</span></div>
+<label class="check"><input type="checkbox" name="photo"{% if d.photo %} checked{% endif %}> {{ c.t.get("q-allow-photo") }}</label>
+</section>
+
+<div class="actions"><button type="submit" class="btn btn-p">{{ c.t.get("save") }}</button>{% if let Some(i) = id %}<a class="btn btn-q" href="/bank/{{ i }}">{{ c.t.get("cancel") }}</a>{% else %}<a class="btn btn-q" href="/bank">{{ c.t.get("cancel") }}</a>{% endif %}</div>
+</form>
+{% endif %}
+{% endblock %}

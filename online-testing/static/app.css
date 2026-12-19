@@ -204,3 +204,102 @@ input[type=file]{padding:9px 12px;min-height:44px}
 .topic-name .btn{opacity:0;transition:opacity .12s}
 .topic-name:focus-within .btn,.topic-name:hover .btn{opacity:1}
 .actions{align-items:center}
+
+/* Банк вопросов */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tabs a{padding:8px 14px;color:var(--ink2);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current=page]{color:var(--accent);border-bottom-color:var(--accent)}
+.check{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:400;color:var(--ink);min-height:44px;cursor:pointer}
+.check input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--accent)}
+.h3{font-size:17px;margin:0}
+.fld-num{flex:0 1 140px!important}
+textarea{padding:10px 12px;line-height:1.5;resize:vertical}
+textarea.q-src{font-family:var(--mono);font-size:14px}
+.q-opts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.q-opts li{display:flex;align-items:flex-start;gap:10px}
+.q-opts textarea{min-height:44px}
+.q-correct{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;cursor:pointer}
+.q-correct input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--accent)}
+.q-grid{border-collapse:collapse;width:100%;max-width:720px}
+.q-grid th{text-align:left;font-size:13px;color:var(--ink2);font-weight:600;padding:0 6px 4px}
+.q-grid td{padding:3px 6px;vertical-align:top}
+.q-grid td:first-child,.q-grid th:first-child{padding-left:0}
+.q-paper{max-width:760px;font-size:17px;line-height:1.6}
+.q-stem p{margin:0 0 10px}
+.q-view-opts{margin:12px 0 0;padding-left:28px;display:flex;flex-direction:column;gap:6px}
+.q-view-opts li{padding:4px 8px;border-radius:8px}
+.q-view-opts li.q-ok{background:var(--ok-bg)}
+.q-paper .q-grid{margin-top:12px}
+.q-var{font-weight:700;color:var(--accent-h)}
+.q-tex svg{max-width:100%}
+.q-tex-src{background:var(--line2);padding:0 4px;border-radius:4px}
+.q-img{display:block;max-width:100%;height:auto;margin:10px 0;border-radius:6px}
+.q-graph{display:block;max-width:100%;height:auto;margin:10px 0}
+@media (max-width:720px){
+  .q-grid thead{display:none}
+  .q-grid tr{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px}
+  .q-params tr{grid-template-columns:1fr 1fr 1fr 1fr}
+}
+
+/* Формулы MathJax: сдвиг ниже строки вместо атрибута style (CSP без inline-стилей) */
+.va-1{vertical-align:-0.1ex}
+.va-2{vertical-align:-0.2ex}
+.va-3{vertical-align:-0.3ex}
+.va-4{vertical-align:-0.4ex}
+.va-5{vertical-align:-0.5ex}
+.va-6{vertical-align:-0.6ex}
+.va-7{vertical-align:-0.7ex}
+.va-8{vertical-align:-0.8ex}
+.va-9{vertical-align:-0.9ex}
+.va-10{vertical-align:-1ex}
+.va-11{vertical-align:-1.1ex}
+.va-12{vertical-align:-1.2ex}
+.va-13{vertical-align:-1.3ex}
+.va-14{vertical-align:-1.4ex}
+.va-15{vertical-align:-1.5ex}
+.va-16{vertical-align:-1.6ex}
+.va-17{vertical-align:-1.7ex}
+.va-18{vertical-align:-1.8ex}
+.va-19{vertical-align:-1.9ex}
+.va-20{vertical-align:-2ex}
+.va-21{vertical-align:-2.1ex}
+.va-22{vertical-align:-2.2ex}
+.va-23{vertical-align:-2.3ex}
+.va-24{vertical-align:-2.4ex}
+.va-25{vertical-align:-2.5ex}
+.va-26{vertical-align:-2.6ex}
+.va-27{vertical-align:-2.7ex}
+.va-28{vertical-align:-2.8ex}
+.va-29{vertical-align:-2.9ex}
+.va-30{vertical-align:-3ex}
+.va-31{vertical-align:-3.1ex}
+.va-32{vertical-align:-3.2ex}
+.va-33{vertical-align:-3.3ex}
+.va-34{vertical-align:-3.4ex}
+.va-35{vertical-align:-3.5ex}
+.va-36{vertical-align:-3.6ex}
+.va-37{vertical-align:-3.7ex}
+.va-38{vertical-align:-3.8ex}
+.va-39{vertical-align:-3.9ex}
+.va-40{vertical-align:-4ex}
+.va-41{vertical-align:-4.1ex}
+.va-42{vertical-align:-4.2ex}
+.va-43{vertical-align:-4.3ex}
+.va-44{vertical-align:-4.4ex}
+.va-45{vertical-align:-4.5ex}
+.va-46{vertical-align:-4.6ex}
+.va-47{vertical-align:-4.7ex}
+.va-48{vertical-align:-4.8ex}
+.va-49{vertical-align:-4.9ex}
+.va-50{vertical-align:-5ex}
+.va-51{vertical-align:-5.1ex}
+.va-52{vertical-align:-5.2ex}
+.va-53{vertical-align:-5.3ex}
+.va-54{vertical-align:-5.4ex}
+.va-55{vertical-align:-5.5ex}
+.va-56{vertical-align:-5.6ex}
+.va-57{vertical-align:-5.7ex}
+.va-58{vertical-align:-5.8ex}
+.va-59{vertical-align:-5.9ex}
+.va-60{vertical-align:-6ex}

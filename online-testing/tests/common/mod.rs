@@ -51,7 +51,11 @@ impl World {
     pub fn new() -> World {
         let dir = tempfile::tempdir().unwrap();
         let db = Db::open(&dir.path().join("t.db"), 2).unwrap();
-        let state = AppState::new(db.clone(), Config::default());
+        let cfg = Config {
+            media_dir: Some(dir.path().join("media")),
+            ..Config::default()
+        };
+        let state = AppState::new(db.clone(), cfg);
         World {
             app: web::router(state.clone()),
             state,

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ c.t.get("bank-title") }}{% endblock %}
+{% block content %}
+<div class="title-row"><h1>{{ c.t.get("bank-title") }}</h1><a class="btn btn-p" href="/bank/new{% if let Some(s) = subject %}?subject={{ s }}{% endif %}">{{ c.t.get("q-new") }}</a></div>
+<nav class="tabs" aria-label="{{ c.t.get("bank-title") }}">
+<a href="/bank"{% if !dept_tab %} aria-current="page"{% endif %}>{{ c.t.get("bank-mine") }}</a>
+<a href="/bank?tab=dept"{% if dept_tab %} aria-current="page"{% endif %}>{{ c.t.get("bank-dept") }}</a>
+</nav>
+<form method="get" action="/bank" class="filters" id="bank-filters">
+{% if dept_tab %}<input type="hidden" name="tab" value="dept">{% endif %}
+<div class="fld grow2"><label for="q">{{ c.t.get("search-label") }}</label><input id="q" name="q" type="search" value="{{ q }}" placeholder="{{ c.t.get("q-search-placeholder") }}"></div>
+<div class="fld"><label for="fs">{{ c.t.get("q-subject") }}</label><select id="fs" name="subject" data-topics="ft"><option value="">{{ c.t.get("q-any") }}</option>{% for s in subjects %}<option value="{{ s.id }}"{% if self.is_subject(s.id) %} selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></div>
+<div class="fld"><label for="ft">{{ c.t.get("q-topic") }}</label><select id="ft" name="topic"><option value="">{{ c.t.get("q-any") }}</option>{% for s in subjects %}{% for tp in s.topics %}<option value="{{ tp.0 }}" data-subject="{{ s.id }}"{% if self.is_topic(tp.0) %} selected{% endif %}>{{ tp.1 }}</option>{% endfor %}{% endfor %}</select></div>
+<div class="fld"><label for="fk">{{ c.t.get("q-kind") }}</label><select id="fk" name="kind"><option value="">{{ c.t.get("q-any") }}</option>{% for k in kinds %}<option value="{{ k }}"{% if kind == **k %} selected{% endif %}>{{ self.kind_label(k) }}</option>{% endfor %}</select></div>
+{% if !dept_tab %}<label class="check"><input type="checkbox" name="archived" value="1"{% if archived %} checked{% endif %}> {{ c.t.get("q-show-archived") }}</label>{% endif %}
+<button type="submit" class="btn">{{ c.t.get("search-submit") }}</button>
+</form>
+{% if items.is_empty() %}
+<div class="empty"><strong>{% if dept_tab %}{{ c.t.get("bank-dept-empty") }}{% else %}{{ c.t.get("bank-empty") }}{% endif %}</strong>
+<p class="muted">{% if dept_tab %}{{ c.t.get("bank-dept-empty-hint") }}{% else %}{{ c.t.get("bank-empty-hint") }}{% endif %}</p></div>
+{% else %}
+<div class="tbl-scroll"><table class="t">
+<thead><tr><th scope="col">{{ c.t.get("q-title") }}</th><th scope="col">{{ c.t.get("q-kind") }}</th><th scope="col">{{ c.t.get("q-subject") }}</th><th scope="col">{{ c.t.get("q-topic") }}</th>{% if dept_tab %}<th scope="col">{{ c.t.get("q-author") }}</th>{% endif %}<th scope="col">{{ c.t.get("q-updated") }}</th></tr></thead>
+<tbody>
+{% for i in items %}
+<tr><td><a href="/bank/{{ i.id }}">{{ i.title }}</a>{% if i.department_scope && !dept_tab %} <span class="tag tag-soft">{{ c.t.get("q-in-dept") }}</span>{% endif %}{% if i.archived %} <span class="tag">{{ c.t.get("status-archived") }}</span>{% endif %}</td><td data-l="{{ c.t.get("q-kind") }}">{{ self.kind_label(i.kind) }}</td><td data-l="{{ c.t.get("q-subject") }}">{{ i.subject }}</td><td data-l="{{ c.t.get("q-topic") }}">{{ i.topic }}</td>{% if dept_tab %}<td data-l="{{ c.t.get("q-author") }}">{{ i.author }}</td>{% endif %}<td class="num" data-l="{{ c.t.get("q-updated") }}">{{ self.when(i.updated) }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% if limit_hit %}<p class="muted small">{{ c.t.get("q-limit-hit") }}</p>{% endif %}
+{% endif %}
+{% endblock %}
