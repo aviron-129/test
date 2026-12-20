@@ -43,10 +43,6 @@ login-error = Login yoki parol notoʻgʻri. Klaviatura tilini va Caps Lock tugma
 login-error-empty = Login va parolni kiriting.
 login-error-locked = Muvaffaqiyatsiz urinishlar juda koʻp. Bu login bilan kirish 15 daqiqaga toʻxtatildi, keyin qayta urinib koʻring.
 login-error-blocked = Hisob bloklangan. Blokdan chiqarish uchun oʻqituvchingiz yoki kafedraga murojaat qiling.
-about-title = Tizim haqida
-about-1 = Bu MISIS sirtqi boʻlimining onlayn test tizimi. Testlarni uydan topshirasiz, institutga borish shart emas.
-about-2 = Ball topshirishingiz bilan koʻrinadi. Testda yozma javoblar boʻlsa, yakuniy natija oʻqituvchi ularni tekshirgandan keyin chiqadi.
-about-3 = Oʻqituvchi bir necha urinishga ruxsat bergan boʻlsa, testni qayta topshirish mumkin. Tizimga kompyuter yoki telefondan kirish mumkin.
 
 ## Parol
 password-title = Parolni almashtirish

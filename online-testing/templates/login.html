@@ -29,14 +29,7 @@
 <input id="pw" name="password" type="password" autocomplete="current-password" required{% if error.is_some() %} aria-invalid="true" aria-describedby="login-err"{% endif %}>
 </div>
 <button type="submit" class="btn btn-p btn-lg">{{ c.t.get("login-submit") }}</button>
-<p class="muted small">{{ c.t.get("login-forgot") }}</p>
 </form>
-<section class="login-rules">
-<h2>{{ c.t.get("about-title") }}</h2>
-<p>{{ c.t.get("about-1") }}</p>
-<p>{{ c.t.get("about-2") }}</p>
-<p>{{ c.t.get("about-3") }}</p>
-</section>
 </main>
 </body>
 </html>

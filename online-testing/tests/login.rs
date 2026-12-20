@@ -313,13 +313,14 @@ async fn open_redirect_through_back_is_not_possible() {
 }
 
 #[tokio::test]
-async fn login_page_has_no_rules_block() {
+async fn login_page_has_only_the_form() {
     let w = World::new();
     let mut c = w.client();
     let page = c.get("/login").await.body;
     assert!(page.contains("login-form"));
     assert!(!page.contains("Перед началом теста"));
-    assert!(page.contains("заочного отделения МИСИС"));
+    assert!(!page.contains("О системе"));
+    assert!(!page.contains("Логин и пароль выдаёт преподаватель"));
 }
 
 #[tokio::test]
