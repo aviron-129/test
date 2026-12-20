@@ -170,6 +170,7 @@ group-empty-hint = Add a student with the form above. The login and password app
 err-group-name = Enter a group name, up to 64 characters.
 err-group-taken = You already have a group with this name.
 students-title = Students
+student-add-title = Add a student manually
 student-new-fio = New student's full name
 student-login-hint = The login is built from the surname, initial and group name.
 remove-from-group = Remove from group

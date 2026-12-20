@@ -158,6 +158,7 @@ group-empty-hint = Talabani yuqoridagi shakl orqali qoʻshing. Login va parol da
 err-group-name = Guruh nomini kiriting, 64 belgigacha.
 err-group-taken = Sizda shu nomli guruh allaqachon bor.
 students-title = Talabalar
+student-add-title = Talabani qo‘lda qo‘shish
 student-new-fio = Yangi talabaning F.I.Sh.
 student-login-hint = Login familiya, ism bosh harfi va guruh nomidan tuziladi.
 remove-from-group = Guruhdan chiqarish

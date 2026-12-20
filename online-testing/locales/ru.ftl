@@ -174,6 +174,7 @@ group-empty-hint = Добавьте студента формой выше. Ло
 err-group-name = Введите название группы, до 64 знаков.
 err-group-taken = Группа с таким названием у вас уже есть.
 students-title = Студенты
+student-add-title = Добавить студента вручную
 student-new-fio = ФИО нового студента
 student-login-hint = Логин система соберёт из фамилии, инициала и названия группы.
 remove-from-group = Убрать из группы

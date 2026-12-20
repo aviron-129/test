@@ -313,6 +313,15 @@ async fn open_redirect_through_back_is_not_possible() {
 }
 
 #[tokio::test]
+async fn login_page_has_no_rules_block() {
+    let w = World::new();
+    let mut c = w.client();
+    let page = c.get("/login").await.body;
+    assert!(page.contains("login-form"));
+    assert!(!page.contains("Перед началом теста"));
+}
+
+#[tokio::test]
 async fn security_headers_are_set() {
     let w = World::new();
     let res = tower::ServiceExt::oneshot(

@@ -478,6 +478,10 @@ async fn creation_chain_end_to_end() {
     let r = t.post("/groups", &[("name", "ЗФ-21")]).await;
     let group_path = r.location.clone().unwrap();
     assert!(group_path.starts_with("/groups/"));
+    // Форма ручного добавления видна на странице группы рядом с импортом.
+    let page = t.get(&group_path).await.body;
+    assert!(page.contains("Добавить студента вручную"));
+    assert!(page.contains("/students/new"));
     t.post(
         &format!("{group_path}/students/new"),
         &[("fio", "Каримов Азиз Бахтиёрович")],
