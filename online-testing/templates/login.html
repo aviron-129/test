@@ -31,8 +31,12 @@
 <button type="submit" class="btn btn-p btn-lg">{{ c.t.get("login-submit") }}</button>
 <p class="muted small">{{ c.t.get("login-forgot") }}</p>
 </form>
-{# Место под новый текст для студентов: блок «Перед началом теста» убран по просьбе заказчика. #}
-<div class="login-rules"></div>
+<section class="login-rules">
+<h2>{{ c.t.get("about-title") }}</h2>
+<p>{{ c.t.get("about-1") }}</p>
+<p>{{ c.t.get("about-2") }}</p>
+<p>{{ c.t.get("about-3") }}</p>
+</section>
 </main>
 </body>
 </html>

@@ -55,11 +55,10 @@ login-error = Wrong login or password. Check the keyboard layout and Caps Lock. 
 login-error-empty = Enter your login and password.
 login-error-locked = Too many failed attempts. Sign-in for this login is paused for 15 minutes, then try again.
 login-error-blocked = This account is blocked. To unblock it, ask your teacher or the department.
-rules-title = Before you start a test
-rule-1 = The test opens full screen. Leaving it or switching to another window or tab is logged.
-rule-2 = Copying, pasting and printing are turned off.
-rule-3 = Your name and attempt number are on every question, so any photo of the screen shows whose attempt it is.
-rule-4 = The server keeps time, so reloading the page does not stop the timer.
+about-title = About
+about-1 = This is the online testing system of the MISIS distance learning department. You take tests from home, with no trip to the institute.
+about-2 = Your score shows right after you submit. If the test has written answers, the final result appears once the teacher has checked them.
+about-3 = If the teacher allows several attempts, you can retake the test. You can sign in from a computer or a phone.
 
 ## Password
 password-title = Change password

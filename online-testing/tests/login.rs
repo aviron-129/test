@@ -319,6 +319,7 @@ async fn login_page_has_no_rules_block() {
     let page = c.get("/login").await.body;
     assert!(page.contains("login-form"));
     assert!(!page.contains("Перед началом теста"));
+    assert!(page.contains("заочного отделения МИСИС"));
 }
 
 #[tokio::test]
