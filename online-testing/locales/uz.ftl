@@ -644,3 +644,25 @@ res-answered = Javoblar: { $a } / { $n }.
 res-pending = { $n } ta javob oʻqituvchi tekshiruvini kutmoqda, ball oshishi mumkin.
 res-review-later = Toʻgʻri javoblar bilan tahlil tekshiruvdan keyin ochiladi.
 res-to-test = Testga
+
+## Mehmon rejimi
+guest-enter = Mehmon sifatida kirish
+guest-enter-hint = Parolsiz. Barcha rollarni koʻrish va oʻylab topilgan maʼlumotlarda test topshirish mumkin.
+guest-title = Mehmon rejimi
+guest-lead = Bu yerdagi barcha odamlar, guruhlar va natijalar oʻylab topilgan. Testlarni istagancha topshirish mumkin. Boshqa oʻzgarishlar saqlanmaydi, urinishlaringiz chiqqaningizdan keyin oʻchiriladi.
+guest-bar = Mehmon rejimi. Kim sifatida koʻrish:
+guest-as-admin = Administrator
+guest-as-head = Rahbar
+guest-as-teacher = Oʻqituvchi
+guest-as-student = Talaba
+guest-all = Barcha testlar va odamlar
+guest-tests = Barcha testlar
+guest-test = Test
+guest-questions = Savollar
+guest-actions = Amallar
+guest-see-questions = Savollar
+guest-take = Topshirish
+guest-people = Kafedralar va oʻqituvchilar
+guest-people-hint = Tizimni shu odam nomidan koʻrish uchun ismini bosing.
+guest-readonly = Mehmon rejimida oʻzgartirish oʻchirilgan. Hammasini koʻrish va test topshirish mumkin.
+guest-err-attempts = Mehmon koʻpi bilan 50 ta urinish boshlashi mumkin. Chiqib, yana mehmon sifatida kiring.

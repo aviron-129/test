@@ -6,7 +6,9 @@ pub mod auth;
 pub mod authz;
 pub mod bootstrap;
 pub mod db;
+pub mod demo;
 pub mod error;
+pub mod guest;
 pub mod i18n;
 pub mod import;
 pub mod mathjax;
@@ -24,7 +26,7 @@ use crate::auth::LoginLimiter;
 use crate::db::Db;
 
 /// Меняется вместе со статикой, чтобы браузер не держал старый CSS из кэша.
-pub const STATIC_VERSION: &str = "4";
+pub const STATIC_VERSION: &str = "5";
 
 pub fn now_ms() -> i64 {
     std::time::SystemTime::now()
@@ -45,6 +47,23 @@ pub struct Config {
     /// берётся адрес соединения. За прокси он у всех один, и лимит неудачных
     /// входов с одного адреса заблокировал бы сразу всех.
     pub client_ip_header: Option<axum::http::HeaderName>,
+    /// Показывать на странице входа кнопку «Войти гостем».
+    pub guest_login: bool,
+    /// Это состояние гостевого режима: демо-база, менять данные нельзя.
+    pub demo: bool,
+}
+
+pub type Tex = Arc<dyn question::render::TexRender + Send + Sync>;
+
+/// MathJax, если он установлен, иначе формулы показываются исходным текстом.
+pub fn default_tex() -> Tex {
+    match mathjax::MathJax::locate() {
+        Some(script) => Arc::new(mathjax::MathJax::new(script)),
+        None => {
+            tracing::warn!("MathJax не найден (tools/mathjax, npm install): формулы будут показаны текстом");
+            Arc::new(question::render::NoTex)
+        }
+    }
 }
 
 /// Одноразовое сообщение для следующей страницы (после POST → redirect).
@@ -75,7 +94,7 @@ pub struct AppState {
     /// Загруженные для импорта файлы и готовые файлы с паролями.
     pub imports: import::Store,
     /// Отрисовка формул: MathJax, если он установлен, иначе исходный текст.
-    pub tex: Arc<dyn question::render::TexRender + Send + Sync>,
+    pub tex: Tex,
     flashes: Mutex<FlashStore>,
 }
 
@@ -83,18 +102,18 @@ const FLASH_TTL: Duration = Duration::from_secs(300);
 
 impl AppState {
     pub fn new(db: Arc<Db>, cfg: Config) -> Arc<Self> {
+        Self::with_tex(db, cfg, default_tex())
+    }
+
+    /// Рабочая и гостевая части делят один процесс MathJax: на бесплатном
+    /// хостинге второй не поместится в память.
+    pub fn with_tex(db: Arc<Db>, cfg: Config, tex: Tex) -> Arc<Self> {
         Arc::new(AppState {
             db,
             cfg,
             limiter: LoginLimiter::new(10, 50, Duration::from_secs(15 * 60)),
             imports: import::Store::default(),
-            tex: match mathjax::MathJax::locate() {
-                Some(script) => Arc::new(mathjax::MathJax::new(script)),
-                None => {
-                    tracing::warn!("MathJax не найден (tools/mathjax, npm install): формулы будут показаны текстом");
-                    Arc::new(question::render::NoTex)
-                }
-            },
+            tex,
             flashes: Mutex::new(HashMap::new()),
         })
     }
@@ -150,10 +169,15 @@ pub fn spawn_housekeeping(state: Arc<AppState>) {
             state.prune_flashes();
             state.imports.prune();
             let now = now_ms();
+            let demo = state.cfg.demo;
             match state
                 .db
                 .write(move |tx| {
-                    Ok(tx.execute("DELETE FROM sessions WHERE expires_at <= ?1", [now])?)
+                    let n = tx.execute("DELETE FROM sessions WHERE expires_at <= ?1", [now])?;
+                    if demo {
+                        guest::purge(tx)?;
+                    }
+                    Ok(n)
                 })
                 .await
             {

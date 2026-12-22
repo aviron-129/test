@@ -17,7 +17,8 @@
 </form>
 </header>
 <main class="wrap login-wrap">
-<form method="post" action="/login" class="login-form" novalidate>
+<div class="login-form">
+<form method="post" action="/login" class="login-fields" novalidate>
 <h1>{{ c.t.get("login-title") }}</h1>
 {% if let Some(e) = error %}<div class="alert" role="alert" id="login-err">{{ e }}</div>{% endif %}
 <div class="fld">
@@ -30,6 +31,8 @@
 </div>
 <button type="submit" class="btn btn-p btn-lg">{{ c.t.get("login-submit") }}</button>
 </form>
+{% if guest %}<form method="post" action="/guest/enter" class="guest-enter"><button type="submit" class="btn btn-lg">{{ c.t.get("guest-enter") }}</button><p class="hint">{{ c.t.get("guest-enter-hint") }}</p></form>{% endif %}
+</div>
 </main>
 </body>
 </html>

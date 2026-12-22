@@ -21,7 +21,7 @@ use crate::i18n::Lang;
 use crate::security::{hash_password, password_problem, verify_password};
 use crate::{AppState, Flash, now_ms};
 
-fn cookie_lang(headers: &HeaderMap) -> Lang {
+pub(super) fn cookie_lang(headers: &HeaderMap) -> Lang {
     cookie_value(headers, LANG_COOKIE)
         .and_then(Lang::parse)
         .unwrap_or(Lang::Ru)
@@ -31,6 +31,7 @@ fn cookie_lang(headers: &HeaderMap) -> Lang {
 #[template(path = "login.html")]
 struct LoginPage {
     c: Ctx,
+    guest: bool,
     login: String,
     error: Option<String>,
 }
@@ -44,6 +45,7 @@ pub async fn login_page(
         return Ok(Redirect::to("/").into_response());
     }
     render(&LoginPage {
+        guest: state.cfg.guest_login,
         c: anon_ctx(&state, cookie_lang(&headers)),
         login: String::new(),
         error: None,
@@ -58,8 +60,8 @@ pub struct LoginForm {
 }
 
 pub struct ClientMeta {
-    ip: Option<std::net::IpAddr>,
-    user_agent: String,
+    pub(super) ip: Option<std::net::IpAddr>,
+    pub(super) user_agent: String,
 }
 
 impl axum::extract::FromRequestParts<Arc<AppState>> for ClientMeta {
@@ -90,6 +92,7 @@ pub async fn login_submit(
         let c = anon_ctx(&state, lang);
         let error = Some(c.t.get(key));
         let mut res = render(&LoginPage {
+            guest: state.cfg.guest_login,
             c,
             login: form.login.trim().to_owned(),
             error,
@@ -214,9 +217,16 @@ pub async fn logout(
 ) -> AppResult<Response> {
     auth.check_csrf(&f.csrf)?;
     let th = auth.token_hash;
+    let guest = auth.user.guest.is_some();
     state
         .db
-        .write(move |tx| Ok(tx.execute("DELETE FROM sessions WHERE token_hash = ?1", [&th[..]])?))
+        .write(move |tx| {
+            tx.execute("DELETE FROM sessions WHERE token_hash = ?1", [&th[..]])?;
+            if guest {
+                crate::guest::purge(tx)?;
+            }
+            Ok(())
+        })
         .await?;
     Ok((
         [(
@@ -377,9 +387,14 @@ pub async fn set_lang(
     if let Some(auth) = auth {
         auth.check_csrf(&f.csrf)?;
         let uid = auth.user.id;
+        let (guest, th) = (auth.user.guest.is_some(), auth.token_hash);
         state
             .db
             .write(move |tx| {
+                if guest {
+                    // Демо-пользователь общий, язык гостя хранится отдельно.
+                    return crate::guest::set_lang(tx, &th, lang);
+                }
                 Ok(tx.execute(
                     "UPDATE users SET lang = ?1 WHERE id = ?2",
                     rusqlite::params![lang.code(), uid],
