@@ -1,0 +1,11 @@
+# В сборку идёт только то, что копирует Dockerfile.
+*
+!online-testing
+!docs/design-mockups/notebook/project/assets/misis-emblem.svg
+online-testing/target
+online-testing/data
+online-testing/tools/mathjax/node_modules
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/*.bak

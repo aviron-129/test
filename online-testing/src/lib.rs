@@ -4,6 +4,7 @@
 
 pub mod auth;
 pub mod authz;
+pub mod bootstrap;
 pub mod db;
 pub mod error;
 pub mod i18n;
@@ -40,6 +41,10 @@ pub struct Config {
     pub emblem_svg: Option<Vec<u8>>,
     /// Папка картинок вопросов. Без неё загрузка картинок выключена.
     pub media_dir: Option<std::path::PathBuf>,
+    /// Заголовок с адресом клиента, который ставит прокси хостинга. Без него
+    /// берётся адрес соединения. За прокси он у всех один, и лимит неудачных
+    /// входов с одного адреса заблокировал бы сразу всех.
+    pub client_ip_header: Option<axum::http::HeaderName>,
 }
 
 /// Одноразовое сообщение для следующей страницы (после POST → redirect).
