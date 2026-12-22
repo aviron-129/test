@@ -26,5 +26,4 @@
 </tbody></table></div>
 {% if let Some(n) = next %}<p><a class="btn" href="/users?q={{ q|urlencode }}&amp;role={{ role }}&amp;after={{ n }}">{{ c.t.get("next-page") }}</a></p>{% endif %}
 {% endif %}
-<p class="muted small">{{ c.t.get("reset-rule") }}</p>
 {% endblock %}

@@ -196,7 +196,6 @@ input.code{font-family:var(--mono)}
 .err-text{color:var(--err)}
 
 /* Импорт */
-.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 input[type=file]{padding:9px 12px;min-height:44px}
 .t-map{border-collapse:separate;border-spacing:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-panel);font-size:14px;min-width:100%}
 .t-map th{vertical-align:bottom;padding:8px 6px;min-width:160px;border-bottom:1px solid var(--line);text-align:left;font-weight:600;color:var(--ink2);font-size:13px}

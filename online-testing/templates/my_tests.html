@@ -3,7 +3,7 @@
 {% block content %}
 <h1>{{ c.t.get("tests-title") }}</h1>
 {% if open.is_empty() && upcoming.is_empty() && past.is_empty() %}
-<div class="empty"><strong>{{ c.t.get("tests-empty") }}</strong><p class="muted">{{ c.t.get("tests-empty-hint") }}</p></div>
+<div class="empty"><strong>{{ c.t.get("tests-empty") }}</strong></div>
 {% endif %}
 {% if !open.is_empty() %}
 <section class="stack"><h2>{{ c.t.get("my-open") }}</h2>

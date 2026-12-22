@@ -5,7 +5,7 @@
 <div class="title-row"><h1>{{ c.t.get("departments-title") }}</h1>
 <span class="muted">{{ c.t.n("count-departments", rows.len()) }}, {{ c.t.n("count-teachers", total_teachers) }}, {{ c.t.n("count-students", total_students) }}</span></div>
 {% if rows.is_empty() %}
-<div class="empty"><strong>{{ c.t.get("departments-empty") }}</strong><p class="muted">{{ c.t.get("departments-empty-hint") }}</p></div>
+<div class="empty"><strong>{{ c.t.get("departments-empty") }}</strong></div>
 {% else %}
 <div class="tbl-scroll"><table class="t">
 <thead><tr><th scope="col">{{ c.t.get("col-department") }}</th><th scope="col">{{ c.t.get("col-heads") }}</th><th scope="col" class="r">{{ c.t.get("col-teachers") }}</th><th scope="col" class="r">{{ c.t.get("col-students") }}</th></tr></thead>

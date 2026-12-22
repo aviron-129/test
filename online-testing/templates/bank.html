@@ -8,7 +8,7 @@
 </nav>
 <form method="get" action="/bank" class="filters" id="bank-filters">
 {% if dept_tab %}<input type="hidden" name="tab" value="dept">{% endif %}
-<div class="fld grow2"><label for="q">{{ c.t.get("search-label") }}</label><input id="q" name="q" type="search" value="{{ q }}" placeholder="{{ c.t.get("q-search-placeholder") }}"></div>
+<div class="fld grow2"><label for="q">{{ c.t.get("q-title") }}</label><input id="q" name="q" type="search" value="{{ q }}" placeholder="{{ c.t.get("q-search-placeholder") }}"></div>
 <div class="fld"><label for="fs">{{ c.t.get("q-subject") }}</label><select id="fs" name="subject" data-topics="ft"><option value="">{{ c.t.get("q-any") }}</option>{% for s in subjects %}<option value="{{ s.id }}"{% if self.is_subject(s.id) %} selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></div>
 <div class="fld"><label for="ft">{{ c.t.get("q-topic") }}</label><select id="ft" name="topic"><option value="">{{ c.t.get("q-any") }}</option>{% for s in subjects %}{% for tp in s.topics %}<option value="{{ tp.0 }}" data-subject="{{ s.id }}"{% if self.is_topic(tp.0) %} selected{% endif %}>{{ tp.1 }}</option>{% endfor %}{% endfor %}</select></div>
 <div class="fld"><label for="fk">{{ c.t.get("q-kind") }}</label><select id="fk" name="kind"><option value="">{{ c.t.get("q-any") }}</option>{% for k in kinds %}<option value="{{ k }}"{% if kind == **k %} selected{% endif %}>{{ self.kind_label(k) }}</option>{% endfor %}</select></div>
@@ -16,8 +16,7 @@
 <button type="submit" class="btn">{{ c.t.get("search-submit") }}</button>
 </form>
 {% if items.is_empty() %}
-<div class="empty"><strong>{% if dept_tab %}{{ c.t.get("bank-dept-empty") }}{% else %}{{ c.t.get("bank-empty") }}{% endif %}</strong>
-<p class="muted">{% if dept_tab %}{{ c.t.get("bank-dept-empty-hint") }}{% else %}{{ c.t.get("bank-empty-hint") }}{% endif %}</p></div>
+<div class="empty"><strong>{% if dept_tab %}{{ c.t.get("bank-dept-empty") }}{% else %}{{ c.t.get("bank-empty") }}{% endif %}</strong></div>
 {% else %}
 <div class="tbl-scroll"><table class="t">
 <thead><tr><th scope="col">{{ c.t.get("q-title") }}</th><th scope="col">{{ c.t.get("q-kind") }}</th><th scope="col">{{ c.t.get("q-subject") }}</th><th scope="col">{{ c.t.get("q-topic") }}</th>{% if dept_tab %}<th scope="col">{{ c.t.get("q-author") }}</th>{% endif %}<th scope="col">{{ c.t.get("q-updated") }}</th></tr></thead>

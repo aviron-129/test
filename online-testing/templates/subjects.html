@@ -17,7 +17,7 @@
 {% endif %}
 
 {% if active.is_empty() %}
-<div class="empty"><strong>{{ c.t.get("subjects-empty") }}</strong><p class="muted">{% if rights.edit %}{{ c.t.get("subjects-empty-hint-edit") }}{% else %}{{ c.t.get("subjects-empty-hint") }}{% endif %}</p></div>
+<div class="empty"><strong>{{ c.t.get("subjects-empty") }}</strong>{% if !rights.edit %}<p class="muted">{{ c.t.get("subjects-empty-hint") }}</p>{% endif %}</div>
 {% else %}
 <ul class="list">
 {% for s in active %}<li><a href="/subjects/{{ s.id }}"><strong>{{ s.name }}</strong><span class="muted small">{{ c.t.n("count-topics", s.topics) }}</span></a></li>{% endfor %}

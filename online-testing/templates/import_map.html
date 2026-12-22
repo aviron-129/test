@@ -22,12 +22,11 @@
 </select></div>
 {% endif %}
 <div class="fld"><label for="start">{{ c.t.get("imp-start") }}</label><input id="start" name="start" type="number" min="1" value="{{ start }}" class="num" data-autosubmit></div>
-<div class="fld grow2"><label for="group">{{ c.t.get("imp-default-group") }}</label><select id="group" name="group" data-autosubmit aria-describedby="group-hint">
+<div class="fld grow2"><label for="group">{{ c.t.get("imp-default-group") }}</label><select id="group" name="group" data-autosubmit>
 <option value="">{{ c.t.get("imp-no-default-group") }}</option>
 {% for (gid, gname) in groups %}<option value="{{ gid }}"{% if is_group(gid) %} selected{% endif %}>{{ gname }}</option>{% endfor %}
 </select></div>
 </div>
-<p class="hint" id="group-hint">{{ c.t.get("imp-default-group-hint") }}</p>
 <fieldset class="seg">
 <legend>{{ c.t.get("imp-existing") }}</legend>
 <label class="seg-item"><input type="radio" name="existing" value="add"{% if !create_new %} checked{% endif %} data-autosubmit><span>{{ c.t.get("imp-existing-add") }}</span></label>
