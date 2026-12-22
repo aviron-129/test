@@ -64,8 +64,8 @@ pub struct ClientMeta {
 
 impl axum::extract::FromRequestParts<Arc<AppState>> for ClientMeta {
     type Rejection = AppError;
-    async fn from_request_parts(parts: &mut Parts, _: &Arc<AppState>) -> Result<Self, AppError> {
-        let ip = crate::auth::client_ip(parts);
+    async fn from_request_parts(parts: &mut Parts, state: &Arc<AppState>) -> Result<Self, AppError> {
+        let ip = crate::auth::client_ip(parts, state.cfg.client_ip_header.as_ref());
         let ua = parts
             .headers
             .get(header::USER_AGENT)

@@ -1,0 +1,17 @@
+# Запасной вариант: Render, бесплатный тариф. Диска там нет, база стирается при
+# каждом засыпании (15 минут без посетителей). См. online-testing/DEPLOY.md.
+services:
+  - type: web
+    name: zaochka-test
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    buildFilter:
+      paths:
+        - Dockerfile
+        - online-testing/**
+    envVars:
+      - key: ADMIN_PASSWORD
+        sync: false # Render спросит при создании

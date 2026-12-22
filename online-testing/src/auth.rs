@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 
 use axum::extract::{ConnectInfo, FromRequestParts};
 use axum::http::request::Parts;
-use axum::http::{HeaderMap, header};
+use axum::http::{HeaderMap, HeaderName, header};
 use rusqlite::OptionalExtension;
 
 use crate::error::AppError;
@@ -130,7 +130,12 @@ pub fn token_hash_from(headers: &HeaderMap) -> Option<[u8; 32]> {
     Some(sha256(&token))
 }
 
-pub fn client_ip(parts: &Parts) -> Option<IpAddr> {
+/// `proxy_header` задаётся, только если сервер доступен исключительно через
+/// прокси, который сам ставит этот заголовок: иначе адрес можно подделать.
+pub fn client_ip(parts: &Parts, proxy_header: Option<&HeaderName>) -> Option<IpAddr> {
+    if let Some(h) = proxy_header {
+        return parts.headers.get(h)?.to_str().ok()?.trim().parse().ok();
+    }
     parts
         .extensions
         .get::<ConnectInfo<SocketAddr>>()

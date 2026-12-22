@@ -3,6 +3,9 @@
 //! zaochka-test serve [--db data/app.db] [--addr 127.0.0.1:8080] [--secure-cookies] [--emblem файл.svg]
 //! zaochka-test create-admin <логин> "<Фамилия Имя Отчество>" [--db …]
 //! zaochka-test reset-password <логин> [--db …]
+//!
+//! Переменные окружения для хостинга: PORT, ADMIN_PASSWORD, ADMIN_LOGIN,
+//! ADMIN_FIO, CLIENT_IP_HEADER (описаны в DEPLOY.md).
 
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
@@ -10,11 +13,11 @@ use std::process::ExitCode;
 
 use rusqlite::OptionalExtension;
 use tracing_subscriber::EnvFilter;
-use zaochka_test::auth::Role;
+use zaochka_test::bootstrap::{NewAdmin, has_admin, insert_admin};
 use zaochka_test::db::Db;
 use zaochka_test::error::AppError;
-use zaochka_test::security::{generate_password, hash_password_sync};
-use zaochka_test::text::{normalize_login, parse_fio};
+use zaochka_test::security::{generate_password, hash_password, hash_password_sync, password_problem};
+use zaochka_test::text::normalize_login;
 use zaochka_test::{AppState, Config, now_ms, spawn_attempt_sweeper, spawn_housekeeping, web};
 
 const USAGE: &str = "Использование:
@@ -26,7 +29,7 @@ struct Args {
     cmd: String,
     positional: Vec<String>,
     db: PathBuf,
-    addr: SocketAddr,
+    addr: Option<SocketAddr>,
     secure_cookies: bool,
     emblem: Option<PathBuf>,
 }
@@ -38,7 +41,7 @@ fn parse_args() -> Result<Args, String> {
         cmd,
         positional: Vec::new(),
         db: PathBuf::from("data/app.db"),
-        addr: "127.0.0.1:8080".parse().expect("адрес по умолчанию"),
+        addr: None,
         secure_cookies: false,
         emblem: None,
     };
@@ -46,11 +49,12 @@ fn parse_args() -> Result<Args, String> {
         match x.as_str() {
             "--db" => a.db = it.next().ok_or("после --db нужен путь")?.into(),
             "--addr" => {
-                a.addr = it
-                    .next()
-                    .ok_or("после --addr нужен адрес")?
-                    .parse()
-                    .map_err(|e| format!("--addr: {e}"))?
+                a.addr = Some(
+                    it.next()
+                        .ok_or("после --addr нужен адрес")?
+                        .parse()
+                        .map_err(|e| format!("--addr: {e}"))?,
+                )
             }
             "--secure-cookies" => a.secure_cookies = true,
             "--emblem" => a.emblem = Some(it.next().ok_or("после --emblem нужен файл")?.into()),
@@ -106,14 +110,84 @@ fn main() -> ExitCode {
     }
 }
 
+/// Переменная окружения; пустая значит «не задана».
+fn env(name: &str) -> Option<String> {
+    std::env::var(name).ok().filter(|v| !v.trim().is_empty())
+}
+
+/// Адрес: `--addr`, иначе порт хостинга из `PORT` на всех интерфейсах, иначе локальный.
+fn listen_addr(arg: Option<SocketAddr>) -> Result<SocketAddr, String> {
+    if let Some(a) = arg {
+        return Ok(a);
+    }
+    match env("PORT") {
+        Some(p) => {
+            let port: u16 = p.trim().parse().map_err(|e| format!("PORT={p}: {e}"))?;
+            Ok(SocketAddr::from(([0, 0, 0, 0], port)))
+        }
+        None => Ok(SocketAddr::from(([127, 0, 0, 1], 8080))),
+    }
+}
+
+/// Первый запуск на хостинге: если в базе нет ни одного администратора, он
+/// создаётся из ADMIN_LOGIN, ADMIN_PASSWORD и ADMIN_FIO. Дальше переменные не
+/// действуют: пароль, сменённый в системе, при перезапуске не вернётся.
+async fn ensure_admin(db: &std::sync::Arc<Db>) -> Result<(), String> {
+    if db.read(has_admin).await.map_err(|e| format!("{e:?}"))? {
+        return Ok(());
+    }
+    let Some(password) = env("ADMIN_PASSWORD") else {
+        tracing::warn!("в базе нет администратора: задайте ADMIN_PASSWORD или выполните create-admin");
+        return Ok(());
+    };
+    let admin = NewAdmin::parse(
+        &env("ADMIN_LOGIN").unwrap_or_else(|| "admin".into()),
+        &env("ADMIN_FIO").unwrap_or_else(|| "Администратор Системы".into()),
+    )
+    .map_err(|e| format!("ADMIN_LOGIN или ADMIN_FIO: {e}"))?;
+    match password_problem(&password, &admin.login) {
+        None => {}
+        Some("err-password-short") => return Err("ADMIN_PASSWORD: нужно не меньше 8 знаков".into()),
+        Some("err-password-long") => return Err("ADMIN_PASSWORD: не больше 128 знаков".into()),
+        Some(_) => return Err("ADMIN_PASSWORD: пароль не должен содержать логин".into()),
+    }
+    let hash = hash_password(password).await.map_err(|e| format!("{e:?}"))?;
+    let login = admin.login.clone();
+    db.write(move |tx| insert_admin(tx, &admin, &hash, false, now_ms()))
+        .await
+        .map_err(|e| format!("администратор {login} не создан: {e:?}"))?;
+    tracing::info!(login, "создан администратор из переменных окружения");
+    Ok(())
+}
+
+/// Ctrl+C в консоли или SIGTERM, которым контейнер останавливает хостинг.
+async fn stop_signal() {
+    #[cfg(unix)]
+    {
+        use tokio::signal::unix::{SignalKind, signal};
+        if let Ok(mut term) = signal(SignalKind::terminate()) {
+            tokio::select! {
+                _ = tokio::signal::ctrl_c() => {}
+                _ = term.recv() => {}
+            }
+            return;
+        }
+    }
+    let _ = tokio::signal::ctrl_c().await;
+}
+
 fn serve(args: Args) -> Result<(), String> {
+    let addr = listen_addr(args.addr)?;
+    let client_ip_header = env("CLIENT_IP_HEADER")
+        .map(|h| h.trim().parse().map_err(|e| format!("CLIENT_IP_HEADER={h}: {e}")))
+        .transpose()?;
     let db = open_db(&args.db)?;
     let emblem_svg = match &args.emblem {
         Some(p) => Some(std::fs::read(p).map_err(|e| format!("эмблема {}: {e}", p.display()))?),
         None => None,
     };
     let state = AppState::new(
-        db,
+        db.clone(),
         Config {
             secure_cookies: args.secure_cookies,
             emblem_svg,
@@ -125,6 +199,7 @@ fn serve(args: Args) -> Result<(), String> {
                     .unwrap_or(Path::new("."))
                     .join("media"),
             ),
+            client_ip_header,
         },
     );
     let rt = tokio::runtime::Builder::new_multi_thread()
@@ -132,20 +207,21 @@ fn serve(args: Args) -> Result<(), String> {
         .build()
         .map_err(|e| e.to_string())?;
     rt.block_on(async move {
+        ensure_admin(&db).await?;
         spawn_housekeeping(state.clone());
         spawn_attempt_sweeper(state.clone());
         let app = web::router(state).into_make_service_with_connect_info::<SocketAddr>();
-        let listener = tokio::net::TcpListener::bind(args.addr)
+        let listener = tokio::net::TcpListener::bind(addr)
             .await
-            .map_err(|e| format!("не занять адрес {}: {e}", args.addr))?;
-        tracing::info!(addr = %args.addr, db = %args.db.display(), "сервер запущен");
-        if !args.secure_cookies && !args.addr.ip().is_loopback() {
+            .map_err(|e| format!("не занять адрес {addr}: {e}"))?;
+        tracing::info!(addr = %addr, db = %args.db.display(), "сервер запущен");
+        if !args.secure_cookies && !addr.ip().is_loopback() {
             tracing::warn!("сервер слушает сеть без HTTPS: пароли и cookie идут открытым текстом");
         }
         axum::serve(listener, app)
             .with_graceful_shutdown(async {
-                let _ = tokio::signal::ctrl_c().await;
-                tracing::info!("остановка по Ctrl+C");
+                stop_signal().await;
+                tracing::info!("остановка по сигналу");
             })
             .await
             .map_err(|e| e.to_string())
@@ -156,17 +232,8 @@ fn create_admin(args: Args) -> Result<(), String> {
     let [login, fio] = args.positional.as_slice() else {
         return Err(format!("нужны логин и ФИО\n\n{USAGE}"));
     };
-    let login = normalize_login(login);
-    if !(3..=64).contains(&login.len())
-        || !login
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || ".-_".contains(c))
-    {
-        return Err(
-            "логин: от 3 до 64 знаков, латиница, цифры, точка, дефис, подчёркивание".into(),
-        );
-    }
-    let fio = parse_fio(fio).ok_or("ФИО: нужны хотя бы фамилия и имя")?;
+    let admin = NewAdmin::parse(login, fio)?;
+    let login = admin.login.clone();
     let db = open_db(&args.db)?;
     let password = generate_password();
     let hash = hash_password_sync(&password).map_err(|e| format!("{e:?}"))?;
@@ -174,39 +241,7 @@ fn create_admin(args: Args) -> Result<(), String> {
         .enable_all()
         .build()
         .map_err(|e| e.to_string())?;
-    let login2 = login.clone();
-    rt.block_on(db.write(move |tx| {
-        let taken: bool = tx.query_row(
-            "SELECT EXISTS (SELECT 1 FROM users WHERE login = ?1)",
-            [&login2],
-            |r| r.get(0),
-        )?;
-        if taken {
-            return Err(AppError::BadRequest);
-        }
-        let now = now_ms();
-        tx.execute(
-            "INSERT INTO users (login, password_hash, role, last_name, first_name, middle_name,
-                                must_change_password, created_at, password_changed_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1, ?7, ?7)",
-            rusqlite::params![
-                login2,
-                hash,
-                Role::Admin.as_str(),
-                fio.last,
-                fio.first,
-                fio.middle,
-                now
-            ],
-        )?;
-        let id = tx.last_insert_rowid();
-        tx.execute(
-            "INSERT INTO audit_log (actor_id, action, target_user_id, detail, created_at)
-             VALUES (NULL, 'user_create', ?1, '{\"role\":\"admin\"}', ?2)",
-            rusqlite::params![id, now],
-        )?;
-        Ok(())
-    }))
+    rt.block_on(db.write(move |tx| insert_admin(tx, &admin, &hash, true, now_ms())))
     .map_err(|e| match e {
         AppError::BadRequest => format!("логин {login} уже занят"),
         e => format!("{e:?}"),
