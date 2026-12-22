@@ -233,7 +233,6 @@ impl TestPage {
 }
 
 pub async fn page(State(state): State<Arc<AppState>>, auth: Auth, Path(id): Path<i64>) -> AppResult<Response> {
-    let guest = auth.user.guest;
     let me = auth.user.clone();
     let lang = me.lang;
     let page = state
@@ -288,12 +287,11 @@ pub async fn page(State(state): State<Arc<AppState>>, auth: Auth, Path(id): Path
             let groups = st.query_map([t.author_id, t.department_id], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<Result<Vec<_>, _>>()?;
             let mut st = c.prepare_cached(
                 "SELECT a.id, g.name, a.opens_at, a.closes_at, a.status,
-                        (SELECT count(*) FROM attempts x WHERE x.assignment_id = a.id AND x.status <> 'in_progress'
-                           AND NOT EXISTS (SELECT 1 FROM guest_students gu WHERE gu.student_id = x.student_id AND gu.guest_no IS NOT ?2))
+                        (SELECT count(*) FROM attempts x WHERE x.assignment_id = a.id AND x.status <> 'in_progress')
                  FROM assignments a JOIN groups g ON g.id = a.group_id WHERE a.test_id = ?1 ORDER BY a.status, g.name",
             )?;
             let assignments = st
-                .query_map(params![id, guest], |r| {
+                .query_map([id], |r| {
                     Ok(AssignmentView { id: r.get(0)?, group: r.get(1)?, opens: r.get(2)?, closes: r.get(3)?, status: r.get(4)?, done: r.get(5)? })
                 })?
                 .collect::<Result<Vec<_>, _>>()?;
@@ -729,11 +727,10 @@ pub async fn assignment_page(State(state): State<Arc<AppState>>, auth: Auth, Pat
                 "SELECT a.id, u.last_name, u.first_name, u.middle_name, a.attempt_no, a.status, a.auto_score + a.manual_score,
                         a.pending_manual, a.device, a.started_at, a.focus_losses, a.away_ms, a.blocked_actions, a.fullscreen_exits, a.flagged
                  FROM attempts a JOIN users u ON u.id = a.student_id WHERE a.assignment_id = ?1
-                   AND NOT EXISTS (SELECT 1 FROM guest_students gu WHERE gu.student_id = a.student_id AND gu.guest_no IS NOT ?2) -- чужие гости не видны
                  ORDER BY u.last_name, u.first_name, a.attempt_no LIMIT 2000",
             )?;
             let rows = st
-                .query_map(params![id, me.guest], |r| {
+                .query_map([id], |r| {
                     Ok(AttemptRow {
                         id: r.get(0)?,
                         student: crate::text::short_name(&r.get::<_, String>(1)?, &r.get::<_, String>(2)?, r.get::<_, Option<String>>(3)?.as_deref()),

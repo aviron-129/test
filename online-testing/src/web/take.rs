@@ -274,7 +274,6 @@ pub async fn start(
     let me = auth.user.id;
     let device = testing::device_of(headers.get(header::USER_AGENT).and_then(|v| v.to_str().ok()).unwrap_or(""));
     let hash = auth.token_hash;
-    let guest = auth.user.guest.is_some();
     let seed = u64::from_le_bytes(crate::security::random_bytes::<8>());
     let r = state
         .db
@@ -293,9 +292,6 @@ pub async fn start(
             }
             if !o.test.allow_mobile && device != "desktop" {
                 return Ok(Err("take-err-mobile"));
-            }
-            if guest && crate::guest::too_many_attempts(tx, me)? {
-                return Ok(Err("guest-err-attempts"));
             }
             let a = testing::create_attempt(
                 tx,
@@ -587,8 +583,7 @@ pub async fn question_image(
         })
         .await?;
     // Готовая картинка лежит на диске: повторная загрузка страницы не рисует заново.
-    // Гостевые попытки не кэшируются: их удаляют, а посторонние не должны занимать диск.
-    let cache = state.cfg.media_dir.as_ref().filter(|_| !state.cfg.demo).map(|d| d.join("attempts").join(a.id.to_string()).join(format!("{pos}-{}.jpg", width.code())));
+    let cache = state.cfg.media_dir.as_ref().map(|d| d.join("attempts").join(a.id.to_string()).join(format!("{pos}-{}.jpg", width.code())));
     if let Some(p) = &cache
         && let Ok(bytes) = tokio::fs::read(p).await
     {
@@ -1054,9 +1049,6 @@ pub async fn review(State(state): State<Arc<AppState>>, auth: Auth, Path(id): Pa
         .read(move |c| {
             let a = load_attempt(c, id)?;
             super::tests::assignment_scope(c, &me, a.assignment_id)?;
-            if crate::guest::is_other_guest(c, me.guest, a.student_id)? {
-                return Err(AppError::NotFound);
-            }
             let student: String = c.query_row(
                 "SELECT last_name, first_name, middle_name FROM users WHERE id = ?1",
                 [a.student_id],

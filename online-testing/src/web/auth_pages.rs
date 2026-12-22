@@ -45,7 +45,7 @@ pub async fn login_page(
         return Ok(Redirect::to("/").into_response());
     }
     render(&LoginPage {
-        guest: state.cfg.guest_login,
+        guest: state.cfg.guest_page,
         c: anon_ctx(&state, cookie_lang(&headers)),
         login: String::new(),
         error: None,
@@ -60,8 +60,8 @@ pub struct LoginForm {
 }
 
 pub struct ClientMeta {
-    pub(super) ip: Option<std::net::IpAddr>,
-    pub(super) user_agent: String,
+    ip: Option<std::net::IpAddr>,
+    user_agent: String,
 }
 
 impl axum::extract::FromRequestParts<Arc<AppState>> for ClientMeta {
@@ -92,7 +92,7 @@ pub async fn login_submit(
         let c = anon_ctx(&state, lang);
         let error = Some(c.t.get(key));
         let mut res = render(&LoginPage {
-            guest: state.cfg.guest_login,
+            guest: state.cfg.guest_page,
             c,
             login: form.login.trim().to_owned(),
             error,
@@ -217,16 +217,9 @@ pub async fn logout(
 ) -> AppResult<Response> {
     auth.check_csrf(&f.csrf)?;
     let th = auth.token_hash;
-    let guest = auth.user.guest.is_some();
     state
         .db
-        .write(move |tx| {
-            tx.execute("DELETE FROM sessions WHERE token_hash = ?1", [&th[..]])?;
-            if guest {
-                crate::guest::purge(tx)?;
-            }
-            Ok(())
-        })
+        .write(move |tx| Ok(tx.execute("DELETE FROM sessions WHERE token_hash = ?1", [&th[..]])?))
         .await?;
     Ok((
         [(
@@ -387,14 +380,9 @@ pub async fn set_lang(
     if let Some(auth) = auth {
         auth.check_csrf(&f.csrf)?;
         let uid = auth.user.id;
-        let (guest, th) = (auth.user.guest.is_some(), auth.token_hash);
         state
             .db
             .write(move |tx| {
-                if guest {
-                    // Демо-пользователь общий, язык гостя хранится отдельно.
-                    return crate::guest::set_lang(tx, &th, lang);
-                }
                 Ok(tx.execute(
                     "UPDATE users SET lang = ?1 WHERE id = ?2",
                     rusqlite::params![lang.code(), uid],

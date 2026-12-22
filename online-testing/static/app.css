@@ -54,16 +54,6 @@ button.link:hover{color:var(--accent-h);text-decoration-color:currentColor}
 .lang-btn[aria-current]{background:var(--accent-soft);color:var(--accent-h);border-color:var(--accent-soft)}
 .page-login .langs-full{margin-left:auto}
 
-/* Гостевой режим */
-.guest-bar{background:var(--accent-soft);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;padding:6px 24px;font-size:14px}
-.guest-roles{display:inline-flex;flex-wrap:wrap;gap:4px}
-.guest-roles button{font:inherit;min-height:36px;padding:0 12px;border:1px solid transparent;border-radius:var(--r-ctrl);background:none;color:var(--accent-h);cursor:pointer;transition:background-color .15s}
-.guest-roles button:hover{background:var(--panel)}
-.guest-roles button[aria-current]{background:var(--accent);color:#fff;font-weight:600}
-.guest-lead{max-width:70ch}
-.guest-people{display:flex;flex-direction:column;align-items:flex-start;margin:0}
-.guest-people button{text-align:left}
-
 /* Раскладка */
 .wrap{flex:1;width:100%;max-width:1240px;margin:0 auto;padding:28px 24px 48px;display:flex;flex-direction:column;gap:24px}
 .wrap.narrow{max-width:640px}
@@ -166,6 +156,7 @@ input.code{font-family:var(--mono)}
 .login-form{flex:1 1 320px;max-width:380px;display:flex;flex-direction:column;gap:16px}
 .login-fields{display:flex;flex-direction:column;gap:16px}
 .guest-enter{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:16px}
+.names{margin:0;padding-left:20px}
 .login-rules{flex:1 1 360px;max-width:520px;padding-top:8px}
 
 .login-rules ol{margin:12px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:10px}
@@ -178,7 +169,6 @@ input.code{font-family:var(--mono)}
   .hd-right{margin-left:0;width:100%;gap:6px 12px}
   .hd-right .muted-link{margin-left:auto}
   .hd-role{display:none}
-  .guest-bar{padding:8px 16px}
   .wrap{padding:20px 16px 40px;gap:20px}
   .login-wrap{padding-top:28px;gap:32px}
   .page-login .langs-full{margin-left:0}

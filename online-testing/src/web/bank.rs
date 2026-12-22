@@ -147,7 +147,7 @@ fn version_in_use(c: &Connection, version_id: i64) -> AppResult<bool> {
 
 /// Сохранение: если текущая версия уже попала в попытку, создаётся новая,
 /// иначе правится текущая (02-db-schema.md, «Правило версий»).
-pub(crate) fn save_version(tx: &Transaction<'_>, qid: i64, q: &Question, me: i64) -> AppResult<i64> {
+fn save_version(tx: &Transaction<'_>, qid: i64, q: &Question, me: i64) -> AppResult<i64> {
     let body = serde_json::to_string(&q.body).map_err(bad_json)?;
     let params = (!q.params.is_empty()).then(|| serde_json::to_string(&q.params)).transpose().map_err(bad_json)?;
     let key = serde_json::to_string(&q.key).map_err(bad_json)?;
@@ -1111,7 +1111,7 @@ fn sniff(b: &[u8]) -> Option<&'static str> {
     }
 }
 
-pub(crate) fn media_path(dir: &std::path::Path, hash: &[u8; 32]) -> std::path::PathBuf {
+fn media_path(dir: &std::path::Path, hash: &[u8; 32]) -> std::path::PathBuf {
     let h = crate::security::hex(hash);
     dir.join(&h[0..2]).join(&h[2..4]).join(h)
 }

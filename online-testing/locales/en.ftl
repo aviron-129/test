@@ -692,22 +692,8 @@ res-to-test = To the test
 
 ## Guest mode
 guest-enter = Enter as a guest
-guest-enter-hint = No password. See every role and take a test on made-up data.
-guest-title = Guest mode
-guest-lead = All people, groups and results here are made up. You can take the tests as many times as you like. Other changes are not saved, and your attempts are deleted after you log out.
-guest-bar = Guest mode. View as:
-guest-as-admin = Administrator
-guest-as-head = Head
-guest-as-teacher = Teacher
-guest-as-student = Student
-guest-all = All tests and people
-guest-tests = All tests
-guest-test = Test
-guest-questions = Questions
-guest-actions = Actions
-guest-see-questions = Questions
-guest-take = Take
-guest-people = Departments and teachers
-guest-people-hint = Click a name to see the system as that person.
-guest-readonly = Changes are turned off in guest mode. You can look at everything and take tests.
-guest-err-attempts = A guest can start up to 50 attempts. Log out and enter as a guest again.
+guest-enter-hint = No password: departments and teachers.
+guest-title = Departments and teachers
+guest-lead = Guests see only this list. Tests, groups and results open after you log in.
+guest-empty = No departments yet.
+guest-login = Log in

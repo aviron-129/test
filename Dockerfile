@@ -27,7 +27,7 @@ COPY online-testing/docker-entrypoint.sh ./
 RUN chmod 755 docker-entrypoint.sh
 # На бесплатных тарифах 512 МБ на всё: не даём Node разрастаться.
 ENV PORT=8080 NODE_OPTIONS=--max-old-space-size=128
-# Кнопка «Войти гостем» с демо-данными. Выключить: переменная GUEST_MODE=0 в настройках хостинга.
+# Страница гостя: список кафедр и преподавателей без входа. Выключить: переменная GUEST_MODE=0 в настройках хостинга.
 ENV GUEST_MODE=1
 EXPOSE 8080
 ENTRYPOINT ["/app/docker-entrypoint.sh"]
