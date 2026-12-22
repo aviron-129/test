@@ -11,7 +11,7 @@ use axum::response::{IntoResponse, Redirect, Response};
 use rusqlite::OptionalExtension;
 use serde::Deserialize;
 
-use super::{Ctx, anon_ctx, back_to, ctx, render};
+use super::{Ctx, anon_ctx, back_to, ctx, demo_login, render};
 use crate::auth::{
     Auth, LANG_COOKIE, LimitCheck, MaybeAuth, clear_session_cookie, cookie_value, create_session,
     lang_cookie, session_cookie,
@@ -32,6 +32,7 @@ pub(super) fn cookie_lang(headers: &HeaderMap) -> Lang {
 struct LoginPage {
     c: Ctx,
     guest: bool,
+    people: Vec<demo_login::Dept>,
     login: String,
     error: Option<String>,
 }
@@ -44,9 +45,11 @@ pub async fn login_page(
     if auth.is_some() {
         return Ok(Redirect::to("/").into_response());
     }
+    let lang = cookie_lang(&headers);
     render(&LoginPage {
         guest: state.cfg.guest_page,
-        c: anon_ctx(&state, cookie_lang(&headers)),
+        people: demo_login::people(&state, lang).await?,
+        c: anon_ctx(&state, lang),
         login: String::new(),
         error: None,
     })
@@ -88,11 +91,12 @@ pub async fn login_submit(
 ) -> AppResult<Response> {
     let lang = cookie_lang(&headers);
     let login = crate::text::normalize_login(&form.login);
-    let fail_page = |key: &str, status: StatusCode| -> AppResult<Response> {
+    let fail_page = async |key: &str, status: StatusCode| -> AppResult<Response> {
         let c = anon_ctx(&state, lang);
         let error = Some(c.t.get(key));
         let mut res = render(&LoginPage {
             guest: state.cfg.guest_page,
+            people: demo_login::people(&state, lang).await?,
             c,
             login: form.login.trim().to_owned(),
             error,
@@ -101,13 +105,13 @@ pub async fn login_submit(
         Ok(res)
     };
     if login.is_empty() || form.password.is_empty() {
-        return fail_page("login-error-empty", StatusCode::UNPROCESSABLE_ENTITY);
+        return fail_page("login-error-empty", StatusCode::UNPROCESSABLE_ENTITY).await;
     }
     if login.len() > 64 || form.password.len() > 1024 {
-        return fail_page("login-error", StatusCode::UNAUTHORIZED);
+        return fail_page("login-error", StatusCode::UNAUTHORIZED).await;
     }
     if let LimitCheck::Locked = state.limiter.check(&login, meta.ip) {
-        return fail_page("login-error-locked", StatusCode::TOO_MANY_REQUESTS);
+        return fail_page("login-error-locked", StatusCode::TOO_MANY_REQUESTS).await;
     }
     let l = login.clone();
     let user = state
@@ -154,53 +158,72 @@ pub async fn login_submit(
                     )
                 })
                 .await?;
-            return fail_page("login-error-locked", StatusCode::TOO_MANY_REQUESTS);
+            return fail_page("login-error-locked", StatusCode::TOO_MANY_REQUESTS).await;
         }
-        return fail_page("login-error", StatusCode::UNAUTHORIZED);
+        return fail_page("login-error", StatusCode::UNAUTHORIZED).await;
     };
     if !active {
         // Пароль верный, поэтому можно сказать правду: так человек поймёт, к кому идти.
-        return fail_page("login-error-blocked", StatusCode::FORBIDDEN);
+        return fail_page("login-error-blocked", StatusCode::FORBIDDEN).await;
     }
     state.limiter.success(&login);
-    let old = crate::auth::token_hash_from(&headers);
-    let chosen_lang = cookie_value(&headers, LANG_COOKIE).and_then(Lang::parse);
-    let ip = meta.ip.map(|i| i.to_string()).unwrap_or_default();
-    let ua = meta.user_agent;
-    let token = state
-        .db
-        .write(move |tx| {
-            if let Some(old) = old {
-                tx.execute("DELETE FROM sessions WHERE token_hash = ?1", [&old[..]])?;
-            }
-            let now = now_ms();
-            tx.execute(
-                "DELETE FROM sessions WHERE user_id = ?1 AND expires_at <= ?2",
-                rusqlite::params![user_id, now],
-            )?;
-            tx.execute(
-                "UPDATE users SET last_login_at = ?1 WHERE id = ?2",
-                rusqlite::params![now, user_id],
-            )?;
-            // Язык, выбранный на странице входа, становится языком пользователя.
-            if let Some(l) = chosen_lang {
-                tx.execute(
-                    "UPDATE users SET lang = ?1 WHERE id = ?2",
-                    rusqlite::params![l.code(), user_id],
-                )?;
-            }
-            create_session(tx, user_id, &ip, &ua)
-        })
-        .await?;
+    let sign_in = SignIn::new(&headers, meta, true);
+    let token = state.db.write(move |tx| sign_in.open(tx, user_id)).await?;
     tracing::info!(user_id, department_id = ?dept, "вход");
-    Ok((
-        [(
-            header::SET_COOKIE,
-            session_cookie(&token, state.cfg.secure_cookies),
-        )],
+    Ok(signed_in(&state, &token))
+}
+
+/// Открытие сессии после проверки, что человека можно пустить.
+pub(super) struct SignIn {
+    old_session: Option<[u8; 32]>,
+    lang: Option<Lang>,
+    ip: String,
+    user_agent: String,
+    by_password: bool,
+}
+
+impl SignIn {
+    pub(super) fn new(headers: &HeaderMap, meta: ClientMeta, by_password: bool) -> Self {
+        SignIn {
+            old_session: crate::auth::token_hash_from(headers),
+            lang: cookie_value(headers, LANG_COOKIE).and_then(Lang::parse),
+            ip: meta.ip.map(|i| i.to_string()).unwrap_or_default(),
+            user_agent: meta.user_agent,
+            by_password,
+        }
+    }
+
+    /// Возвращает токен для cookie.
+    pub(super) fn open(&self, tx: &rusqlite::Transaction<'_>, user_id: i64) -> AppResult<[u8; 32]> {
+        if let Some(old) = self.old_session {
+            tx.execute("DELETE FROM sessions WHERE token_hash = ?1", [&old[..]])?;
+        }
+        let now = now_ms();
+        tx.execute(
+            "DELETE FROM sessions WHERE user_id = ?1 AND expires_at <= ?2",
+            rusqlite::params![user_id, now],
+        )?;
+        tx.execute(
+            "UPDATE users SET last_login_at = ?1 WHERE id = ?2",
+            rusqlite::params![now, user_id],
+        )?;
+        // Язык, выбранный на странице входа, становится языком пользователя.
+        if let Some(l) = self.lang {
+            tx.execute(
+                "UPDATE users SET lang = ?1 WHERE id = ?2",
+                rusqlite::params![l.code(), user_id],
+            )?;
+        }
+        create_session(tx, user_id, &self.ip, &self.user_agent, self.by_password)
+    }
+}
+
+pub(super) fn signed_in(state: &AppState, token: &[u8; 32]) -> Response {
+    (
+        [(header::SET_COOKIE, session_cookie(token, state.cfg.secure_cookies))],
         Redirect::to("/"),
     )
-        .into_response())
+        .into_response()
 }
 
 #[derive(Deserialize)]

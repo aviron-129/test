@@ -24,7 +24,7 @@ use crate::auth::LoginLimiter;
 use crate::db::Db;
 
 /// Меняется вместе со статикой, чтобы браузер не держал старый CSS из кэша.
-pub const STATIC_VERSION: &str = "6";
+pub const STATIC_VERSION: &str = "7";
 
 pub fn now_ms() -> i64 {
     std::time::SystemTime::now()
@@ -47,6 +47,9 @@ pub struct Config {
     pub client_ip_header: Option<axum::http::HeaderName>,
     /// Открыть без входа страницу `/guest`: кафедры и ФИО их сотрудников.
     pub guest_page: bool,
+    /// Вход из списка на странице входа, без пароля, под любым пользователем,
+    /// кроме администратора. Только для демо.
+    pub demo_login: bool,
 }
 
 /// Одноразовое сообщение для следующей страницы (после POST → redirect).
