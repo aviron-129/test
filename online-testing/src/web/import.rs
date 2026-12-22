@@ -19,7 +19,7 @@ use crate::auth::{Auth, Role, User};
 use crate::authz::{self, group_scope};
 use crate::error::{AppError, AppResult};
 use crate::import::{self as imp, Candidate, Enc, Field, Mapping, ReadOpts, Table};
-use crate::security::{generate_password, hash_password, hex, random_bytes};
+use crate::security::{hex, issue_passwords, random_bytes};
 use crate::text::{Fio, full_name, login_base};
 use crate::{AppState, Flash, now_ms};
 
@@ -594,20 +594,7 @@ pub async fn commit(
         .read(move |c| Ok(plan(c, &me, &cands, &q2)?.0))
         .await?;
     let n_new = planned.iter().filter(|r| r.action == Action::Create).count();
-    let mut jobs = tokio::task::JoinSet::new();
-    for i in 0..n_new {
-        jobs.spawn(async move {
-            let pw = generate_password();
-            let h = hash_password(pw.clone()).await;
-            (i, pw, h)
-        });
-    }
-    let mut secrets: Vec<Option<(String, String)>> = vec![None; n_new];
-    while let Some(r) = jobs.join_next().await {
-        let (i, pw, h) = r.map_err(|e| AppError::internal(format!("join: {e}")))?;
-        secrets[i] = Some((pw, h?));
-    }
-    let secrets: Vec<(String, String)> = secrets.into_iter().flatten().collect();
+    let secrets = issue_passwords(n_new).await?;
 
     let me = auth.user.clone();
     let cands = prepared.candidates.clone();
@@ -732,16 +719,7 @@ pub async fn commit(
             ]
         })
         .collect();
-    let xlsx = imp::passwords_xlsx(&headers, &table).map_err(AppError::internal)?;
-    let file = hex(&random_bytes::<16>());
-    state.imports.put_ready(
-        file.clone(),
-        imp::Ready {
-            owner: auth.user.id,
-            created: std::time::Instant::now(),
-            xlsx,
-        },
-    );
+    let file = store_passwords(&state, auth.user.id, &headers, &table)?;
     let created = rows.iter().filter(|r| !r.password.is_empty()).count();
     render(&DonePage {
         added: rows.len() - created,
@@ -752,6 +730,14 @@ pub async fn commit(
         file,
         c,
     })
+}
+
+/// Файл с логинами и паролями: лежит в памяти 15 минут, скачает его только создавший.
+pub fn store_passwords(state: &AppState, owner: i64, headers: &[String], table: &[Vec<String>]) -> AppResult<String> {
+    let xlsx = imp::passwords_xlsx(headers, table).map_err(AppError::internal)?;
+    let file = hex(&random_bytes::<16>());
+    state.imports.put_ready(file.clone(), imp::Ready { owner, created: std::time::Instant::now(), xlsx });
+    Ok(file)
 }
 
 fn xlsx_response(name: &str, body: Vec<u8>) -> Response {
@@ -770,7 +756,7 @@ pub async fn download(
     auth: Auth,
     Path(file): Path<String>,
 ) -> AppResult<Response> {
-    require(&auth)?;
+    // Право здесь одно: файл создал этот же человек.
     let body = state.imports.ready(&file, auth.user.id).ok_or(AppError::NotFound)?;
     Ok(xlsx_response("passwords.xlsx", body))
 }

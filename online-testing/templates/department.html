@@ -68,5 +68,14 @@
 </tbody></table></div>
 {% endif %}
 </section>
+{% if is_admin && (demo_add || demo.is_some()) %}
+<details class="panel">
+<summary>{{ c.t.get("demo-title") }}{% if let Some(n) = demo %} · {{ n }}{% endif %}</summary>
+<div class="actions">
+{% if demo_add %}<form method="post" action="/departments/{{ id }}/demo"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><button type="submit" class="btn">{{ c.t.get("demo-add") }}</button></form>{% endif %}
+{% if demo.is_some() %}<form method="post" action="/departments/{{ id }}/demo/clear"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><button type="submit" class="btn btn-q btn-danger">{{ c.t.get("demo-clear") }}</button></form>{% endif %}
+</div>
+</details>
+{% endif %}
 
 {% endblock %}

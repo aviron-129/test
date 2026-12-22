@@ -21,6 +21,7 @@ const MIGRATIONS: &[(i64, &str, &str)] = &[
     (4, "tests", include_str!("../migrations/0004_tests.sql")),
     (5, "guests", include_str!("../migrations/0005_guests.sql")),
     (6, "login_from_list", include_str!("../migrations/0006_login_from_list.sql")),
+    (7, "demo_records", include_str!("../migrations/0007_demo_records.sql")),
 ];
 
 pub struct Db {

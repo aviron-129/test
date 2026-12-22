@@ -6,6 +6,7 @@ mod auth_pages;
 mod groups;
 mod guest;
 mod bank;
+mod demo;
 mod demo_login;
 mod take;
 mod tests;
@@ -48,6 +49,8 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/departments/{id}", get(admin::department_page).post(admin::edit_department))
         .route("/departments/{id}/heads", post(admin::create_head))
         .route("/departments/{id}/teachers", post(admin::create_teacher))
+        .route("/departments/{id}/demo", post(demo::fill))
+        .route("/departments/{id}/demo/clear", post(demo::clear))
         .route("/users", get(users::list))
         .route("/users/{id}/reset-password", post(users::reset_password))
         .route("/users/{id}/block", post(users::block))

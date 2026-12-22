@@ -669,3 +669,12 @@ guest-enter = Enter as a guest
 guest-title = Departments and teachers
 guest-empty = No departments yet.
 guest-login = Log in
+
+## Вымышленные студенты
+demo-title = Fictional students
+demo-add = Add
+demo-clear = Delete all with their groups and tests
+demo-cleared = Fictional students deleted: { $name }
+demo-err-none = No teachers without groups
+audit-demo-fill = Fictional students added
+audit-demo-clear = Fictional students deleted
