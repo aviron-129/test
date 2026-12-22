@@ -82,8 +82,7 @@ pub async fn departments_page(
             }
             let mut st = c.prepare_cached(
                 "SELECT department_id, role, count(*) FROM users
-                 WHERE role IN ('teacher','student') AND status = 'active'
-                   AND id NOT IN (SELECT student_id FROM guest_students) GROUP BY department_id, role",
+                 WHERE role IN ('teacher','student') AND status = 'active' GROUP BY department_id, role",
             )?;
             let counts = st.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, r.get::<_, i64>(2)?)))?;
             for x in counts {
@@ -299,7 +298,7 @@ pub async fn department_page(
                    (SELECT count(*) FROM group_teachers gt JOIN groups g ON g.id = gt.group_id
                      WHERE gt.teacher_id = u.id AND g.status = 'active'),
                    (SELECT count(DISTINCT gs.student_id) FROM group_teachers gt
-                     JOIN listed_group_students gs ON gs.group_id = gt.group_id
+                     JOIN group_students gs ON gs.group_id = gt.group_id
                      JOIN groups g ON g.id = gt.group_id
                      WHERE gt.teacher_id = u.id AND g.status = 'active')
                  FROM users u WHERE u.department_id = ?1 AND u.role = 'teacher'
@@ -324,7 +323,7 @@ pub async fn department_page(
             }
             let mut st = c.prepare_cached(
                 "SELECT g.id, g.name, o.last_name, o.first_name, o.middle_name,
-                   (SELECT count(*) FROM listed_group_students gs WHERE gs.group_id = g.id)
+                   (SELECT count(*) FROM group_students gs WHERE gs.group_id = g.id)
                  FROM groups g JOIN users o ON o.id = g.owner_id
                  WHERE g.department_id = ?1 AND g.status = 'active' ORDER BY g.name",
             )?;
@@ -339,8 +338,7 @@ pub async fn department_page(
                 })?
                 .collect::<Result<Vec<_>, _>>()?;
             let students_total: i64 = c.query_row(
-                "SELECT count(*) FROM users WHERE department_id = ?1 AND role = 'student' AND status = 'active'
-                   AND id NOT IN (SELECT student_id FROM guest_students)",
+                "SELECT count(*) FROM users WHERE department_id = ?1 AND role = 'student' AND status = 'active'",
                 [id],
                 |r| r.get(0),
             )?;

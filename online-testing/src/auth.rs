@@ -81,8 +81,6 @@ pub struct User {
     pub middle_name: Option<String>,
     pub lang: Lang,
     pub must_change_password: bool,
-    /// Номер гостя в демо-базе. У настоящих пользователей всегда None.
-    pub guest: Option<i64>,
 }
 
 impl User {
@@ -132,15 +130,6 @@ pub fn token_hash_from(headers: &HeaderMap) -> Option<[u8; 32]> {
     Some(sha256(&token))
 }
 
-/// Токен гостя начинается с этого знака, поэтому рабочая часть системы его
-/// никогда не примет, а гостевая не примет токен настоящего пользователя.
-const GUEST_PREFIX: char = 'g';
-
-pub fn guest_token_hash_from(headers: &HeaderMap) -> Option<[u8; 32]> {
-    let v = cookie_value(headers, SESSION_COOKIE)?.strip_prefix(GUEST_PREFIX)?;
-    Some(sha256(&unhex::<32>(v)?))
-}
-
 /// `proxy_header` задаётся, только если сервер доступен исключительно через
 /// прокси, который сам ставит этот заголовок: иначе адрес можно подделать.
 pub fn client_ip(parts: &Parts, proxy_header: Option<&HeaderName>) -> Option<IpAddr> {
@@ -168,12 +157,7 @@ pub async fn load_session(
     state: &Arc<AppState>,
     headers: &HeaderMap,
 ) -> Result<Option<Auth>, AppError> {
-    let th = if state.cfg.demo {
-        guest_token_hash_from(headers)
-    } else {
-        token_hash_from(headers)
-    };
-    let Some(th) = th else {
+    let Some(th) = token_hash_from(headers) else {
         return Ok(None);
     };
     let now = now_ms();
@@ -183,9 +167,8 @@ pub async fn load_session(
             Ok(c.query_row(
                 "SELECT s.csrf_token, s.created_at, s.last_seen_at, s.expires_at,
                         u.id, u.login, u.role, u.department_id, u.last_name, u.first_name,
-                        u.middle_name, coalesce(g.lang, u.lang), u.must_change_password, u.status, g.guest_no
+                        u.middle_name, u.lang, u.must_change_password, u.status
                  FROM sessions s JOIN users u ON u.id = s.user_id
-                 LEFT JOIN guest_sessions g ON g.token_hash = s.token_hash
                  WHERE s.token_hash = ?1",
                 [&th[..]],
                 |r| {
@@ -205,7 +188,6 @@ pub async fn load_session(
                             middle_name: r.get(10)?,
                             lang: r.get(11)?,
                             must_change_password: r.get::<_, i64>(12)? == 1,
-                            guest: r.get(14)?,
                         },
                         r.get::<_, String>(13)? == "active",
                     ))
@@ -277,16 +259,9 @@ impl FromRequestParts<Arc<AppState>> for MaybeAuth {
 }
 
 pub fn session_cookie(token: &[u8; 32], secure: bool) -> String {
-    session_cookie_value(&hex(token), secure)
-}
-
-pub fn guest_session_cookie(token: &[u8; 32], secure: bool) -> String {
-    session_cookie_value(&format!("{GUEST_PREFIX}{}", hex(token)), secure)
-}
-
-fn session_cookie_value(value: &str, secure: bool) -> String {
     format!(
-        "{SESSION_COOKIE}={value}; Path=/; HttpOnly; SameSite=Strict; Max-Age={}{}",
+        "{SESSION_COOKIE}={}; Path=/; HttpOnly; SameSite=Strict; Max-Age={}{}",
+        hex(token),
         ABSOLUTE_MS / 1000,
         if secure { "; Secure" } else { "" }
     )

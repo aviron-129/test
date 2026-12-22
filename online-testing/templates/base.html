@@ -24,14 +24,6 @@
 </div>
 {% endif %}
 </header>
-{% if !c.guest_roles.is_empty() %}
-<form method="post" action="/guest/as" class="guest-bar" aria-label="{{ c.t.get("guest-title") }}">
-<input type="hidden" name="_csrf" value="{{ c.csrf }}">
-<span class="guest-note">{{ c.t.get("guest-bar") }}</span>
-<span class="guest-roles">{% for (code, label, on) in c.guest_roles %}<button type="submit" name="role" value="{{ code }}"{% if on %} aria-current="true"{% endif %}>{{ label }}</button>{% endfor %}</span>
-<a href="/guest">{{ c.t.get("guest-all") }}</a>
-</form>
-{% endif %}
 <main class="wrap{% block wrapclass %}{% endblock %}">
 {% for f in c.flashes %}
 {% if f.kind == "notice" %}<div class="notice" role="status">{{ f.text }}</div>

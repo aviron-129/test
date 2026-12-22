@@ -1,29 +1,33 @@
-{% extends "base.html" %}
-{% block title %}{{ c.t.get("guest-title") }}{% endblock %}
-{% block content %}
-<div class="stack"><h1>{{ c.t.get("guest-title") }}</h1><p class="guest-lead">{{ c.t.get("guest-lead") }}</p></div>
-<section class="stack"><h2>{{ c.t.get("guest-tests") }}</h2>
-<div class="tbl-scroll"><table class="t">
-<thead><tr><th scope="col">{{ c.t.get("guest-test") }}</th><th scope="col">{{ c.t.get("nav-department") }}</th><th scope="col">{{ c.t.get("guest-as-teacher") }}</th><th scope="col" class="r">{{ c.t.get("guest-questions") }}</th><th scope="col">{{ c.t.get("take-time") }}</th><th scope="col"><span class="sr">{{ c.t.get("guest-actions") }}</span></th></tr></thead>
-<tbody>{% for x in tests %}<tr>
-<td><strong>{{ x.title }}</strong><br><span class="muted small">{{ x.subject }}</span></td>
-<td data-l="{{ c.t.get("nav-department") }}">{{ x.dept }}</td>
-<td data-l="{{ c.t.get("guest-as-teacher") }}">{{ x.author }}</td>
-<td class="r num" data-l="{{ c.t.get("guest-questions") }}">{{ x.questions }}</td>
-<td data-l="{{ c.t.get("take-time") }}">{% if let Some(m) = x.limit_min %}{{ c.t.a("my-limit", "m", m.to_string().as_str()) }}{% else %}{{ c.t.get("take-no-limit") }}{% endif %}</td>
-<td class="r"><span class="row-actions">
-<form method="post" action="/guest/as"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><input type="hidden" name="to" value="/tests/{{ x.id }}"><button type="submit" name="user" value="{{ x.author_id }}" class="btn btn-q btn-sm">{{ c.t.get("guest-see-questions") }}</button></form>
-{% if let Some(a) = x.take %}<form method="post" action="/guest/as"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><input type="hidden" name="dept" value="{{ x.dept_id }}"><input type="hidden" name="to" value="/take/{{ a }}"><button type="submit" name="role" value="student" class="btn btn-sm">{{ c.t.get("guest-take") }}</button></form>{% endif %}
-</span></td></tr>{% endfor %}</tbody>
-</table></div></section>
-<section class="stack"><h2>{{ c.t.get("guest-people") }}</h2>
-<p class="muted">{{ c.t.get("guest-people-hint") }}</p>
-<div class="tbl-scroll"><table class="t">
-<thead><tr><th scope="col">{{ c.t.get("nav-department") }}</th><th scope="col">{{ c.t.get("roles-head") }}</th><th scope="col">{{ c.t.get("roles-teacher") }}</th></tr></thead>
-<tbody>{% for d in depts %}<tr>
-<td><strong>{{ d.name }}</strong></td>
-<td data-l="{{ c.t.get("roles-head") }}"><form method="post" action="/guest/as" class="guest-people"><input type="hidden" name="_csrf" value="{{ c.csrf }}">{% for p in d.heads %}<button type="submit" name="user" value="{{ p.id }}" class="link">{{ p.name }}</button>{% endfor %}</form></td>
-<td data-l="{{ c.t.get("roles-teacher") }}"><form method="post" action="/guest/as" class="guest-people"><input type="hidden" name="_csrf" value="{{ c.csrf }}">{% for p in d.teachers %}<button type="submit" name="user" value="{{ p.id }}" class="link">{{ p.name }}</button>{% endfor %}</form></td>
-</tr>{% endfor %}</tbody>
-</table></div></section>
-{% endblock %}
+<!doctype html>
+<html lang="{{ c.t.lang.code() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{ c.t.get("guest-title") }} · {{ c.t.get("app-name") }}</title>
+<link rel="stylesheet" href="/static/app.css?v={{ c.static_v }}">
+<script src="/static/app.js?v={{ c.static_v }}" defer></script>
+</head>
+<body class="grid-bg page-login">
+<header class="hd">
+{% include "brand.html" %}
+<span class="muted">{{ c.t.get("app-subtitle") }}</span>
+<form method="post" action="/lang" class="langs langs-full" aria-label="{{ c.t.get("lang-label") }}">
+<input type="hidden" name="back" value="/guest">
+{% for (code, short, native, on) in c.langs() %}<button type="submit" name="lang" value="{{ code }}" lang="{{ code }}" class="lang-btn"{% if on %} aria-current="true"{% endif %}>{{ native }}</button>{% endfor %}
+</form>
+</header>
+<main class="wrap narrow">
+<div class="stack"><h1>{{ c.t.get("guest-title") }}</h1><p class="muted">{{ c.t.get("guest-lead") }}</p></div>
+{% for d in depts %}<section class="stack">
+<h2>{{ d.name }}</h2>
+{% if !d.heads.is_empty() %}<h3 class="h3">{{ c.t.get("roles-head") }}</h3>
+<ul class="names">{% for n in d.heads %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
+{% if !d.teachers.is_empty() %}<h3 class="h3">{{ c.t.get("roles-teacher") }}</h3>
+<ul class="names">{% for n in d.teachers %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
+</section>{% endfor %}
+{% if depts.is_empty() %}<p>{{ c.t.get("guest-empty") }}</p>{% endif %}
+<p><a href="/login" class="btn btn-p">{{ c.t.get("guest-login") }}</a></p>
+</main>
+</body>
+</html>
