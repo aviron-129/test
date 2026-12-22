@@ -9,13 +9,5 @@
 <div class="fld"><label for="f">{{ c.t.get("imp-file") }}</label><input id="f" type="file" name="file" required accept=".xlsx,.xls,.ods,.csv,.txt,.tsv" aria-describedby="f-hint"><span class="hint" id="f-hint">{{ c.t.a2("imp-file-hint", "mb", max_mb.to_string().as_str(), "rows", max_rows.to_string().as_str()) }}</span></div>
 <div><button type="submit" class="btn btn-p">{{ c.t.get("imp-upload") }}</button></div>
 </form>
-<section class="stack">
-<h2>{{ c.t.get("imp-how-title") }}</h2>
-<ol class="steps muted">
-<li>{{ c.t.get("imp-how-1") }}</li>
-<li>{{ c.t.get("imp-how-2") }}</li>
-<li>{{ c.t.get("imp-how-3") }}</li>
-</ol>
-<p class="muted small">{{ c.t.get("imp-template-text") }} <a href="/import/template.xlsx">{{ c.t.get("imp-template-link") }}</a></p>
-</section>
+<p><a href="/import/template.xlsx">{{ c.t.get("imp-template-link") }}</a></p>
 {% endblock %}

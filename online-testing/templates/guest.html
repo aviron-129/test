@@ -18,7 +18,7 @@
 </form>
 </header>
 <main class="wrap narrow">
-<div class="stack"><h1>{{ c.t.get("guest-title") }}</h1><p class="muted">{{ c.t.get("guest-lead") }}</p></div>
+<h1>{{ c.t.get("guest-title") }}</h1>
 {% for d in depts %}<section class="stack">
 <h2>{{ d.name }}</h2>
 {% if !d.heads.is_empty() %}<h3 class="h3">{{ c.t.get("roles-head") }}</h3>

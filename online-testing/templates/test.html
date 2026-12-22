@@ -8,7 +8,7 @@
 <form method="post" action="/tests/{{ t.id }}" class="form-grid">
 <input type="hidden" name="_csrf" value="{{ c.csrf }}">
 <div class="fld grow2"><label for="st">{{ c.t.get("test-title") }}</label><input id="st" name="title" value="{{ t.title }}" required maxlength="200"></div>
-<div class="fld fld-num"><label for="sl">{{ c.t.get("test-limit") }} <span class="opt">{{ c.t.get("optional") }}</span></label><input id="sl" name="limit_min" value="{{ limit_min }}" inputmode="numeric" maxlength="4"><span class="hint">{{ c.t.get("test-limit-hint") }}</span></div>
+<div class="fld fld-num"><label for="sl">{{ c.t.get("test-limit") }} <span class="opt">{{ c.t.get("optional") }}</span></label><input id="sl" name="limit_min" value="{{ limit_min }}" inputmode="numeric" maxlength="4"></div>
 <div class="fld"><label for="sr">{{ c.t.get("test-rule") }}</label><select id="sr" name="scoring_rule"><option value="best"{% if t.scoring_rule == "best" %} selected{% endif %}>{{ c.t.get("test-rule-best") }}</option><option value="last"{% if t.scoring_rule == "last" %} selected{% endif %}>{{ c.t.get("test-rule-last") }}</option></select></div>
 <div class="fld fld-num"><label for="sf">{{ c.t.get("test-flag-focus") }}</label><input id="sf" name="flag_focus_losses" value="{{ t.flag_focus_losses }}" inputmode="numeric" maxlength="4"></div>
 <div class="fld fld-num"><label for="sa">{{ c.t.get("test-flag-away") }}</label><input id="sa" name="flag_away_sec" value="{{ t.flag_away_sec }}" inputmode="numeric" maxlength="5"></div>
@@ -20,7 +20,7 @@
 <section class="stack" id="items">
 <div class="title-row"><h2>{{ c.t.get("test-items") }}</h2><span class="muted">{{ c.t.get("test-max") }}: <strong class="num">{{ max }}</strong></span></div>
 {% if items.is_empty() %}
-<div class="empty"><strong>{{ c.t.get("test-items-empty") }}</strong><p class="muted">{{ c.t.get("test-items-empty-hint") }}</p></div>
+<div class="empty"><strong>{{ c.t.get("test-items-empty") }}</strong></div>
 {% else %}
 <div class="tbl-scroll"><table class="t">
 <thead><tr><th scope="col">№</th><th scope="col">{{ c.t.get("test-item") }}</th><th scope="col">{{ c.t.get("q-points") }}</th>{% if self.draft() %}<th scope="col"><span class="sr">{{ c.t.get("col-actions") }}</span></th>{% endif %}</tr></thead>
@@ -85,7 +85,6 @@
 <div class="fld"><label for="ac">{{ c.t.get("test-closes") }} <span class="opt">{{ c.t.get("optional") }}</span></label><input id="ac" name="closes" type="datetime-local"></div>
 <button type="submit" class="btn btn-p">{{ c.t.get("test-assign") }}</button>
 </form>
-<p class="hint">{{ c.t.get("test-assign-hint") }}</p>
 {% endif %}
 </section>
 {% endif %}

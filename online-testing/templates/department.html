@@ -33,8 +33,6 @@
 <div class="fld grow2"><label for="hf">{{ c.t.get("head-new-fio") }}</label><input id="hf" name="fio" required placeholder="{{ c.t.get("fio-placeholder") }}"></div>
 <button type="submit" class="btn">{{ c.t.get("create-and-issue") }}</button>
 </form>
-{% else %}
-<p class="muted small">{{ c.t.get("heads-hint") }}</p>
 {% endif %}
 </section>
 
@@ -42,7 +40,7 @@
 <h2>{{ c.t.get("teachers-title") }}</h2>
 <form method="post" action="/departments/{{ id }}/teachers" class="panel form-row">
 <input type="hidden" name="_csrf" value="{{ c.csrf }}">
-<div class="fld grow2"><label for="tf">{{ c.t.get("teacher-new-fio") }}</label><input id="tf" name="fio" required placeholder="{{ c.t.get("fio-placeholder") }}" aria-describedby="tf-hint"><span class="hint" id="tf-hint">{{ c.t.get("login-auto-hint") }}</span></div>
+<div class="fld grow2"><label for="tf">{{ c.t.get("teacher-new-fio") }}</label><input id="tf" name="fio" required placeholder="{{ c.t.get("fio-placeholder") }}"></div>
 <button type="submit" class="btn btn-p">{{ c.t.get("create-and-issue") }}</button>
 </form>
 {% if teachers.is_empty() %}
@@ -56,7 +54,6 @@
 {% endfor %}
 </tbody></table></div>
 {% endif %}
-<p class="muted small">{{ c.t.get("reset-rule-head") }}</p>
 </section>
 
 <section class="stack">

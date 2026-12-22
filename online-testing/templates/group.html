@@ -10,12 +10,12 @@
 <h3 class="h3">{{ c.t.get("student-add-title") }}</h3>
 <input type="hidden" name="_csrf" value="{{ c.csrf }}">
 <div class="form-row">
-<div class="fld grow2"><label for="sf">{{ c.t.get("student-new-fio") }}</label><input id="sf" name="fio" required placeholder="{{ c.t.get("fio-placeholder") }}" aria-describedby="sf-hint"><span class="hint" id="sf-hint">{{ c.t.get("student-login-hint") }}</span></div>
+<div class="fld grow2"><label for="sf">{{ c.t.get("student-new-fio") }}</label><input id="sf" name="fio" required placeholder="{{ c.t.get("fio-placeholder") }}"></div>
 <button type="submit" class="btn btn-p">{{ c.t.get("create-and-issue") }}</button>
 </div>
 </form>
 {% if students.is_empty() %}
-<div class="empty"><strong>{{ c.t.get("group-empty") }}</strong><p class="muted">{{ c.t.get("group-empty-hint") }}</p></div>
+<div class="empty"><strong>{{ c.t.get("group-empty") }}</strong></div>
 {% else %}
 <div class="tbl-scroll"><table class="t">
 <thead><tr><th scope="col">{{ c.t.get("col-name") }}</th><th scope="col">{{ c.t.get("login-label") }}</th><th scope="col">{{ c.t.get("col-last-login") }}</th><th scope="col"><span class="sr">{{ c.t.get("col-actions") }}</span></th></tr></thead>
