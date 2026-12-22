@@ -53,6 +53,18 @@
   });
 })();
 
+// Форма правки, открытая карандашом: курсор сразу в первом поле.
+(function () {
+  'use strict';
+  function focusFirst() {
+    if (location.hash !== '#edit') return;
+    var i = document.querySelector('#edit input:not([type=hidden])');
+    if (i) i.focus({ preventScroll: true });
+  }
+  window.addEventListener('hashchange', focusFirst);
+  focusFirst();
+})();
+
 // Импорт: смена любого поля сопоставления сразу перестраивает предпросмотр,
 // а последнее сопоставление для файла того же вида запоминается в браузере
 // (01-tz.md, 5.8, п. 4).

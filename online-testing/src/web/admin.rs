@@ -383,9 +383,11 @@ pub fn person_cols(r: &rusqlite::Row<'_>) -> rusqlite::Result<PersonCols> {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct RenameForm {
+pub struct EditDepartmentForm {
     #[serde(rename = "_csrf")]
     csrf: String,
+    /// Нет поля — сокращение не меняется.
+    code: Option<String>,
     name_ru: String,
     #[serde(default)]
     name_uz: String,
@@ -393,29 +395,32 @@ pub struct RenameForm {
     name_en: String,
 }
 
-pub async fn rename_department(
+pub async fn edit_department(
     State(state): State<Arc<AppState>>,
     auth: Auth,
     Path(id): Path<i64>,
-    Form(f): Form<RenameForm>,
+    Form(f): Form<EditDepartmentForm>,
 ) -> AppResult<Response> {
     auth.check_csrf(&f.csrf)?;
     if !authz::is_admin(&auth.user) {
         return Err(AppError::NotFound);
     }
     let to = format!("/departments/{id}");
+    // С ошибкой возвращаемся к открытой форме, а не к свёрнутой.
+    let err = |key: &'static str| {
+        state.push_flash(&auth.token_hash, Flash::Error { key });
+        Ok(Redirect::to(&format!("{to}#edit")).into_response())
+    };
+    let code = f.code.map(|c| c.trim().to_owned());
+    if code.as_deref().is_some_and(|c| !valid_code(c)) {
+        return err("err-dept-code");
+    }
     let names_ok = valid_name(&f.name_ru)
         && [&f.name_uz, &f.name_en]
             .iter()
             .all(|n| n.trim().is_empty() || valid_name(n));
     if !names_ok {
-        state.push_flash(
-            &auth.token_hash,
-            Flash::Error {
-                key: "err-dept-name",
-            },
-        );
-        return Ok(Redirect::to(&to).into_response());
+        return err("err-dept-name");
     }
     let actor = auth.user.id;
     let (ru, uz, en) = (
@@ -426,9 +431,17 @@ pub async fn rename_department(
     let n = state
         .db
         .write(move |tx| {
+            let taken: bool = tx.query_row(
+                "SELECT EXISTS (SELECT 1 FROM departments WHERE code = ?1 AND id <> ?2)",
+                rusqlite::params![code, id],
+                |r| r.get(0),
+            )?;
+            if taken {
+                return Ok(None);
+            }
             let n = tx.execute(
-                "UPDATE departments SET name_ru = ?1, name_uz = ?2, name_en = ?3 WHERE id = ?4",
-                rusqlite::params![ru, uz, en, id],
+                "UPDATE departments SET name_ru = ?1, name_uz = ?2, name_en = ?3, code = coalesce(?4, code) WHERE id = ?5",
+                rusqlite::params![ru, uz, en, code, id],
             )?;
             if n == 1 {
                 audit(
@@ -437,14 +450,16 @@ pub async fn rename_department(
                     "department_update",
                     None,
                     Some(id),
-                    Some(serde_json::json!({ "name": ru })),
+                    Some(serde_json::json!({ "name": ru, "code": code })),
                 )?;
             }
-            Ok(n)
+            Ok(Some(n))
         })
         .await?;
-    if n == 0 {
-        return Err(AppError::NotFound);
+    match n {
+        None => return err("err-dept-code-taken"),
+        Some(0) => return Err(AppError::NotFound),
+        Some(_) => {}
     }
     state.push_flash(
         &auth.token_hash,
