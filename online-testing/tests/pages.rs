@@ -62,6 +62,44 @@ async fn every_page_renders_in_every_language() {
     }
 }
 
+#[tokio::test]
+async fn admin_edits_department_with_pencil() {
+    let w = World::new();
+    let ids = w.seed().await;
+    let url = format!("/departments/{}", ids.d1);
+
+    // Карандаш и форма есть только у администратора, форма стоит выше списков.
+    let mut h = w.login("head1").await;
+    let page = h.get(&url).await.body;
+    assert!(!page.contains("href=\"#edit\"") && !page.contains("id=\"edit\""));
+    let mut a = w.login("admin").await;
+    let page = a.get(&url).await.body;
+    assert!(page.contains("href=\"#edit\""));
+    assert_eq!(page.matches("name=\"name_ru\"").count(), 1);
+    assert!(page.find("id=\"edit\"").unwrap() < page.find("/heads\"").unwrap());
+
+    let r = a
+        .post(&url, &[("name_ru", "Высшая математика"), ("code", "ВМ"), ("name_en", "Mathematics")])
+        .await;
+    assert_eq!((r.status, r.location.as_deref()), (StatusCode::SEE_OTHER, Some(url.as_str())));
+    let page = a.get(&url).await.body;
+    assert!(page.contains("<h1>Высшая математика</h1>"));
+    assert!(page.contains("value=\"ВМ\"") && page.contains("value=\"Mathematics\""));
+
+    // Ошибка возвращает к открытой форме и ничего не меняет.
+    let edit = format!("{url}#edit");
+    for form in [
+        [("name_ru", "Другое"), ("code", "D2")],
+        [("name_ru", "Другое"), ("code", "с пробелом")],
+        [("name_ru", " "), ("code", "ВМ")],
+    ] {
+        let r = a.post(&url, &form).await;
+        assert_eq!(r.location.as_deref(), Some(edit.as_str()), "{form:?}");
+        let page = a.get(&url).await.body;
+        assert!(page.contains("class=\"alert\"") && page.contains("<h1>Высшая математика</h1>"), "{form:?}");
+    }
+}
+
 #[test]
 fn template_keys_have_translations() {
     let root = env!("CARGO_MANIFEST_DIR");

@@ -64,7 +64,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/lang", post(auth_pages::set_lang))
         .route("/admin", get(admin::departments_page))
         .route("/admin/departments", post(admin::create_department))
-        .route("/departments/{id}", get(admin::department_page).post(admin::rename_department))
+        .route("/departments/{id}", get(admin::department_page).post(admin::edit_department))
         .route("/departments/{id}/heads", post(admin::create_head))
         .route("/departments/{id}/teachers", post(admin::create_teacher))
         .route("/users", get(users::list))

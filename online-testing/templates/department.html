@@ -1,8 +1,21 @@
 {% extends "base.html" %}
 {% block title %}{{ name }}{% endblock %}
 {% block content %}
-<div class="title-row"><h1>{{ name }}</h1>
+<div class="title-row"><div class="title-edit"><h1>{{ name }}</h1>{% if is_admin %}&nbsp;<a href="#edit" class="btn btn-icon" aria-label="{{ c.t.get("department-edit") }}" title="{{ c.t.get("department-edit") }}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z"/><path d="M14.5 6l3.5 3.5"/></svg></a>{% endif %}</div>
 <span class="muted">{{ c.t.n("count-teachers", teachers.len()) }}, {{ c.t.n("count-groups", groups.len()) }}, {{ c.t.n("count-students", students_total) }}</span></div>
+{% if is_admin %}
+<section id="edit" class="panel stack edit-panel" aria-labelledby="edit-h">
+<h2 id="edit-h">{{ c.t.get("department-edit") }}</h2>
+<form method="post" action="/departments/{{ id }}" class="form-grid">
+<input type="hidden" name="_csrf" value="{{ c.csrf }}">
+<div class="fld span-all"><label for="rn">{{ c.t.get("department-name-ru") }}</label><input id="rn" name="name_ru" value="{{ name_ru }}" required maxlength="200"></div>
+<div class="fld"><label for="rc">{{ c.t.get("department-code") }}</label><input id="rc" name="code" value="{{ code }}" required maxlength="16" aria-describedby="rc-hint"><span class="hint" id="rc-hint">{{ c.t.get("department-code-hint") }}</span></div>
+<div class="fld grow2"><label for="ruz">{{ c.t.get("department-name-uz") }} <span class="opt">{{ c.t.get("optional") }}</span></label><input id="ruz" name="name_uz" value="{{ name_uz }}" maxlength="200"></div>
+<div class="fld grow2"><label for="ren">{{ c.t.get("department-name-en") }} <span class="opt">{{ c.t.get("optional") }}</span></label><input id="ren" name="name_en" value="{{ name_en }}" maxlength="200"></div>
+<div class="span-all actions"><button type="submit" class="btn btn-p">{{ c.t.get("save") }}</button><a href="/departments/{{ id }}" class="btn btn-q">{{ c.t.get("cancel") }}</a></div>
+</form>
+</section>
+{% endif %}
 <p><a href="/departments/{{ id }}/subjects">{{ c.t.get("dept-subjects-link") }}</a></p>
 
 <section class="stack">
@@ -59,16 +72,4 @@
 {% endif %}
 </section>
 
-{% if is_admin %}
-<details class="panel">
-<summary>{{ c.t.get("department-rename") }}</summary>
-<form method="post" action="/departments/{{ id }}" class="form-grid">
-<input type="hidden" name="_csrf" value="{{ c.csrf }}">
-<div class="fld grow2"><label for="rn">{{ c.t.get("department-name-ru") }}</label><input id="rn" name="name_ru" value="{{ name_ru }}" required maxlength="200"></div>
-<div class="fld grow2"><label for="ruz">{{ c.t.get("department-name-uz") }} <span class="opt">{{ c.t.get("optional") }}</span></label><input id="ruz" name="name_uz" value="{{ name_uz }}" maxlength="200"></div>
-<div class="fld grow2"><label for="ren">{{ c.t.get("department-name-en") }} <span class="opt">{{ c.t.get("optional") }}</span></label><input id="ren" name="name_en" value="{{ name_en }}" maxlength="200"></div>
-<div class="span-all"><button type="submit" class="btn">{{ c.t.get("save") }}</button> <span class="muted small">{{ c.t.get("department-code") }}: <span class="code">{{ code }}</span></span></div>
-</form>
-</details>
-{% endif %}
 {% endblock %}
