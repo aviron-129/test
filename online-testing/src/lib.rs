@@ -6,6 +6,7 @@ pub mod auth;
 pub mod authz;
 pub mod bootstrap;
 pub mod db;
+pub mod demo;
 pub mod error;
 pub mod i18n;
 pub mod import;

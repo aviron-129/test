@@ -96,6 +96,30 @@ pub async fn hash_password(password: String) -> Result<String, AppError> {
         .map_err(|e| AppError::internal(format!("join: {e}")))?
 }
 
+/// Временные пароли с хэшами для списка студентов. Считаем не больше четырёх
+/// сразу: иначе сотни хэшей заняли бы всю очередь и память, а вход других людей ждал бы.
+pub async fn issue_passwords(n: usize) -> Result<Vec<(String, String)>, AppError> {
+    const AT_ONCE: usize = 4;
+    let mut jobs = tokio::task::JoinSet::new();
+    let mut out = Vec::with_capacity(n);
+    for _ in 0..n {
+        if jobs.len() == AT_ONCE
+            && let Some(r) = jobs.join_next().await
+        {
+            out.push(r.map_err(|e| AppError::internal(format!("join: {e}")))??);
+        }
+        jobs.spawn(async {
+            let pw = generate_password();
+            let h = hash_password(pw.clone()).await?;
+            Ok::<_, AppError>((pw, h))
+        });
+    }
+    while let Some(r) = jobs.join_next().await {
+        out.push(r.map_err(|e| AppError::internal(format!("join: {e}")))??);
+    }
+    Ok(out)
+}
+
 pub fn hash_password_sync(password: &str) -> Result<String, AppError> {
     Argon2::default()
         .hash_password(password.as_bytes())

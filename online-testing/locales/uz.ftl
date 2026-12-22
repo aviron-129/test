@@ -624,3 +624,12 @@ guest-enter = Mehmon sifatida kirish
 guest-title = Kafedralar va oʻqituvchilar
 guest-empty = Hozircha kafedralar yoʻq.
 guest-login = Login bilan kirish
+
+## Вымышленные студенты
+demo-title = Oʻylab topilgan talabalar
+demo-add = Qoʻshish
+demo-clear = Hammasini guruh va testlari bilan oʻchirish
+demo-cleared = Oʻchirilgan oʻylab topilgan talabalar: { $name }
+demo-err-none = Guruhsiz oʻqituvchi yoʻq
+audit-demo-fill = Oʻylab topilgan talabalarni qoʻshish
+audit-demo-clear = Oʻylab topilgan talabalarni oʻchirish

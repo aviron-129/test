@@ -244,6 +244,9 @@ struct DepartmentPage {
     teachers: Vec<TeacherRow>,
     groups: Vec<GroupRow>,
     students_total: i64,
+    /// Можно добавить вымышленных: включён DEMO_LOGIN и есть преподаватели без групп.
+    demo_add: bool,
+    demo: Option<i64>,
 }
 
 pub async fn department_page(
@@ -342,10 +345,11 @@ pub async fn department_page(
                 [id],
                 |r| r.get(0),
             )?;
-            Ok((code, ru, uz, en, heads, teachers, groups, students_total))
+            let demo = crate::demo::count(c, id)?;
+            Ok((code, ru, uz, en, heads, teachers, groups, students_total, demo))
         })
         .await?;
-    let (code, ru, uz, en, heads, teachers, groups, students_total) = data;
+    let (code, ru, uz, en, heads, teachers, groups, students_total, demo) = data;
     render(&DepartmentPage {
         id,
         name: pick(lang, &ru, uz.as_deref(), en.as_deref()).into_owned(),
@@ -354,6 +358,8 @@ pub async fn department_page(
         name_uz: uz.unwrap_or_default(),
         name_en: en.unwrap_or_default(),
         is_admin: authz::is_admin(&auth.user),
+        demo_add: state.cfg.demo_login && teachers.iter().any(|t| t.person.active && t.groups == 0),
+        demo,
         heads,
         teachers,
         groups,

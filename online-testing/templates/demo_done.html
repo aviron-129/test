@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ c.t.get("imp-done-title") }}{% endblock %}
+{% block content %}
+<h1>{{ c.t.get("imp-done-title") }}</h1>
+<div class="pw-panel">
+<span class="pw-who">{{ c.t.n("count-students", rows.len()) }}</span>
+<a href="/import/file/{{ file }}" class="btn btn-p" download>{{ c.t.get("imp-download") }}</a>
+<p class="muted pw-hint">{{ c.t.get("imp-done-hint") }}</p>
+</div>
+<div class="tbl-scroll"><table class="t">
+<thead><tr><th scope="col">{{ c.t.get("col-name") }}</th><th scope="col">{{ c.t.get("col-group") }}</th><th scope="col">{{ c.t.get("login-label") }}</th><th scope="col">{{ c.t.get("password-label") }}</th></tr></thead>
+<tbody>
+{% for r in rows %}<tr><td>{{ r.name }}</td><td data-l="{{ c.t.get("col-group") }}">{{ r.group }}</td><td class="code" data-l="{{ c.t.get("login-label") }}">{{ r.login }}</td><td class="code" data-l="{{ c.t.get("password-label") }}">{{ r.password }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p><a href="/departments/{{ dept }}">{{ c.t.get("nav-department") }}</a></p>
+{% endblock %}
