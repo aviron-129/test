@@ -91,6 +91,7 @@ pub async fn list(
                  FROM users u LEFT JOIN departments d ON d.id = u.department_id
                  WHERE {scope}
                    AND u.id > ?1
+                   AND u.id NOT IN (SELECT student_id FROM guest_students)
                    AND (?2 IS NULL OR u.role = ?2)
                    AND (?3 IS NULL OR ulower(u.last_name || ' ' || u.first_name || ' ' || coalesce(u.middle_name, '')) LIKE ?3
                         OR u.login LIKE ?3)

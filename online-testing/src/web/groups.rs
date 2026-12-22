@@ -52,7 +52,7 @@ pub async fn list(State(state): State<Arc<AppState>>, auth: Auth) -> AppResult<R
             };
             let mut st = c.prepare_cached(
                 "SELECT g.id, g.name, o.last_name, o.first_name, o.middle_name,
-                   (SELECT count(*) FROM group_students gs WHERE gs.group_id = g.id)
+                   (SELECT count(*) FROM listed_group_students gs WHERE gs.group_id = g.id)
                  FROM group_teachers gt JOIN groups g ON g.id = gt.group_id JOIN users o ON o.id = g.owner_id
                  WHERE gt.teacher_id = ?1 AND g.status = 'active' ORDER BY g.name",
             )?;
@@ -61,7 +61,7 @@ pub async fn list(State(state): State<Arc<AppState>>, auth: Auth) -> AppResult<R
             let others = if me.role == Role::Head {
                 let mut st = c.prepare_cached(
                     "SELECT g.id, g.name, o.last_name, o.first_name, o.middle_name,
-                       (SELECT count(*) FROM group_students gs WHERE gs.group_id = g.id)
+                       (SELECT count(*) FROM listed_group_students gs WHERE gs.group_id = g.id)
                      FROM groups g JOIN users o ON o.id = g.owner_id
                      WHERE g.department_id = ?1 AND g.status = 'active'
                        AND NOT EXISTS (SELECT 1 FROM group_teachers gt WHERE gt.group_id = g.id AND gt.teacher_id = ?2)
@@ -192,7 +192,7 @@ pub async fn page(
                 .collect::<Result<Vec<_>, _>>()?;
             let mut st = c.prepare_cached(
                 "SELECT u.id, u.last_name, u.first_name, u.middle_name, u.login, u.last_login_at, u.status
-                 FROM group_students gs JOIN users u ON u.id = gs.student_id
+                 FROM listed_group_students gs JOIN users u ON u.id = gs.student_id
                  WHERE gs.group_id = ?1 ORDER BY u.last_name, u.first_name",
             )?;
             let students = st

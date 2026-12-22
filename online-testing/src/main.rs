@@ -5,11 +5,12 @@
 //! zaochka-test reset-password <логин> [--db …]
 //!
 //! Переменные окружения для хостинга: PORT, ADMIN_PASSWORD, ADMIN_LOGIN,
-//! ADMIN_FIO, CLIENT_IP_HEADER (описаны в DEPLOY.md).
+//! ADMIN_FIO, CLIENT_IP_HEADER, GUEST_MODE (описаны в DEPLOY.md).
 
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::sync::Arc;
 
 use rusqlite::OptionalExtension;
 use tracing_subscriber::EnvFilter;
@@ -18,7 +19,7 @@ use zaochka_test::db::Db;
 use zaochka_test::error::AppError;
 use zaochka_test::security::{generate_password, hash_password, hash_password_sync, password_problem};
 use zaochka_test::text::normalize_login;
-use zaochka_test::{AppState, Config, now_ms, spawn_attempt_sweeper, spawn_housekeeping, web};
+use zaochka_test::{AppState, Config, Tex, default_tex, demo, now_ms, spawn_attempt_sweeper, spawn_housekeeping, web};
 
 const USAGE: &str = "Использование:
   zaochka-test serve [--db data/app.db] [--addr 127.0.0.1:8080] [--secure-cookies] [--emblem файл.svg]
@@ -115,6 +116,26 @@ fn env(name: &str) -> Option<String> {
     std::env::var(name).ok().filter(|v| !v.trim().is_empty())
 }
 
+/// Гостевой режим: GUEST_MODE=1. Непонятное значение — ошибка, а не «включено».
+fn guest_mode() -> Result<bool, String> {
+    match env("GUEST_MODE").map(|v| v.trim().to_lowercase()).as_deref() {
+        None | Some("0" | "false" | "off" | "no") => Ok(false),
+        Some("1" | "true" | "on" | "yes") => Ok(true),
+        Some(v) => Err(format!("GUEST_MODE={v}: нужно 1 или 0")),
+    }
+}
+
+/// Демо-база лежит во временной папке, а не рядом с рабочей: что бы ни делали
+/// гости, место на диске с настоящими данными они не займут.
+async fn open_demo(port: u16, base: &Config, tex: Tex) -> Result<Arc<AppState>, String> {
+    let dir = std::env::temp_dir().join(format!("zaochka-demo-{port}"));
+    if dir.exists() {
+        std::fs::remove_dir_all(&dir).map_err(|e| format!("не очистить {}: {e}", dir.display()))?;
+    }
+    std::fs::create_dir_all(&dir).map_err(|e| format!("не создать {}: {e}", dir.display()))?;
+    demo::open(&dir, base, tex).await.map_err(|e| format!("{e:?}"))
+}
+
 /// Адрес: `--addr`, иначе порт хостинга из `PORT` на всех интерфейсах, иначе локальный.
 fn listen_addr(arg: Option<SocketAddr>) -> Result<SocketAddr, String> {
     if let Some(a) = arg {
@@ -178,6 +199,7 @@ async fn stop_signal() {
 
 fn serve(args: Args) -> Result<(), String> {
     let addr = listen_addr(args.addr)?;
+    let guests = guest_mode()?;
     let client_ip_header = env("CLIENT_IP_HEADER")
         .map(|h| h.trim().parse().map_err(|e| format!("CLIENT_IP_HEADER={h}: {e}")))
         .transpose()?;
@@ -186,9 +208,7 @@ fn serve(args: Args) -> Result<(), String> {
         Some(p) => Some(std::fs::read(p).map_err(|e| format!("эмблема {}: {e}", p.display()))?),
         None => None,
     };
-    let state = AppState::new(
-        db.clone(),
-        Config {
+    let mut cfg = Config {
             secure_cookies: args.secure_cookies,
             emblem_svg,
             // Картинки вопросов лежат рядом с базой: data/media/ab/cd/<sha256>.
@@ -200,17 +220,33 @@ fn serve(args: Args) -> Result<(), String> {
                     .join("media"),
             ),
             client_ip_header,
-        },
-    );
+            ..Config::default()
+    };
     let rt = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()
         .map_err(|e| e.to_string())?;
     rt.block_on(async move {
         ensure_admin(&db).await?;
-        spawn_housekeeping(state.clone());
-        spawn_attempt_sweeper(state.clone());
-        let app = web::router(state).into_make_service_with_connect_info::<SocketAddr>();
+        let tex = default_tex();
+        // Без демо-базы рабочая часть всё равно должна запуститься.
+        let demo = match guests {
+            true => open_demo(addr.port(), &cfg, tex.clone())
+                .await
+                .inspect_err(|e| tracing::error!(error = %e, "гостевой режим не включён"))
+                .ok(),
+            false => None,
+        };
+        cfg.guest_login = demo.is_some();
+        let state = AppState::with_tex(db.clone(), cfg, tex);
+        for s in demo.iter().chain([&state]) {
+            spawn_housekeeping(s.clone());
+            spawn_attempt_sweeper(s.clone());
+        }
+        if demo.is_some() {
+            tracing::info!("гостевой режим включён (GUEST_MODE)");
+        }
+        let app = web::site(state, demo).into_make_service_with_connect_info::<SocketAddr>();
         let listener = tokio::net::TcpListener::bind(addr)
             .await
             .map_err(|e| format!("не занять адрес {addr}: {e}"))?;

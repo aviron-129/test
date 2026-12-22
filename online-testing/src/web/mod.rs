@@ -4,7 +4,8 @@ mod admin;
 mod audit;
 mod auth_pages;
 mod groups;
-mod bank;
+pub(crate) mod bank;
+mod guest;
 mod take;
 mod tests;
 mod import;
@@ -29,6 +30,27 @@ use crate::auth::{Auth, Role, User};
 use crate::error::{AppError, AppResult};
 use crate::i18n::{Lang, Tr};
 use crate::{AppState, Flash, now_ms};
+
+/// Весь сайт: рабочая часть и, если включён гостевой режим, гостевая со своей
+/// базой. Выбор по cookie делается до обработчиков, поэтому запрос гостя не
+/// может добраться до рабочей базы ни при какой ошибке в правах.
+pub fn site(state: Arc<AppState>, demo: Option<Arc<AppState>>) -> Router {
+    let main = router(state);
+    let Some(demo) = demo else { return main };
+    let demo = router(demo.clone()).layer(middleware::from_fn_with_state(demo, guest::read_only));
+    // Оба роутера вызываются из fallback внешнего: после обычного слоя параметры
+    // пути были бы разобраны дважды.
+    Router::new().fallback(move |req: Request| {
+        let target = if guest::is_guest_request(&req) { demo.clone() } else { main.clone() };
+        async move {
+            use tower::ServiceExt;
+            match target.oneshot(req).await {
+                Ok(res) => res,
+                Err(never) => match never {},
+            }
+        }
+    })
+}
 
 pub fn router(state: Arc<AppState>) -> Router {
     let x_request_id = header::HeaderName::from_static("x-request-id");
@@ -115,6 +137,9 @@ pub fn router(state: Arc<AppState>) -> Router {
         )
         .route("/attempt/{id}/result", get(take::result))
         .route("/audit", get(audit::page))
+        .route("/guest", get(guest::page))
+        .route("/guest/enter", post(guest::enter))
+        .route("/guest/as", post(guest::switch))
         .route("/static/{*path}", get(static_file))
         .route("/brand/emblem.svg", get(emblem))
         .fallback(|| async { AppError::NotFound })
@@ -230,6 +255,8 @@ pub struct Ctx {
     pub flashes: Vec<FlashView>,
     pub emblem: bool,
     pub static_v: &'static str,
+    /// Роли для полосы гостевого режима (код, название, выбрана). Пусто у обычных пользователей.
+    pub guest_roles: Vec<(&'static str, String, bool)>,
 }
 
 impl Ctx {
@@ -315,6 +342,13 @@ pub fn ctx(state: &AppState, auth: &Auth, path: &str) -> Ctx {
     Ctx {
         user_name: u.short_name(),
         user_role: t.get(&role_key),
+        guest_roles: match u.guest {
+            Some(_) => [Role::Admin, Role::Head, Role::Teacher, Role::Student]
+                .iter()
+                .map(|r| (r.as_str(), t.get(&format!("guest-as-{}", r.as_str())), *r == u.role))
+                .collect(),
+            None => Vec::new(),
+        },
         user: Some(u.clone()),
         csrf: auth.csrf_hex(),
         nav,
@@ -334,6 +368,7 @@ pub fn anon_ctx(state: &AppState, lang: Lang) -> Ctx {
         user_role: String::new(),
         csrf: String::new(),
         nav: Vec::new(),
+        guest_roles: Vec::new(),
         path: "/login".into(),
         flashes: Vec::new(),
         emblem: state.cfg.emblem_svg.is_some(),
