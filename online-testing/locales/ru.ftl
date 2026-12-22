@@ -54,6 +54,7 @@ password-label = Пароль
 show = Показать
 hide = Скрыть
 login-submit = Войти
+login-as = Войти как
 login-error = Неверный логин или пароль. Проверьте раскладку клавиатуры и Caps Lock. Логины пишутся латиницей.
 login-error-empty = Введите логин и пароль.
 login-error-locked = Слишком много неудачных попыток. Вход с этим логином приостановлен на 15 минут, потом попробуйте снова.
@@ -206,6 +207,7 @@ audit-group-member-remove = Удаление из группы
 audit-score-override = Изменение балла
 audit-test-publish = Публикация теста
 audit-login-failed-lockout = Вход приостановлен после 10 неудач
+audit-login-from-list = Вход из списка
 
 ## Предметы и темы
 nav-subjects = Предметы

@@ -38,6 +38,7 @@ password-label = Parol
 show = Koʻrsatish
 hide = Yashirish
 login-submit = Kirish
+login-as = Kim sifatida kirish
 login-error = Login yoki parol notoʻgʻri. Klaviatura tilini va Caps Lock tugmasini tekshiring. Loginlar lotin harflarida yoziladi.
 login-error-empty = Login va parolni kiriting.
 login-error-locked = Muvaffaqiyatsiz urinishlar juda koʻp. Bu login bilan kirish 15 daqiqaga toʻxtatildi, keyin qayta urinib koʻring.
@@ -190,6 +191,7 @@ audit-group-member-remove = Guruhdan chiqarildi
 audit-score-override = Ball oʻzgartirildi
 audit-test-publish = Test eʼlon qilindi
 audit-login-failed-lockout = 10 ta xatodan keyin kirish toʻxtatildi
+audit-login-from-list = Roʻyxatdan kirish
 
 ## Fanlar va mavzular
 nav-subjects = Fanlar

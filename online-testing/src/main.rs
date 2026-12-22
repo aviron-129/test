@@ -5,7 +5,7 @@
 //! zaochka-test reset-password <логин> [--db …]
 //!
 //! Переменные окружения для хостинга: PORT, ADMIN_PASSWORD, ADMIN_LOGIN,
-//! ADMIN_FIO, CLIENT_IP_HEADER, GUEST_MODE (описаны в DEPLOY.md).
+//! ADMIN_FIO, CLIENT_IP_HEADER, GUEST_MODE, DEMO_LOGIN (описаны в DEPLOY.md).
 
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
@@ -115,12 +115,12 @@ fn env(name: &str) -> Option<String> {
     std::env::var(name).ok().filter(|v| !v.trim().is_empty())
 }
 
-/// Страница гостя: GUEST_MODE=1. Непонятное значение — ошибка, а не «включено».
-fn guest_mode() -> Result<bool, String> {
-    match env("GUEST_MODE").map(|v| v.trim().to_lowercase()).as_deref() {
+/// Выключатель: 1 или 0, без переменной выключен. Непонятное значение — ошибка, а не «включено».
+fn env_flag(name: &str) -> Result<bool, String> {
+    match env(name).map(|v| v.trim().to_lowercase()).as_deref() {
         None | Some("0" | "false" | "off" | "no") => Ok(false),
         Some("1" | "true" | "on" | "yes") => Ok(true),
-        Some(v) => Err(format!("GUEST_MODE={v}: нужно 1 или 0")),
+        Some(v) => Err(format!("{name}={v}: нужно 1 или 0")),
     }
 }
 
@@ -187,7 +187,11 @@ async fn stop_signal() {
 
 fn serve(args: Args) -> Result<(), String> {
     let addr = listen_addr(args.addr)?;
-    let guest_page = guest_mode()?;
+    let guest_page = env_flag("GUEST_MODE")?;
+    let demo_login = env_flag("DEMO_LOGIN")?;
+    if demo_login {
+        tracing::warn!("DEMO_LOGIN=1: любой посетитель входит без пароля под любым пользователем, кроме администратора");
+    }
     let client_ip_header = env("CLIENT_IP_HEADER")
         .map(|h| h.trim().parse().map_err(|e| format!("CLIENT_IP_HEADER={h}: {e}")))
         .transpose()?;
@@ -211,6 +215,7 @@ fn serve(args: Args) -> Result<(), String> {
             ),
             client_ip_header,
             guest_page,
+            demo_login,
         },
     );
     let rt = tokio::runtime::Builder::new_multi_thread()

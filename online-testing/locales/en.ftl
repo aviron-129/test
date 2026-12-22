@@ -50,6 +50,7 @@ password-label = Password
 show = Show
 hide = Hide
 login-submit = Sign in
+login-as = Sign in as
 login-error = Wrong login or password. Check the keyboard layout and Caps Lock. Logins use Latin letters.
 login-error-empty = Enter your login and password.
 login-error-locked = Too many failed attempts. Sign-in for this login is paused for 15 minutes, then try again.
@@ -202,6 +203,7 @@ audit-group-member-remove = Removed from group
 audit-score-override = Score changed
 audit-test-publish = Test published
 audit-login-failed-lockout = Sign-in paused after 10 failures
+audit-login-from-list = Signed in from the list
 
 ## Subjects and topics
 nav-subjects = Subjects

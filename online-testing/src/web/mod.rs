@@ -6,6 +6,7 @@ mod auth_pages;
 mod groups;
 mod guest;
 mod bank;
+mod demo_login;
 mod take;
 mod tests;
 mod import;
@@ -37,6 +38,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/", get(home))
         .route("/healthz", get(healthz))
         .route("/login", get(auth_pages::login_page).post(auth_pages::login_submit))
+        .route("/login/as", post(demo_login::submit))
         .route("/logout", post(auth_pages::logout))
         .route("/password", get(auth_pages::password_page).post(auth_pages::password_submit))
         .route("/profile", get(auth_pages::profile))

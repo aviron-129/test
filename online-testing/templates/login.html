@@ -33,6 +33,18 @@
 </form>
 {% if guest %}<div class="guest-enter"><a href="/guest" class="btn btn-lg">{{ c.t.get("guest-enter") }}</a></div>{% endif %}
 </div>
+{% if !people.is_empty() %}<form method="post" action="/login/as" class="login-as" aria-labelledby="as-title">
+<h2 id="as-title">{{ c.t.get("login-as") }}</h2>
+{% for d in people %}<section>
+<h3>{{ d.name }}</h3>
+{% if !d.heads.is_empty() %}<h4>{{ c.t.get("roles-head") }}</h4>
+<ul>{% for p in d.heads %}<li><button type="submit" name="user" value="{{ p.id }}">{{ p.name }}</button></li>{% endfor %}</ul>{% endif %}
+{% if !d.teachers.is_empty() %}<h4>{{ c.t.get("roles-teacher") }}</h4>
+<ul>{% for p in d.teachers %}<li><button type="submit" name="user" value="{{ p.id }}">{{ p.name }}</button></li>{% endfor %}</ul>{% endif %}
+{% if !d.students.is_empty() %}<details><summary>{{ c.t.get("roles-student") }} · {{ d.students.len() }}</summary>
+<ul>{% for p in d.students %}<li><button type="submit" name="user" value="{{ p.id }}">{{ p.name }}</button></li>{% endfor %}</ul></details>{% endif %}
+</section>{% endfor %}
+</form>{% endif %}
 </main>
 </body>
 </html>

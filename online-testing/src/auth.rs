@@ -167,7 +167,7 @@ pub async fn load_session(
             Ok(c.query_row(
                 "SELECT s.csrf_token, s.created_at, s.last_seen_at, s.expires_at,
                         u.id, u.login, u.role, u.department_id, u.last_name, u.first_name,
-                        u.middle_name, u.lang, u.must_change_password, u.status
+                        u.middle_name, u.lang, u.must_change_password, u.status, s.by_password
                  FROM sessions s JOIN users u ON u.id = s.user_id
                  WHERE s.token_hash = ?1",
                 [&th[..]],
@@ -187,19 +187,22 @@ pub async fn load_session(
                             first_name: r.get(9)?,
                             middle_name: r.get(10)?,
                             lang: r.get(11)?,
-                            must_change_password: r.get::<_, i64>(12)? == 1,
+                            // Вошедший из списка временного пароля не знает и сменить его не может.
+                            must_change_password: r.get::<_, i64>(12)? == 1 && r.get::<_, i64>(14)? == 1,
                         },
                         r.get::<_, String>(13)? == "active",
+                        r.get::<_, i64>(14)? == 1,
                     ))
                 },
             )
             .optional()?)
         })
         .await?;
-    let Some((csrf, created_at, last_seen, expires_at, user, active)) = row else {
+    let Some((csrf, created_at, last_seen, expires_at, user, active, by_password)) = row else {
         return Ok(None);
     };
-    if expires_at <= now || !active {
+    // Выключенный DEMO_LOGIN закрывает и уже открытые входы без пароля.
+    if expires_at <= now || !active || !(by_password || state.cfg.demo_login) {
         return Ok(None);
     }
     if now - last_seen >= TOUCH_MS {
@@ -288,14 +291,15 @@ pub fn create_session(
     user_id: i64,
     ip: &str,
     user_agent: &str,
+    by_password: bool,
 ) -> Result<[u8; 32], AppError> {
     let token = random_bytes::<32>();
     let csrf = random_bytes::<32>();
     let now = now_ms();
     tx.execute(
-        "INSERT INTO sessions (token_hash, user_id, csrf_token, created_at, last_seen_at, expires_at, ip, user_agent)
-         VALUES (?1, ?2, ?3, ?4, ?4, ?5, ?6, ?7)",
-        rusqlite::params![&sha256(&token)[..], user_id, &csrf[..], now, now + IDLE_MS, ip, user_agent],
+        "INSERT INTO sessions (token_hash, user_id, csrf_token, created_at, last_seen_at, expires_at, ip, user_agent, by_password)
+         VALUES (?1, ?2, ?3, ?4, ?4, ?5, ?6, ?7, ?8)",
+        rusqlite::params![&sha256(&token)[..], user_id, &csrf[..], now, now + IDLE_MS, ip, user_agent, by_password],
     )?;
     Ok(token)
 }
