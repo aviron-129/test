@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ name }}{% endblock %}
+{% block content %}
+<div class="title-row"><h1>{{ name }}</h1>{% if s.archived %}<span class="tag">{{ c.t.get("status-archived") }}</span>{% endif %}<span class="muted"><a href="/departments/{{ s.department_id }}/subjects">{{ c.t.get("subjects-title") }}</a> · {{ dept_name }}</span></div>
+
+<section class="stack">
+<div class="title-row"><h2>{{ c.t.get("topics-title") }}</h2><span class="muted">{{ c.t.n("count-topics", topics.len()) }}</span></div>
+<p class="muted small">{{ c.t.get("topics-hint") }}</p>
+{% if s.rights.edit_topics %}
+<form method="post" action="/subjects/{{ s.id }}/topics" class="panel form-row">
+<input type="hidden" name="_csrf" value="{{ c.csrf }}">
+<div class="fld grow2"><label for="tn">{{ c.t.get("topic-new") }}</label><input id="tn" name="name" required maxlength="200" placeholder="{{ c.t.get("topic-placeholder") }}"></div>
+<button type="submit" class="btn btn-p">{{ c.t.get("add") }}</button>
+</form>
+{% endif %}
+{% if topics.is_empty() %}
+<div class="empty"><strong>{{ c.t.get("topics-empty") }}</strong></div>
+{% else %}
+<ol class="list topics">
+{% for tp in topics %}
+<li><span class="topic-n num muted">{{ loop.index }}</span>
+{% if s.rights.edit_topics %}
+<form method="post" action="/topics/{{ tp.id }}" class="topic-name"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><label class="sr" for="t{{ tp.id }}">{{ c.t.get("topic-name") }}</label><input id="t{{ tp.id }}" name="name" value="{{ tp.name }}" required maxlength="200"><button type="submit" class="btn btn-q btn-sm">{{ c.t.get("save") }}</button></form>
+<div class="row-actions">
+<form method="post" action="/topics/{{ tp.id }}/move"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><button type="submit" name="dir" value="up" class="btn btn-q btn-sm" title="{{ c.t.get("move-up") }}" aria-label="{{ c.t.get("move-up") }}"{% if loop.first %} disabled{% endif %}>↑</button><button type="submit" name="dir" value="down" class="btn btn-q btn-sm" title="{{ c.t.get("move-down") }}" aria-label="{{ c.t.get("move-down") }}"{% if loop.last %} disabled{% endif %}>↓</button></form>
+<form method="post" action="/topics/{{ tp.id }}/delete"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><button type="submit" class="btn btn-q btn-sm btn-danger">{{ c.t.get("delete") }}</button></form>
+</div>
+{% else %}
+<span class="topic-name">{{ tp.name }}</span>
+{% endif %}
+</li>
+{% endfor %}
+</ol>
+{% endif %}
+</section>
+
+{% if s.rights.edit %}
+<details class="panel">
+<summary>{{ c.t.get("subject-edit") }}</summary>
+<form method="post" action="/subjects/{{ s.id }}" class="form-grid">
+<input type="hidden" name="_csrf" value="{{ c.csrf }}">
+<div class="fld grow2"><label for="sn">{{ c.t.get("subject-name-ru") }}</label><input id="sn" name="name_ru" value="{{ s.name_ru }}" required maxlength="200"></div>
+<div class="fld grow2"><label for="suz">{{ c.t.get("subject-name-uz") }} <span class="opt">{{ c.t.get("optional") }}</span></label><input id="suz" name="name_uz" value="{{ uz() }}" maxlength="200"></div>
+<div class="fld grow2"><label for="sen">{{ c.t.get("subject-name-en") }} <span class="opt">{{ c.t.get("optional") }}</span></label><input id="sen" name="name_en" value="{{ en() }}" maxlength="200"></div>
+<div class="span-all"><button type="submit" class="btn">{{ c.t.get("save") }}</button></div>
+</form>
+</details>
+<div class="actions">
+{% if s.archived %}
+<form method="post" action="/subjects/{{ s.id }}/restore"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><button type="submit" class="btn">{{ c.t.get("subject-restore") }}</button></form>
+{% else %}
+<form method="post" action="/subjects/{{ s.id }}/archive"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><button type="submit" class="btn btn-q">{{ c.t.get("subject-archive") }}</button></form>
+<p class="muted small">{{ c.t.get("subject-archive-hint") }}</p>
+{% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{% if p.can_manage %}
+<form method="post" action="/users/{{ p.id }}/reset-password"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><input type="hidden" name="back" value="{{ c.path }}"><button type="submit" class="btn btn-q btn-sm">{{ c.t.get("reset-password") }}</button></form>
+{% if p.active %}
+<form method="post" action="/users/{{ p.id }}/block"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><input type="hidden" name="back" value="{{ c.path }}"><button type="submit" class="btn btn-q btn-sm btn-danger">{{ c.t.get("block") }}</button></form>
+{% else %}
+<form method="post" action="/users/{{ p.id }}/unblock"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><input type="hidden" name="back" value="{{ c.path }}"><button type="submit" class="btn btn-q btn-sm">{{ c.t.get("unblock") }}</button></form>
+{% endif %}
+{% endif %}

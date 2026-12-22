@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Администратор: кафедры и пользователи</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#F3F2EE;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2{letter-spacing:-0.012em;text-wrap:balance}p{text-wrap:pretty}
+a{color:#1E4E8C;text-decoration-color:rgba(30,78,140,.35);text-underline-offset:3px;transition:color .12s,text-decoration-color .12s}a:hover{color:#163B6A;text-decoration-color:currentColor}
+.hd a{color:#F3F2EE;text-decoration:none}.hd a:hover{color:#fff;text-decoration:underline}
+.btn{font:inherit;font-weight:500;min-height:40px;padding:0 16px;border:1px solid #8E8C84;border-radius:6px;background:#fff;color:#1B1D1F;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;white-space:nowrap;transition:background-color .12s ease,border-color .12s ease,color .12s ease,transform .1s cubic-bezier(.23,1,.32,1)}
+.btn:hover{background:#ECEBE6;border-color:#565B61;color:#1B1D1F}.btn:active{transform:scale(.97)}.btn[disabled]{opacity:.55;cursor:default;transform:none}
+.btn-p{background:#1E4E8C;border-color:#1E4E8C;color:#fff}.btn-p:hover{background:#163B6A;border-color:#163B6A;color:#fff}
+.btn-q{border-color:transparent;background:transparent;color:#1E4E8C}.btn-q:hover{background:#E3EAF4;color:#163B6A}
+:focus-visible{outline:2px solid #1E4E8C;outline-offset:2px}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;background:#fff;border:1px solid #D6D4CD;border-radius:8px}
+.t th{font-weight:500;text-align:left;color:#565B61;font-size:12px;padding:10px 12px 8px;border-bottom:1px solid #D6D4CD;white-space:nowrap}
+.t td{padding:10px 12px;border-bottom:1px solid #E8E6E0;vertical-align:top;transition:background-color .12s}
+.t tbody tr:last-child td{border-bottom:0}.t tbody tr:hover td{background:#F7F6F2}
+.num{font-variant-numeric:tabular-nums}.code{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.93em}
+input,select,textarea{font:inherit;color:#1B1D1F;background:#fff;border:1px solid #8E8C84;border-radius:6px;min-height:40px;padding:0 10px;box-sizing:border-box;transition:border-color .12s,box-shadow .12s}
+input:hover,select:hover,textarea:hover{border-color:#45494E}input:focus,select:focus,textarea:focus{outline:none;border-color:#1E4E8C;box-shadow:0 0 0 3px rgba(30,78,140,.18)}
+input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#A3231A;box-shadow:0 0 0 3px rgba(163,35,26,.12)}
+input::placeholder,textarea::placeholder{color:#6B6F74}
+label{font-size:12px;font-weight:500;color:#45494E}.err{font-size:13px;color:#A3231A;animation:fadein .16s ease-out}
+@keyframes fadein{from{opacity:0}}@keyframes rise{from{opacity:0;transform:translateY(10px)}}@keyframes riseB{from{opacity:0;transform:translateY(10px)}}
+@keyframes drop{from{opacity:0;transform:translateY(-10px) scale(.98)}}@keyframes slidein{from{transform:translateX(100%)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.5}}
+.swapA{animation:rise .2s cubic-bezier(.23,1,.32,1)}.swapB{animation:riseB .2s cubic-bezier(.23,1,.32,1)}.drop{animation:drop .18s cubic-bezier(.23,1,.32,1)}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;box-sizing:border-box}
+.skel{background:#E8E6E0;height:12px;animation:pulse 1.1s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.swapA,.swapB,.drop,.err{animation:fadein .15s ease-out!important}.btn:active{transform:none}*{transition-duration:.01ms!important}.bar .fill,.hb{animation:none!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F3F2EE; color: #1B1D1F; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+<header class="hd" style="background: #1B1D1F; color: #F3F2EE; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 8px 24px; min-height: 48px; box-sizing: border-box; font-size: 14px">
+<span style="font-weight: 600">[НАЗВАНИЕ ВУЗА]</span>
+<nav style="display: flex; flex-wrap: wrap; gap: 6px 20px"><a href="Admin.dc.html" aria-current="page" style="text-decoration: underline; text-underline-offset: 6px">Кафедры и пользователи</a><a href="#">Журнал входов</a><a href="#">Резервные копии</a></nav>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 14px">
+<span style="color: #D8D6CF">RU · <a href="#">UZ</a> · <a href="#">EN</a></span>
+<span style="color: #D8D6CF">Администратор · admin</span>
+<a href="Main.dc.html">Выйти</a>
+</div>
+</header>
+<div style="max-width: 1240px; margin: 0 auto; padding: 28px 24px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+<section style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px"><h1 style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 600">Кафедры</h1><span style="color: #565B61">4 кафедры, 22 преподавателя, 1 249 студентов</span></div>
+<div style="overflow-x: auto"><table class="t" style="min-width: 860px">
+<thead><tr><th scope="col" style="width: 26%">Кафедра</th><th scope="col" style="width: 32%">Руководитель</th><th scope="col" style="width: 12%; text-align: right">Преподавателей</th><th scope="col" style="width: 10%; text-align: right">Студентов</th><th scope="col" style="width: 20%"><br></th></tr></thead>
+<tbody>
+<tr><td style="font-weight: 500">Высшая математика</td><td>Хасанова Гулнора Маратовна<div class="code" style="font-size: 12px; color: #565B61">khasanova.g</div></td><td class="num" style="text-align: right">5</td><td class="num" style="text-align: right">283</td><td style="text-align: right"><button type="button" class="btn btn-q" style="min-height: 32px; font-size: 14px">Сбросить пароль</button></td></tr>
+<tr><td style="font-weight: 500">Экономика и менеджмент</td><td>Ибрагимов Фаррух Садуллаевич<div class="code" style="font-size: 12px; color: #565B61">ibragimov.f</div></td><td class="num" style="text-align: right">7</td><td class="num" style="text-align: right">412</td><td style="text-align: right"><button type="button" class="btn btn-q" style="min-height: 32px; font-size: 14px">Сбросить пароль</button></td></tr>
+<tr><td style="font-weight: 500">Информатика</td><td>Ли Сергей Владимирович<div class="code" style="font-size: 12px; color: #565B61">li.s</div></td><td class="num" style="text-align: right">4</td><td class="num" style="text-align: right">198</td><td style="text-align: right"><button type="button" class="btn btn-q" style="min-height: 32px; font-size: 14px">Сбросить пароль</button></td></tr>
+<tr><td style="font-weight: 500">Гуманитарные дисциплины</td><td>Назарова Феруза Бахтияровна<div class="code" style="font-size: 12px; color: #565B61">nazarova.f</div></td><td class="num" style="text-align: right">6</td><td class="num" style="text-align: right">356</td><td style="text-align: right"><button type="button" class="btn btn-q" style="min-height: 32px; font-size: 14px">Сбросить пароль</button></td></tr>
+</tbody></table></div>
+<form style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; background: #fff; border: 1px solid #D6D4CD; border-radius: 8px; padding: 14px 16px">
+<div style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 220px"><label for="dn">Новая кафедра</label><input id="dn" placeholder="Название кафедры"></div>
+<div style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 260px"><label for="hn">Руководитель, ФИО</label><input id="hn" placeholder="Фамилия Имя Отчество"></div>
+<button type="button" class="btn btn-p">Создать кафедру и логин руководителя</button>
+</form>
+</section>
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Все пользователи</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 260px"><label for="q">Поиск по ФИО или логину</label><input id="q" type="search" value="{{q}}" onChange="{{onQ}}" placeholder="например, karimov или Каримов"></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 500; color: #565B61">Роль</span>
+<div role="radiogroup" aria-label="Роль" style="display: flex; flex-wrap: wrap; border-radius: 6px; overflow: hidden">
+<sc-for list="{{roles}}" as="r" hint-placeholder-count="5"><button type="button" role="radio" aria-checked="{{r.on}}" onClick="{{r.pick}}" style="{{r.style}}">{{r.label}}</button></sc-for>
+</div></div>
+</div>
+<sc-if value="{{has}}" hint-placeholder-val="{{ true }}"><div class="{{swap}}" style="overflow-x: auto"><table class="t" style="min-width: 900px">
+<thead><tr><th scope="col" style="width: 26%">ФИО</th><th scope="col" style="width: 15%">Логин</th><th scope="col" style="width: 14%">Роль</th><th scope="col" style="width: 17%">Кафедра / группа</th><th scope="col" style="width: 13%">Создал</th><th scope="col" style="width: 15%">Последний вход</th></tr></thead>
+<tbody>
+<sc-for list="{{users}}" as="u" hint-placeholder-count="8"><tr><td>{{u.name}}</td><td class="code">{{u.login}}</td><td>{{u.roleLabel}}</td><td>{{u.where}}</td><td class="code">{{u.by}}</td><td class="num">{{u.last}}</td></tr></sc-for>
+</tbody></table></div></sc-if>
+<sc-if value="{{none}}" hint-placeholder-val="{{ false }}"><div class="swapA" style="background: #fff; border: 1px dashed #A8A69F; border-radius: 8px; padding: 24px"><strong style="font-weight: 600">Никого не нашлось по запросу «{{q}}»</strong><p style="margin: 4px 0 0; color: #565B61; font-size: 14px">Ищем по ФИО и логину. Логины пишутся латиницей: karimov, а не каримов. <button type="button" class="btn btn-q" onClick="{{clearQ}}" style="min-height: 32px; padding: 0 6px; font-size: 14px">Сбросить поиск</button></p></div></sc-if>
+<p style="margin: 0; font-size: 14px; color: #565B61">Пароль сбрасывает тот, кто выше по цепочке: студенту — его преподаватель, кафедра или администратор; преподавателю — кафедра или администратор; руководителю кафедры — администратор.</p>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1180}}'>
+const ROLES = [{ id: 'all', label: 'Все · 1 275' }, { id: 'head', label: 'Кафедра · 4' }, { id: 'teacher', label: 'Преподаватели · 22' }, { id: 'student', label: 'Студенты · 1 249' }];
+const RL = { head: 'Руководитель кафедры', teacher: 'Преподаватель', student: 'Студент' };
+const USERS = [
+  { name: 'Хасанова Гулнора Маратовна', login: 'khasanova.g', role: 'head', where: 'Высшая математика', by: 'admin', last: '18.12.2026 09:40' },
+  { name: 'Ибрагимов Фаррух Садуллаевич', login: 'ibragimov.f', role: 'head', where: 'Экономика и менеджмент', by: 'admin', last: '17.12.2026 15:02' },
+  { name: 'Тошматов Бахром Рустамович', login: 'toshmatov.b', role: 'teacher', where: 'Высшая математика', by: 'khasanova.g', last: '18.12.2026 10:58' },
+  { name: 'Юсупова Нигора Камиловна', login: 'yusupova.n', role: 'teacher', where: 'Высшая математика', by: 'khasanova.g', last: '17.12.2026 16:20' },
+  { name: 'Ли Сергей Владимирович', login: 'li.s', role: 'head', where: 'Информатика', by: 'admin', last: '16.12.2026 11:11' },
+  { name: 'Каримов Азиз Бахтиёрович', login: 'karimov.a.zf21', role: 'student', where: 'ЗФ-21', by: 'toshmatov.b', last: '18.12.2026 10:41' },
+  { name: 'Абдуллаева Малика Рустамовна', login: 'abdullaeva.m.zf21', role: 'student', where: 'ЗФ-21', by: 'toshmatov.b', last: '17.12.2026 21:08' },
+  { name: 'Сафаров Отабек Иргашевич', login: 'safarov.o.zf21', role: 'student', where: 'ЗФ-21', by: 'toshmatov.b', last: '12.12.2026 22:30' },
+  { name: 'Назарова Феруза Бахтияровна', login: 'nazarova.f', role: 'head', where: 'Гуманитарные дисциплины', by: 'admin', last: '15.12.2026 08:55' }
+];
+const SEG = 'font: inherit; font-size: 14px; min-height: 40px; padding: 0 12px; margin-right: -1px; cursor: pointer; border: 1px solid #8E8C84; border-radius: 0; transition: background-color .15s, color .15s; ';
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { role: 'all', q: '', flip: false }; }
+  renderVals() {
+    const r = this.state.role; const q = this.state.q.trim().toLowerCase();
+    const list = USERS.filter((u) => (r === 'all' || u.role === r) && (!q || u.name.toLowerCase().includes(q) || u.login.includes(q)));
+    return {
+      roles: ROLES.map((x) => ({ label: x.label, on: x.id === r ? 'true' : 'false',
+        style: SEG + (x.id === r ? 'background: #1B1D1F; color: #fff; border-color: #1B1D1F; position: relative' : 'background: #fff; color: #1B1D1F'),
+        pick: () => { if (x.id !== r) this.setState({ role: x.id, flip: !this.state.flip }); } })),
+      q: this.state.q, onQ: (e) => this.setState({ q: e.target.value }), clearQ: () => this.setState({ q: '' }),
+      has: list.length > 0, none: list.length === 0, swap: this.state.flip ? 'swapA' : 'swapB',
+      users: list.map((u) => ({ ...u, roleLabel: RL[u.role] }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ c.t.get("audit-title") }}{% endblock %}
+{% block content %}
+<h1>{{ c.t.get("audit-title") }}</h1>
+{% if rows.is_empty() %}
+<div class="empty"><strong>{{ c.t.get("audit-empty") }}</strong></div>
+{% else %}
+<div class="tbl-scroll"><table class="t">
+<thead><tr><th scope="col">{{ c.t.get("col-time") }}</th><th scope="col">{{ c.t.get("col-actor") }}</th><th scope="col">{{ c.t.get("col-action") }}</th><th scope="col">{{ c.t.get("col-target") }}</th><th scope="col">{{ c.t.get("col-detail") }}</th></tr></thead>
+<tbody>
+{% for r in rows %}
+<tr><td class="num"><time data-ts="{{ r.at }}">{{ r.at_text() }}</time></td><td class="code" data-l="{{ c.t.get("col-actor") }}">{{ r.actor }}</td><td data-l="{{ c.t.get("col-action") }}">{{ r.action }}</td><td class="code" data-l="{{ c.t.get("col-target") }}">{{ r.target }}</td><td data-l="{{ c.t.get("col-detail") }}">{{ r.detail }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% if let Some(n) = next %}<p><a class="btn" href="/audit?before={{ n }}">{{ c.t.get("next-page") }}</a></p>{% endif %}
+{% endif %}
+{% endblock %}

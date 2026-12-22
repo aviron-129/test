@@ -1,0 +1,31 @@
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1180}}'>
+const ROLES = [{ id: 'all', label: 'Все · 1 275' }, { id: 'head', label: 'Кафедра · 4' }, { id: 'teacher', label: 'Преподаватели · 22' }, { id: 'student', label: 'Студенты · 1 249' }];
+const RL = { head: 'Руководитель кафедры', teacher: 'Преподаватель', student: 'Студент' };
+const USERS = [
+  { name: 'Хасанова Гулнора Маратовна', login: 'khasanova.g', role: 'head', where: 'Высшая математика', by: 'admin', last: '18.12.2026 09:40' },
+  { name: 'Ибрагимов Фаррух Садуллаевич', login: 'ibragimov.f', role: 'head', where: 'Экономика и менеджмент', by: 'admin', last: '17.12.2026 15:02' },
+  { name: 'Тошматов Бахром Рустамович', login: 'toshmatov.b', role: 'teacher', where: 'Высшая математика', by: 'khasanova.g', last: '18.12.2026 10:58' },
+  { name: 'Юсупова Нигора Камиловна', login: 'yusupova.n', role: 'teacher', where: 'Высшая математика', by: 'khasanova.g', last: '17.12.2026 16:20' },
+  { name: 'Ли Сергей Владимирович', login: 'li.s', role: 'head', where: 'Информатика', by: 'admin', last: '16.12.2026 11:11' },
+  { name: 'Каримов Азиз Бахтиёрович', login: 'karimov.a.zf21', role: 'student', where: 'ЗФ-21', by: 'toshmatov.b', last: '18.12.2026 10:41' },
+  { name: 'Абдуллаева Малика Рустамовна', login: 'abdullaeva.m.zf21', role: 'student', where: 'ЗФ-21', by: 'toshmatov.b', last: '17.12.2026 21:08' },
+  { name: 'Сафаров Отабек Иргашевич', login: 'safarov.o.zf21', role: 'student', where: 'ЗФ-21', by: 'toshmatov.b', last: '12.12.2026 22:30' },
+  { name: 'Назарова Феруза Бахтияровна', login: 'nazarova.f', role: 'head', where: 'Гуманитарные дисциплины', by: 'admin', last: '15.12.2026 08:55' }
+];
+const SEG = 'font: inherit; font-size: 14px; min-height: 40px; padding: 0 12px; margin-right: -1px; cursor: pointer; border: 1px solid #8E8C84; border-radius: 0; transition: background-color .15s, color .15s; ';
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { role: 'all', q: '', flip: false }; }
+  renderVals() {
+    const r = this.state.role; const q = this.state.q.trim().toLowerCase();
+    const list = USERS.filter((u) => (r === 'all' || u.role === r) && (!q || u.name.toLowerCase().includes(q) || u.login.includes(q)));
+    return {
+      roles: ROLES.map((x) => ({ label: x.label, on: x.id === r ? 'true' : 'false',
+        style: SEG + (x.id === r ? 'background: #1B1D1F; color: #fff; border-color: #1B1D1F; position: relative' : 'background: #fff; color: #1B1D1F'),
+        pick: () => { if (x.id !== r) this.setState({ role: x.id, flip: !this.state.flip }); } })),
+      q: this.state.q, onQ: (e) => this.setState({ q: e.target.value }), clearQ: () => this.setState({ q: '' }),
+      has: list.length > 0, none: list.length === 0, swap: this.state.flip ? 'swapA' : 'swapB',
+      users: list.map((u) => ({ ...u, roleLabel: RL[u.role] }))
+    };
+  }
+}
+</script>

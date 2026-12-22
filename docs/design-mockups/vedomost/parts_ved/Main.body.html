@@ -1,0 +1,41 @@
+<div style="min-height: 100vh; background: #F3F2EE; color: #1B1D1F; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.5; display: flex; flex-direction: column">
+<header class="hd" style="background: #1B1D1F; color: #F3F2EE; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 10px 32px; min-height: 48px; box-sizing: border-box">
+<span style="font-weight: 600">[НАЗВАНИЕ ВУЗА]</span>
+<span style="color: #B9B7B0">{{t.dept}}</span>
+<div style="margin-left: auto; display: flex; gap: 4px" role="group" aria-label="Язык интерфейса">
+<button type="button" onClick="{{setRu}}" style="{{ruStyle}}">Русский</button>
+<button type="button" onClick="{{setUz}}" style="{{uzStyle}}">Oʻzbekcha</button>
+<button type="button" onClick="{{setEn}}" style="{{enStyle}}">English</button>
+</div>
+</header>
+<main style="flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 72px 32px 48px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 48px 96px; align-items: flex-start">
+<form class="{{swap}}" style="flex: 1 1 320px; max-width: 380px; display: flex; flex-direction: column; gap: 16px" action="Student.dc.html">
+<h1 style="margin: 0 0 4px; font-size: 28px; line-height: 1.15; font-weight: 600">{{t.title}}</h1>
+<sc-if value="{{err}}" hint-placeholder-val="{{ false }}"><div role="alert" class="drop" style="display: flex; gap: 10px; padding: 10px 12px; background: #F9E4E1; color: #7A1A13; font-size: 14px; border-radius: 6px"><svg width="16" height="16" viewBox="0 0 12 12" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M3.5 0h5L12 3.5v5L8.5 12h-5L0 8.5v-5zM5.3 2.6v4.6h1.4V2.6zm0 5.6v1.4h1.4V8.2z" fill="currentColor" fill-rule="evenodd"></path></svg><span>{{t.errText}}</span></div></sc-if>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="lg">{{t.login}}</label>
+<input id="lg" name="login" autocomplete="username" value="karimov.a.zf21" aria-invalid="{{errFlag}}" style="min-height: 44px">
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><label for="pw">{{t.pass}}</label><button type="button" class="btn btn-q" onClick="{{togglePw}}" style="min-height: 28px; padding: 0 6px; font-size: 12px">{{pwBtn}}</button></div>
+<input id="pw" name="password" type="{{pwType}}" autocomplete="current-password" value="zf21-Karimov" aria-invalid="{{errFlag}}" style="min-height: 44px">
+</div>
+<a class="btn btn-p" href="Student.dc.html" style="min-height: 44px; justify-content: center; font-size: 16px">{{t.submit}}</a>
+<p style="margin: 0; font-size: 14px; color: #565B61">{{t.forgot}}</p>
+</form>
+<section class="{{swap}}" style="flex: 1 1 360px; max-width: 520px; padding-top: 8px">
+<h2 style="margin: 0 0 12px; font-size: 16px; font-weight: 600">{{t.rulesTitle}}</h2>
+<ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; color: #1B1D1F">
+<sc-for list="{{t.rules}}" as="r" hint-placeholder-count="4"><li>{{r}}</li></sc-for>
+</ol>
+</section>
+</main>
+<footer style="border-top: 1px dashed #A8A69F; padding: 10px 32px; font-size: 14px; color: #565B61; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px">
+<span>Макет, не часть экрана. Открыть роль:</span>
+<a href="Student.dc.html">студент</a>
+<a href="Teacher.dc.html">преподаватель</a>
+<a href="Department.dc.html">кафедра</a>
+<a href="Admin.dc.html">администратор</a>
+<button type="button" class="btn" onClick="{{toggleErr}}" style="margin-left: auto; min-height: 32px; font-size: 14px">{{errLabel}}</button>
+</footer>
+</div>

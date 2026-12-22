@@ -1,0 +1,114 @@
+<div style="position: relative; overflow: hidden; min-height: 100vh; background: #F3F2EE; color: #1B1D1F; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.5">
+<header class="hd" style="background: #1B1D1F; color: #F3F2EE; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 8px 32px; min-height: 48px; box-sizing: border-box">
+<span style="font-weight: 600">[НАЗВАНИЕ ВУЗА]</span>
+<nav style="display: flex; gap: 20px; font-size: 14px"><a href="Student.dc.html" aria-current="page" style="text-decoration: underline; text-underline-offset: 6px">{{t.navTests}}</a></nav>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 14px">
+<div style="display: flex; gap: 4px" role="group" aria-label="Язык">
+<button type="button" onClick="{{setRu}}" style="{{ruStyle}}">RU</button>
+<button type="button" onClick="{{setUz}}" style="{{uzStyle}}">UZ</button>
+<button type="button" onClick="{{setEn}}" style="{{enStyle}}">EN</button>
+</div>
+<span style="color: #D8D6CF">Каримов Азиз Бахтиёрович · ЗФ-21</span>
+<a href="Main.dc.html">{{t.logout}}</a>
+</div>
+</header>
+<main style="max-width: 1180px; margin: 0 auto; padding: 36px 32px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 36px">
+<div class="{{swap}}" style="display: flex; flex-direction: column; gap: 36px">
+<div>
+<h1 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 600">{{t.h1}}</h1>
+<p style="margin: 4px 0 0; color: #565B61; font-size: 14px">{{t.sub}}</p>
+</div>
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">{{t.open}} <span class="num" style="color: #565B61; font-weight: 400">3</span></h2>
+<div style="overflow-x: auto">
+<table class="t" style="min-width: 900px">
+<thead><tr>
+<th scope="col" style="width: 31%">{{t.cTest}}</th>
+<th scope="col" style="width: 17%">{{t.cTeacher}}</th>
+<th scope="col" style="width: 14%">{{t.cUntil}}</th>
+<th scope="col" style="width: 7%; text-align: right">{{t.cTime}}</th>
+<th scope="col" style="width: 9%; text-align: right">{{t.cAttempts}}</th>
+<th scope="col" style="width: 9%; text-align: right">{{t.cBest}}</th>
+<th scope="col" style="width: 13%"><br></th>
+</tr></thead>
+<tbody>
+<tr>
+<td><div style="font-size: 14px; color: #565B61">Высшая математика</div><div style="font-weight: 500">Контрольная 2: определённые интегралы</div></td>
+<td>Тошматов Б. Р.</td>
+<td><span class="num" style="white-space: nowrap">20.12.2026 23:59</span><div style="font-size: 14px; color: #8A4200">{{t.left2}}</div></td>
+<td class="num" style="text-align: right">40 {{t.min}}</td>
+<td><span class="num" style="white-space: nowrap">2</span><div style="font-size: 14px; color: #565B61">{{t.unlimited}}</div></td>
+<td class="num" style="text-align: right">64<span style="color: #565B61">/100</span></td>
+<td style="text-align: right"><button type="button" class="btn" onClick="{{openA}}" style="min-height: 44px">{{t.start}}</button></td>
+</tr>
+<tr>
+<td><div style="font-size: 14px; color: #565B61">Физика</div><div style="font-weight: 500">Механика: кинематика и динамика</div></td>
+<td>Юсупова Н. К.</td>
+<td><span class="num" style="white-space: nowrap">22.12.2026 18:00</span></td>
+<td class="num" style="text-align: right">30 {{t.min}}</td>
+<td style="text-align: right"><span class="num">0</span><div style="font-size: 12px; color: #565B61">{{t.unlimited}}</div></td>
+<td class="num" style="text-align: right; color: #565B61">—</td>
+<td style="text-align: right"><button type="button" class="btn" onClick="{{openB}}" style="min-height: 44px">{{t.start}}</button></td>
+</tr>
+<tr>
+<td><div style="font-size: 14px; color: #565B61">Эконометрика</div><div style="font-weight: 500">Тест 1. Парная регрессия</div></td>
+<td>Алимов Ш. Т.</td>
+<td><span class="num" style="white-space: nowrap">25.12.2026 23:59</span></td>
+<td class="num" style="text-align: right">60 {{t.min}}</td>
+<td style="text-align: right"><span class="num">1</span><div style="font-size: 12px; color: #565B61">{{t.unlimited}}</div></td>
+<td style="text-align: right; font-size: 14px; color: #565B61">{{t.pending}}</td>
+<td style="text-align: right"><button type="button" class="btn" onClick="{{openC}}" style="min-height: 44px">{{t.start}}</button></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p style="margin: 0; font-size: 14px; color: #565B61">{{t.bestNote}}</p>
+</section>
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">{{t.soon}}</h2>
+<p style="margin: 0; padding: 12px 14px; background: #fff; border: 1px solid #D6D4CD; border-radius: 8px">Высшая математика, пробный экзамен: с <span class="num">27.12 09:00</span> до <span class="num">28.12.2026 21:00</span>, 90 {{t.min}}</p>
+</section>
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">{{t.done}}</h2>
+<div style="overflow-x: auto">
+<table class="t" style="min-width: 720px">
+<thead><tr>
+<th scope="col" style="width: 46%">{{t.cTest}}</th>
+<th scope="col" style="width: 16%">{{t.cDate}}</th>
+<th scope="col" style="width: 10%; text-align: right">{{t.cAttempts}}</th>
+<th scope="col" style="width: 12%; text-align: right">{{t.cResult}}</th>
+<th scope="col" style="width: 16%"><br></th>
+</tr></thead>
+<tbody>
+<tr><td>Информатика · Тест 1. Алгоритмы</td><td class="num">02.12.2026</td><td class="num" style="text-align: right">3</td><td class="num" style="text-align: right">88<span style="color: #565B61">/100</span></td><td><a href="#">{{t.review}}</a></td></tr>
+<tr><td>История Узбекистана · Раздел 2</td><td class="num">28.11.2026</td><td class="num" style="text-align: right">1</td><td class="num" style="text-align: right">71<span style="color: #565B61">/100</span></td><td><a href="#">{{t.review}}</a></td></tr>
+<tr><td>Эконометрика · Входной тест</td><td class="num">15.11.2026</td><td class="num" style="text-align: right">2</td><td style="text-align: right; font-size: 14px; color: #565B61">{{t.pending}}</td><td style="font-size: 14px; color: #565B61">{{t.reviewLater}}</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</main>
+<sc-if value="{{panel}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="{{backdrop}}"></div>
+<aside role="dialog" aria-modal="true" aria-labelledby="pt" style="{{sheet}}">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; color: #565B61">{{p.subject}} · {{p.teacher}}</span>
+<h2 id="pt" style="margin: 0; font-size: 16px; line-height: 1.25; font-weight: 600">{{p.name}}</h2>
+</div>
+<dl style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; padding: 14px 0; border-top: 1px solid #D6D4CD; border-bottom: 1px solid #D6D4CD">
+<div><dt style="font-size: 12px; color: #565B61">{{t.cTime}}</dt><dd class="num" style="margin: 0; font-size: 16px">{{p.time}} {{t.min}}</dd></div>
+<div><dt style="font-size: 12px; color: #565B61">{{t.attemptNo}}</dt><dd class="num" style="margin: 0; font-size: 16px">{{p.next}}</dd></div>
+<div><dt style="font-size: 12px; color: #565B61">{{t.questions}}</dt><dd class="num" style="margin: 0; font-size: 16px">{{p.q}}</dd></div>
+<div><dt style="font-size: 12px; color: #565B61">{{t.cUntil}}</dt><dd class="num" style="margin: 0; font-size: 16px">{{p.until}}</dd></div>
+</dl>
+<ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: #1B1D1F">
+<li>{{t.r1}}</li><li>{{t.r2}}</li><li>{{t.r3}}</li>
+</ul>
+<div style="margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap">
+<a class="btn btn-p" href="Attempt.dc.html" style="min-height: 48px; flex: 1 1 200px; font-size: 16px">{{t.go}}</a>
+<button type="button" class="btn" onClick="{{close}}" style="min-height: 48px">{{t.cancel}}</button>
+</div>
+</aside>
+</sc-if>
+</div>

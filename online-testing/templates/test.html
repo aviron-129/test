@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}{{ t.title }}{% endblock %}
+{% block content %}
+<div class="title-row"><h1>{{ t.title }}</h1><span class="tag{% if t.status == "published" %} tag-soft{% endif %}">{{ c.t.get(format!("test-badge-{}", self.t.status).as_str()) }}</span><span class="muted"><a href="/tests">{{ c.t.get("tests-title") }}</a> · {{ subject }}</span></div>
+
+<details class="panel"{% if self.draft() && items.is_empty() %} open{% endif %}>
+<summary>{{ c.t.get("test-settings") }}</summary>
+<form method="post" action="/tests/{{ t.id }}" class="form-grid">
+<input type="hidden" name="_csrf" value="{{ c.csrf }}">
+<div class="fld grow2"><label for="st">{{ c.t.get("test-title") }}</label><input id="st" name="title" value="{{ t.title }}" required maxlength="200"></div>
+<div class="fld fld-num"><label for="sl">{{ c.t.get("test-limit") }} <span class="opt">{{ c.t.get("optional") }}</span></label><input id="sl" name="limit_min" value="{{ limit_min }}" inputmode="numeric" maxlength="4"><span class="hint">{{ c.t.get("test-limit-hint") }}</span></div>
+<div class="fld"><label for="sr">{{ c.t.get("test-rule") }}</label><select id="sr" name="scoring_rule"><option value="best"{% if t.scoring_rule == "best" %} selected{% endif %}>{{ c.t.get("test-rule-best") }}</option><option value="last"{% if t.scoring_rule == "last" %} selected{% endif %}>{{ c.t.get("test-rule-last") }}</option></select></div>
+<div class="fld fld-num"><label for="sf">{{ c.t.get("test-flag-focus") }}</label><input id="sf" name="flag_focus_losses" value="{{ t.flag_focus_losses }}" inputmode="numeric" maxlength="4"></div>
+<div class="fld fld-num"><label for="sa">{{ c.t.get("test-flag-away") }}</label><input id="sa" name="flag_away_sec" value="{{ t.flag_away_sec }}" inputmode="numeric" maxlength="5"></div>
+<label class="check span-all"><input type="checkbox" name="allow_mobile"{% if t.allow_mobile %} checked{% endif %}> {{ c.t.get("test-allow-mobile") }}</label>
+<div class="span-all"><button type="submit" class="btn">{{ c.t.get("save") }}</button></div>
+</form>
+</details>
+
+<section class="stack" id="items">
+<div class="title-row"><h2>{{ c.t.get("test-items") }}</h2><span class="muted">{{ c.t.get("test-max") }}: <strong class="num">{{ max }}</strong></span></div>
+{% if items.is_empty() %}
+<div class="empty"><strong>{{ c.t.get("test-items-empty") }}</strong><p class="muted">{{ c.t.get("test-items-empty-hint") }}</p></div>
+{% else %}
+<div class="tbl-scroll"><table class="t">
+<thead><tr><th scope="col">№</th><th scope="col">{{ c.t.get("test-item") }}</th><th scope="col">{{ c.t.get("q-points") }}</th>{% if self.draft() %}<th scope="col"><span class="sr">{{ c.t.get("col-actions") }}</span></th>{% endif %}</tr></thead>
+<tbody>
+{% for i in items %}
+<tr><td class="num muted">{{ loop.index }}</td>
+<td>{% if let Some(q) = i.question_id %}<a href="/bank/{{ q }}">{{ i.what }}</a> <span class="muted small">{{ self.kind_label(i.kind) }}</span>{% else %}{{ c.t.a("test-pool-line", "n", i.count.to_string().as_str()) }} <strong>{{ i.what }}</strong>{% endif %}</td>
+<td class="num" data-l="{{ c.t.get("q-points") }}">{% if i.count > 1 %}{{ i.count }} × {% endif %}{{ i.points }}</td>
+{% if self.draft() %}<td class="r"><div class="row-actions">
+<form method="post" action="/test-items/{{ i.id }}"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><button type="submit" name="dir" value="up" class="btn btn-q btn-sm" aria-label="{{ c.t.get("move-up") }}"{% if loop.first %} disabled{% endif %}>↑</button><button type="submit" name="dir" value="down" class="btn btn-q btn-sm" aria-label="{{ c.t.get("move-down") }}"{% if loop.last %} disabled{% endif %}>↓</button></form>
+<form method="post" action="/test-items/{{ i.id }}"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><button type="submit" class="btn btn-q btn-sm btn-danger">{{ c.t.get("delete") }}</button></form>
+</div></td>{% endif %}
+</tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+{% if self.draft() %}
+<div class="panel stack">
+<form method="post" action="/tests/{{ t.id }}/items" class="form-row">
+<input type="hidden" name="_csrf" value="{{ c.csrf }}">
+<div class="fld grow2"><label for="aq">{{ c.t.get("test-add-question") }}</label><select id="aq" name="question" required><option value="">{{ c.t.get("test-pick-question") }}</option>{% for b in bank %}<option value="{{ b.id }}">{{ b.title }} · {{ self.kind_label(b.kind) }} · {{ b.points }}</option>{% endfor %}</select></div>
+<div class="fld fld-num"><label for="ap">{{ c.t.get("q-points") }}</label><input id="ap" name="points" value="1" inputmode="decimal" required maxlength="6"></div>
+<button type="submit" class="btn">{{ c.t.get("add") }}</button>
+</form>
+{% if !topics.is_empty() %}
+<form method="post" action="/tests/{{ t.id }}/items" class="form-row">
+<input type="hidden" name="_csrf" value="{{ c.csrf }}">
+<div class="fld grow2"><label for="at">{{ c.t.get("test-add-pool") }}</label><select id="at" name="topic">{% for tp in topics %}<option value="{{ tp.0 }}">{{ tp.1 }} ({{ tp.2 }})</option>{% endfor %}</select></div>
+<div class="fld fld-num"><label for="an">{{ c.t.get("test-pool-count") }}</label><input id="an" name="count" value="1" inputmode="numeric" required maxlength="3"></div>
+<div class="fld fld-num"><label for="app">{{ c.t.get("test-pool-points") }}</label><input id="app" name="points" value="1" inputmode="decimal" required maxlength="6"></div>
+<button type="submit" class="btn">{{ c.t.get("add") }}</button>
+</form>
+<p class="hint">{{ c.t.get("test-pool-hint") }}</p>
+{% endif %}
+</div>
+{% endif %}
+</section>
+
+{% if t.status == "published" %}
+<section class="stack" id="assignments">
+<h2>{{ c.t.get("test-assignments") }}</h2>
+{% if !assignments.is_empty() %}
+<div class="tbl-scroll"><table class="t">
+<thead><tr><th scope="col">{{ c.t.get("col-group") }}</th><th scope="col">{{ c.t.get("test-opens") }}</th><th scope="col">{{ c.t.get("test-closes") }}</th><th scope="col">{{ c.t.get("test-done") }}</th><th scope="col"><span class="sr">{{ c.t.get("col-actions") }}</span></th></tr></thead>
+<tbody>
+{% for a in assignments %}
+<tr><td><a href="/assignments/{{ a.id }}">{{ a.group }}</a>{% if a.status != "active" %} <span class="tag">{{ c.t.get("test-closed") }}</span>{% endif %}</td>
+<td class="num" data-l="{{ c.t.get("test-opens") }}">{% if let Some(o) = a.opens %}<time data-ts="{{ o }}">{{ self.when(o) }}</time>{% else %}{{ c.t.get("test-now") }}{% endif %}</td>
+<td class="num" data-l="{{ c.t.get("test-closes") }}">{% if let Some(x) = a.closes %}<time data-ts="{{ x }}">{{ self.when(x) }}</time>{% else %}{{ c.t.get("test-always") }}{% endif %}</td>
+<td class="num" data-l="{{ c.t.get("test-done") }}">{{ a.done }}</td>
+<td class="r">{% if a.status == "active" %}<form method="post" action="/assignments/{{ a.id }}/close"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><button type="submit" class="btn btn-q btn-sm">{{ c.t.get("test-close") }}</button></form>{% endif %}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+{% if groups.is_empty() %}
+<p class="muted">{{ c.t.get("test-no-groups") }}</p>
+{% else %}
+<form method="post" action="/tests/{{ t.id }}/assign" class="panel form-row">
+<input type="hidden" name="_csrf" value="{{ c.csrf }}"><input type="hidden" name="tz" value="0" data-tz>
+<div class="fld"><label for="ag">{{ c.t.get("col-group") }}</label><select id="ag" name="group">{% for g in groups %}<option value="{{ g.0 }}">{{ g.1 }}</option>{% endfor %}</select></div>
+<div class="fld"><label for="ao">{{ c.t.get("test-opens") }} <span class="opt">{{ c.t.get("optional") }}</span></label><input id="ao" name="opens" type="datetime-local"></div>
+<div class="fld"><label for="ac">{{ c.t.get("test-closes") }} <span class="opt">{{ c.t.get("optional") }}</span></label><input id="ac" name="closes" type="datetime-local"></div>
+<button type="submit" class="btn btn-p">{{ c.t.get("test-assign") }}</button>
+</form>
+<p class="hint">{{ c.t.get("test-assign-hint") }}</p>
+{% endif %}
+</section>
+{% endif %}
+
+<div class="actions">
+{% if self.draft() %}<form method="post" action="/tests/{{ t.id }}/publish"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><button type="submit" class="btn btn-p"{% if items.is_empty() %} disabled{% endif %}>{{ c.t.get("test-publish") }}</button></form>{% endif %}
+<form method="post" action="/tests/{{ t.id }}/copy"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><button type="submit" class="btn">{{ c.t.get("test-copy") }}</button></form>
+{% if t.status != "archived" %}<form method="post" action="/tests/{{ t.id }}/archive"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><button type="submit" class="btn btn-q btn-danger">{% if self.draft() %}{{ c.t.get("test-delete") }}{% else %}{{ c.t.get("q-archive") }}{% endif %}</button></form>{% endif %}
+</div>
+<p class="muted small">{% if self.draft() %}{{ c.t.get("test-publish-hint") }}{% else %}{{ c.t.get("test-frozen-hint") }}{% endif %}</p>
+{% endblock %}

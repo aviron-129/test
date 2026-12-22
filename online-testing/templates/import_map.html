@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ c.t.get("imp-title") }}{% endblock %}
+{% block content %}
+<div class="title-row"><h1>{{ c.t.get("imp-title") }}</h1><span class="muted">{{ filename }} · <a href="/import{% if let Some(g) = group %}?group={{ g }}{% endif %}">{{ c.t.get("imp-other-file") }}</a></span></div>
+
+<form method="get" action="/import/{{ token }}" class="panel stack" id="imp-map" data-guessed="{% if guessed %}1{% endif %}">
+<div class="filters">
+{% if sheets.len() > 1 %}
+<div class="fld"><label for="sheet">{{ c.t.get("imp-sheet") }}</label><select id="sheet" name="sheet" data-autosubmit>{% for s in sheets %}<option value="{{ loop.index0 }}"{% if loop.index0 == sheet %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+{% endif %}
+{% if let Some(d) = delim %}
+<div class="fld"><label for="delim">{{ c.t.get("imp-delim") }}</label><select id="delim" name="delim" data-autosubmit>
+<option value="semicolon"{% if d == &"semicolon" %} selected{% endif %}>{{ c.t.get("imp-delim-semicolon") }}</option>
+<option value="comma"{% if d == &"comma" %} selected{% endif %}>{{ c.t.get("imp-delim-comma") }}</option>
+<option value="tab"{% if d == &"tab" %} selected{% endif %}>{{ c.t.get("imp-delim-tab") }}</option>
+</select></div>
+{% endif %}
+{% if let Some(e) = enc %}
+<div class="fld"><label for="enc">{{ c.t.get("imp-enc") }}</label><select id="enc" name="enc" data-autosubmit>
+<option value="utf8"{% if e == &"utf8" %} selected{% endif %}>UTF-8</option>
+<option value="cp1251"{% if e == &"cp1251" %} selected{% endif %}>Windows-1251</option>
+</select></div>
+{% endif %}
+<div class="fld"><label for="start">{{ c.t.get("imp-start") }}</label><input id="start" name="start" type="number" min="1" value="{{ start }}" class="num" data-autosubmit></div>
+<div class="fld grow2"><label for="group">{{ c.t.get("imp-default-group") }}</label><select id="group" name="group" data-autosubmit aria-describedby="group-hint">
+<option value="">{{ c.t.get("imp-no-default-group") }}</option>
+{% for (gid, gname) in groups %}<option value="{{ gid }}"{% if is_group(gid) %} selected{% endif %}>{{ gname }}</option>{% endfor %}
+</select></div>
+</div>
+<p class="hint" id="group-hint">{{ c.t.get("imp-default-group-hint") }}</p>
+<fieldset class="seg">
+<legend>{{ c.t.get("imp-existing") }}</legend>
+<label class="seg-item"><input type="radio" name="existing" value="add"{% if !create_new %} checked{% endif %} data-autosubmit><span>{{ c.t.get("imp-existing-add") }}</span></label>
+<label class="seg-item"><input type="radio" name="existing" value="new"{% if create_new %} checked{% endif %} data-autosubmit><span>{{ c.t.get("imp-existing-new") }}</span></label>
+</fieldset>
+
+<h2>{{ c.t.get("imp-columns") }}</h2>
+<p class="muted small">{% if guessed %}{{ c.t.get("imp-columns-guessed") }}{% else %}{{ c.t.get("imp-columns-hint") }}{% endif %}</p>
+<div class="tbl-scroll"><table class="t-map">
+<thead><tr><th scope="col" class="r">{{ c.t.get("imp-line") }}</th>
+{% for col in cols %}<th scope="col"><label class="sr" for="c{{ col.idx }}">{{ c.t.a("imp-column-n", "n", (col.idx + 1).to_string().as_str()) }}</label><select id="c{{ col.idx }}" name="c{{ col.idx }}" data-autosubmit class="{% if col.field != "skip" %}on{% endif %}">{% for f in fields %}<option value="{{ f }}"{% if f == &col.field %} selected{% endif %}>{{ label(f) }}</option>{% endfor %}</select></th>{% endfor %}
+</tr></thead>
+<tbody>
+{% for (n, row) in sample %}<tr{% if *n < start %} class="before"{% endif %}><td class="num r muted">{{ n }}</td>{% for col in cols %}<td>{{ cell(row, col.idx) }}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div>
+<div><button type="submit" class="btn" data-nojs>{{ c.t.get("imp-apply") }}</button></div>
+</form>
+
+<section class="stack">
+<h2>{{ c.t.get("imp-preview") }}</h2>
+<p>{{ c.t.n("imp-sum-create", n_create) }}{% if n_existing > 0 %}, {{ c.t.n("imp-sum-existing", n_existing) }}{% endif %}{% if n_already > 0 %}, {{ c.t.n("imp-sum-already", n_already) }}{% endif %}{% if n_error > 0 %}, <span class="err-text">{{ c.t.n("imp-sum-error", n_error) }}</span>{% endif %}.</p>
+{% if !new_groups.is_empty() %}<p class="muted">{{ c.t.get("imp-new-groups") }}: {% for g in new_groups %}{% if !loop.first %}, {% endif %}<strong>{{ g }}</strong>{% endfor %}</p>{% endif %}
+{% if truncated %}<div class="alert" role="alert">{{ c.t.n("imp-truncated", max_rows) }}</div>{% endif %}
+
+<form method="post" action="/import/{{ token }}/commit" class="actions">
+<input type="hidden" name="_csrf" value="{{ c.csrf }}">
+{% for (k, v) in hidden %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+<button type="submit" class="btn btn-p"{% if n_create + n_existing == 0 %} disabled{% endif %}>{{ c.t.n("imp-commit", n_create + n_existing) }}</button>
+{% if n_error > 0 %}<span class="muted small">{{ c.t.get("imp-errors-skipped") }}</span>{% endif %}
+</form>
+
+{% if rows.is_empty() %}
+<div class="empty"><strong>{{ c.t.get("imp-no-rows") }}</strong><p class="muted">{{ c.t.get("imp-no-rows-hint") }}</p></div>
+{% else %}
+<div class="tbl-scroll"><table class="t">
+<thead><tr><th scope="col" class="r">{{ c.t.get("imp-line") }}</th><th scope="col">{{ c.t.get("col-name") }}</th><th scope="col">{{ c.t.get("col-group") }}</th><th scope="col">{{ c.t.get("login-label") }}</th><th scope="col">{{ c.t.get("imp-col-result") }}</th></tr></thead>
+<tbody>
+{% for r in rows %}<tr class="imp-{{ r.kind }}"><td class="num r muted" data-l="{{ c.t.get("imp-line") }}">{{ r.line }}</td><td>{{ r.name }}</td><td data-l="{{ c.t.get("col-group") }}">{{ r.group }}{% if r.group_new %} <span class="tag tag-soft">{{ c.t.get("imp-group-new") }}</span>{% endif %}</td><td class="code" data-l="{{ c.t.get("login-label") }}">{{ r.login }}</td><td data-l="{{ c.t.get("imp-col-result") }}">{{ r.note }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endif %}
+</section>
+{% endblock %}

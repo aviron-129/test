@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="title-row"><h1>{{ title }}</h1><span class="muted">{{ c.t.a("res-attempt", "n", no.to_string().as_str()) }}</span></div>
+<div class="panel result">
+<p class="result-score"><span class="num">{{ score }}</span> <span class="muted">/ {{ max }}</span></p>
+<p>{% if status == "expired" %}{{ c.t.get("res-expired") }}{% else %}{{ c.t.get("res-submitted") }}{% endif %} {{ c.t.a2("res-answered", "a", answered.to_string().as_str(), "n", total.to_string().as_str()) }}</p>
+{% if pending > 0 %}<p class="notice">{{ c.t.n("res-pending", pending) }}</p>{% endif %}
+<p class="muted small">{{ c.t.get("res-review-later") }}</p>
+</div>
+<div class="actions"><a class="btn btn-p" href="/take/{{ assignment }}">{{ c.t.get("res-to-test") }}</a><a class="btn btn-q" href="/tests">{{ c.t.get("tests-title") }}</a></div>
+{% endblock %}

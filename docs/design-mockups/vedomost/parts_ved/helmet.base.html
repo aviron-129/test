@@ -1,0 +1,30 @@
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#F3F2EE;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2{letter-spacing:-0.012em;text-wrap:balance}p{text-wrap:pretty}
+a{color:#1E4E8C;text-decoration-color:rgba(30,78,140,.35);text-underline-offset:3px;transition:color .12s,text-decoration-color .12s}a:hover{color:#163B6A;text-decoration-color:currentColor}
+.hd a{color:#F3F2EE;text-decoration:none}.hd a:hover{color:#fff;text-decoration:underline}
+.btn{font:inherit;font-weight:500;min-height:40px;padding:0 16px;border:1px solid #8E8C84;border-radius:6px;background:#fff;color:#1B1D1F;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;white-space:nowrap;transition:background-color .12s ease,border-color .12s ease,color .12s ease,transform .1s cubic-bezier(.23,1,.32,1)}
+.btn:hover{background:#ECEBE6;border-color:#565B61;color:#1B1D1F}.btn:active{transform:scale(.97)}.btn[disabled]{opacity:.55;cursor:default;transform:none}
+.btn-p{background:#1E4E8C;border-color:#1E4E8C;color:#fff}.btn-p:hover{background:#163B6A;border-color:#163B6A;color:#fff}
+.btn-q{border-color:transparent;background:transparent;color:#1E4E8C}.btn-q:hover{background:#E3EAF4;color:#163B6A}
+:focus-visible{outline:2px solid #1E4E8C;outline-offset:2px}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;background:#fff;border:1px solid #D6D4CD;border-radius:8px}
+.t th{font-weight:500;text-align:left;color:#565B61;font-size:12px;padding:10px 12px 8px;border-bottom:1px solid #D6D4CD;white-space:nowrap}
+.t td{padding:10px 12px;border-bottom:1px solid #E8E6E0;vertical-align:top;transition:background-color .12s}
+.t tbody tr:last-child td{border-bottom:0}.t tbody tr:hover td{background:#F7F6F2}
+.num{font-variant-numeric:tabular-nums}.code{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.93em}
+input,select,textarea{font:inherit;color:#1B1D1F;background:#fff;border:1px solid #8E8C84;border-radius:6px;min-height:40px;padding:0 10px;box-sizing:border-box;transition:border-color .12s,box-shadow .12s}
+input:hover,select:hover,textarea:hover{border-color:#45494E}input:focus,select:focus,textarea:focus{outline:none;border-color:#1E4E8C;box-shadow:0 0 0 3px rgba(30,78,140,.18)}
+input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#A3231A;box-shadow:0 0 0 3px rgba(163,35,26,.12)}
+input::placeholder,textarea::placeholder{color:#6B6F74}
+label{font-size:12px;font-weight:500;color:#45494E}.err{font-size:13px;color:#A3231A;animation:fadein .16s ease-out}
+@keyframes fadein{from{opacity:0}}@keyframes rise{from{opacity:0;transform:translateY(10px)}}@keyframes riseB{from{opacity:0;transform:translateY(10px)}}
+@keyframes drop{from{opacity:0;transform:translateY(-10px) scale(.98)}}@keyframes slidein{from{transform:translateX(100%)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.5}}
+.swapA{animation:rise .2s cubic-bezier(.23,1,.32,1)}.swapB{animation:riseB .2s cubic-bezier(.23,1,.32,1)}.drop{animation:drop .18s cubic-bezier(.23,1,.32,1)}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;box-sizing:border-box}
+.skel{background:#E8E6E0;height:12px;animation:pulse 1.1s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.swapA,.swapB,.drop,.err{animation:fadein .15s ease-out!important}.btn:active{transform:none}*{transition-duration:.01ms!important}.bar .fill,.hb{animation:none!important}}
+</style>
+</helmet>

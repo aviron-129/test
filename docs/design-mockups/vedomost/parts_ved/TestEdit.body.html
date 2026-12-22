@@ -1,0 +1,96 @@
+<div style="min-height: 100vh; background: #F3F2EE; color: #1B1D1F; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+<header class="hd" style="background: #1B1D1F; color: #F3F2EE; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 8px 24px; min-height: 48px; box-sizing: border-box; font-size: 14px">
+<span style="font-weight: 600">[НАЗВАНИЕ ВУЗА]</span>
+<nav style="display: flex; flex-wrap: wrap; gap: 6px 20px"><a href="Teacher.dc.html" aria-current="page" style="text-decoration: underline; text-underline-offset: 6px">Группы и тесты</a><a href="Results.dc.html">Результаты</a></nav>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 14px">
+<span style="color: #D8D6CF">RU · <a href="#">UZ</a> · <a href="#">EN</a></span>
+<span style="color: #D8D6CF">Тошматов Б. Р. · каф. высшей математики</span>
+<a href="Main.dc.html">Выйти</a>
+</div>
+</header>
+<div style="max-width: 1240px; margin: 0 auto; padding: 28px 24px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px">
+<div><p style="margin: 0; font-size: 14px; color: #565B61"><a href="Teacher.dc.html">Группы и тесты</a> / ЗФ-21, ЗФ-22</p>
+<h1 style="margin: 2px 0 0; font-size: 28px; line-height: 1.2; font-weight: 600">Контрольная 3: числовые ряды <span style="font-size: 14px; font-weight: 400; color: #565B61; border: 1px dashed #8E8C84; padding: 1px 8px; vertical-align: middle">Черновик</span></h1></div>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span aria-live="polite" style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: #565B61"><sc-if value="{{saving}}" hint-placeholder-val="{{ false }}"><span class="spin" aria-hidden="true"></span></sc-if>{{savedText}}</span><button type="button" class="btn">Пройти как студент</button><a class="btn btn-p" href="Teacher.dc.html">Открыть для групп</a></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<aside style="flex: 1 1 300px; max-width: 360px; display: flex; flex-direction: column; gap: 16px; background: #fff; border: 1px solid #D6D4CD; border-radius: 8px; padding: 16px; box-sizing: border-box">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600">Настройки теста</h2>
+<div style="display: flex; flex-direction: column; gap: 4px"><label>Название</label><input value="Контрольная 3: числовые ряды"></div>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px"><legend style="font-size: 12px; font-weight: 500; color: #565B61; padding: 0 0 4px">Группы</legend><label style="display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 400; color: #1B1D1F; min-height: 28px"><input type="checkbox" checked style="min-height: 0; width: 16px; height: 16px; margin: 0">ЗФ-21 · 28 студентов</label><label style="display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 400; color: #1B1D1F; min-height: 28px"><input type="checkbox" checked style="min-height: 0; width: 16px; height: 16px; margin: 0">ЗФ-22 · 31 студент</label><label style="display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 400; color: #1B1D1F; min-height: 28px"><input type="checkbox" style="min-height: 0; width: 16px; height: 16px; margin: 0">ЗБ-11 · 24 студента</label></fieldset>
+<div style="display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 10px"><div style="display: flex; flex-direction: column; gap: 4px"><label>Открыть</label><input class="num" value="05.01.2027 09:00"></div><div style="display: flex; flex-direction: column; gap: 4px"><label>Закрыть</label><input class="num" value="12.01.2027 23:59"></div></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><div style="display: flex; flex-direction: column; gap: 4px"><label>Время на попытку, мин</label><input class="num" value="45"></div><div style="display: flex; flex-direction: column; gap: 4px"><label>Попыток</label><select><option>без ограничения</option><option>1</option><option>2</option><option>3</option></select></div></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label>В ведомость идёт</label><select><option>лучший балл</option><option>последний балл</option><option>средний балл</option></select></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label>После попытки студент видит</label><select><option>только балл, разбор после проверки</option><option>балл и разбор сразу</option><option>ничего до закрытия теста</option></select></div>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px"><legend style="font-size: 12px; font-weight: 500; color: #565B61; padding: 0 0 4px">Порядок и защита</legend><label style="display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 400; color: #1B1D1F; min-height: 28px"><input type="checkbox" checked style="min-height: 0; width: 16px; height: 16px; margin: 0">Случайный порядок вопросов</label><label style="display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 400; color: #1B1D1F; min-height: 28px"><input type="checkbox" checked style="min-height: 0; width: 16px; height: 16px; margin: 0">Случайный порядок вариантов</label><label style="display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 400; color: #1B1D1F; min-height: 28px"><input type="checkbox" checked style="min-height: 0; width: 16px; height: 16px; margin: 0">Полноэкранный режим, журнал событий</label><label style="display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 400; color: #1B1D1F; min-height: 28px"><input type="checkbox" checked style="min-height: 0; width: 16px; height: 16px; margin: 0">Вопрос картинкой с шумом</label><label style="display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 400; color: #1B1D1F; min-height: 28px"><input type="checkbox" checked style="min-height: 0; width: 16px; height: 16px; margin: 0">Водяной знак: ФИО, попытка, время</label></fieldset>
+</aside>
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px"><h2 style="margin: 0; font-size: 14px; font-weight: 600">Вопросы</h2><span style="font-size: 14px; color: #565B61">5 вопросов на <span class="num">55</span> баллов</span><span style="margin-left: auto; display: flex; gap: 8px"><button type="button" class="btn" style="min-height: 32px; font-size: 14px">Добавить вопрос</button><button type="button" class="btn" style="min-height: 32px; font-size: 14px">Взять из банка</button></span></div>
+<ol style="list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid #D6D4CD; border-radius: 8px; font-size: 14px">
+<li><a href="#q1" style="display: grid; grid-template-columns: 28px 112px minmax(0, 1fr) 48px; gap: 8px; padding: 8px 10px; text-decoration: none; color: #1B1D1F; border-bottom: 1px solid #E4E2DC"><span class="num" style="color: #565B61">1</span><span style="font-size: 12px; color: #565B61">Один вариант</span><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Признак Даламбера применяется, если…</span><span class="num" style="text-align: right">5</span></a></li>
+<li><a href="#q2" style="display: grid; grid-template-columns: 28px 112px minmax(0, 1fr) 48px; gap: 8px; padding: 8px 10px; text-decoration: none; color: #1B1D1F; border-bottom: 1px solid #E4E2DC"><span class="num" style="color: #565B61">2</span><span style="font-size: 12px; color: #565B61">Несколько</span><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Отметьте сходящиеся ряды</span><span class="num" style="text-align: right">10</span></a></li>
+<li><a href="#q3" style="display: grid; grid-template-columns: 28px 112px minmax(0, 1fr) 48px; gap: 8px; padding: 8px 10px; text-decoration: none; color: #1B1D1F; background: #E3EAF4; border-bottom: 1px solid #E4E2DC"><span class="num" style="color: #565B61">3</span><span style="font-size: 12px; color: #565B61">Число</span><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Найдите сумму ряда Σ a·rⁿ при a = {a}, r = {r}</span><span class="num" style="text-align: right">10</span></a></li>
+<li><a href="#q4" style="display: grid; grid-template-columns: 28px 112px minmax(0, 1fr) 48px; gap: 8px; padding: 8px 10px; text-decoration: none; color: #1B1D1F; border-bottom: 1px solid #E4E2DC"><span class="num" style="color: #565B61">4</span><span style="font-size: 12px; color: #565B61">Открытый</span><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Докажите расходимость гармонического ряда</span><span class="num" style="text-align: right">20</span></a></li>
+<li><a href="#q5" style="display: grid; grid-template-columns: 28px 112px minmax(0, 1fr) 48px; gap: 8px; padding: 8px 10px; text-decoration: none; color: #1B1D1F; border-bottom: 1px solid #E4E2DC"><span class="num" style="color: #565B61">5</span><span style="font-size: 12px; color: #565B61">Соответствие</span><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Сопоставьте ряд и признак сходимости</span><span class="num" style="text-align: right">10</span></a></li>
+</ol>
+</section>
+<section id="q3" style="background: #fff; border: 1px solid #D6D4CD; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Вопрос 3</h2><span style="font-size: 14px; color: #565B61">Изменения сохраняются сами</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 500; color: #565B61">Тип ответа</span>
+<div role="radiogroup" aria-label="Тип ответа" style="display: flex; flex-wrap: wrap; gap: 0; border-radius: 6px; overflow: hidden; width: fit-content">
+<sc-for list="{{types}}" as="ty" hint-placeholder-count="5"><button type="button" role="radio" aria-checked="{{ty.on}}" onClick="{{ty.pick}}" style="{{ty.style}}">{{ty.label}}</button></sc-for>
+</div></div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="qt">Текст вопроса</label>
+<div style="display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid #8E8C84; border-bottom: 0; background: #F7F6F2">
+<button type="button" class="btn" style="min-height: 30px; font-size: 14px; border-color: #C9C7C0">Формула</button>
+<button type="button" class="btn" style="min-height: 30px; font-size: 14px; border-color: #C9C7C0">Картинка</button>
+<button type="button" class="btn" style="min-height: 30px; font-size: 14px; border-color: #C9C7C0">График функции</button>
+<button type="button" class="btn" style="min-height: 30px; font-size: 14px; border-color: #C9C7C0">Параметр {a}</button>
+</div>
+<textarea id="qt" rows="3" value="{{qText}}" style="padding: 8px 10px; resize: vertical; border-radius: 0"></textarea>
+<span style="font-size: 12px; color: #565B61">Формулы пишутся в LaTeX: <span class="code">\sum_{n=0}^{\infty} a r^n</span>. Сервер сразу рисует их в картинку вопроса.</span>
+</div>
+<div class="{{swap}}" style="display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{isNumber}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 12px; font-weight: 500; color: #565B61">Числа в условии: у каждой попытки свои</span>
+<table class="t" style="max-width: 560px"><thead><tr><th scope="col" style="width: 22%">Параметр</th><th scope="col" style="width: 26%">От</th><th scope="col" style="width: 26%">До</th><th scope="col" style="width: 26%">Шаг</th></tr></thead>
+<tbody><tr><td class="num">a</td><td class="num">2</td><td class="num">9</td><td class="num">1</td></tr><tr><td class="num">r</td><td class="num">0,1</td><td class="num">0,9</td><td class="num">0,1</td></tr></tbody></table>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="fx">Правильный ответ (формула)</label><input id="fx" class="code" value="a / (1 - r)" style="width: 220px"></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="tol">Допуск, ±</label><input id="tol" class="num" value="0,01" style="width: 100px"></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="pts">Баллы</label><input id="pts" class="num" value="10" style="width: 80px"></div>
+</div>
+<p style="margin: 0; font-size: 14px; color: #565B61">Пример для проверки: a = <span class="num">4</span>, r = <span class="num">0,5</span> → ответ <span class="num">8</span>.</p>
+</div>
+</sc-if>
+<sc-if value="{{isChoice}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 500; color: #565B61">Варианты ответа. {{choiceHint}}</span>
+<sc-for list="{{opts}}" as="o" hint-placeholder-count="4">
+<div class="drop" style="display: flex; gap: 8px; align-items: center"><input type="{{inputType}}" name="correct" checked="{{o.ok}}" aria-label="Правильный" style="min-height: 0; width: 18px; height: 18px; margin: 0"><input value="{{o.text}}" placeholder="Текст варианта" style="flex: 1; min-width: 0"><button type="button" class="btn btn-q" aria-label="Удалить вариант" onClick="{{o.del}}" style="min-height: 40px; padding: 0 10px"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6"></path></svg></button></div>
+</sc-for>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" class="btn" onClick="{{addOpt}}">Добавить вариант</button><span style="align-self: center; font-size: 14px; color: #565B61">{{scoreHint}}</span></div>
+</div>
+</sc-if>
+<sc-if value="{{isOpen}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; gap: 10px"><div style="display: flex; flex-direction: column; gap: 4px"><label for="mx">Максимум баллов</label><input id="mx" class="num" value="20" style="width: 100px"></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="ans">Студент отвечает</label><select id="ans"><option>текстом и формулами</option><option>фото решения с бумаги</option><option>текстом и фото</option></select></div></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="cr">Критерии для проверки (студент их не видит)</label><textarea id="cr" rows="3" style="padding: 8px 10px; border-radius: 0">10 — сравнение с интегралом или группировка членов; 10 — вывод о расходимости.</textarea></div>
+<p style="margin: 0; font-size: 14px; color: #565B61">Пока ответ не проверен, балл студента предварительный.</p>
+</div>
+</sc-if>
+<sc-if value="{{isMatch}}" hint-placeholder-val="{{ false }}">
+<table class="t" style="max-width: 640px"><thead><tr><th scope="col" style="width: 50%">Левый столбец</th><th scope="col" style="width: 50%">Правильная пара</th></tr></thead>
+<tbody><tr><td class="num">Σ 1/n²</td><td>интегральный признак</td></tr><tr><td class="num">Σ n!/nⁿ</td><td>признак Даламбера</td></tr><tr><td class="num">Σ (−1)ⁿ/n</td><td>признак Лейбница</td></tr></tbody></table>
+</sc-if>
+</div>
+</section>
+</main>
+</div>
+</div>
+</div>

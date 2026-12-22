@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ c.t.get("tests-title") }}{% endblock %}
+{% block content %}
+<h1>{{ c.t.get("tests-title") }}</h1>
+<nav class="tabs" aria-label="{{ c.t.get("tests-title") }}">
+<a href="/tests"{% if status == "draft" %} aria-current="page"{% endif %}>{{ c.t.get("test-status-draft") }}</a>
+<a href="/tests?status=published"{% if status == "published" %} aria-current="page"{% endif %}>{{ c.t.get("test-status-published") }}</a>
+<a href="/tests?status=archived"{% if status == "archived" %} aria-current="page"{% endif %}>{{ c.t.get("test-status-archived") }}</a>
+</nav>
+{% if status == "draft" %}
+{% if subjects.is_empty() %}
+<div class="empty"><strong>{{ c.t.get("q-no-subjects") }}</strong><p class="muted">{{ c.t.get("q-no-subjects-hint") }}</p></div>
+{% else %}
+<form method="post" action="/tests" class="panel form-row">
+<input type="hidden" name="_csrf" value="{{ c.csrf }}">
+<div class="fld grow2"><label for="tt">{{ c.t.get("test-new") }}</label><input id="tt" name="title" required maxlength="200" placeholder="{{ c.t.get("test-title-placeholder") }}"></div>
+<div class="fld"><label for="ts">{{ c.t.get("q-subject") }}</label><select id="ts" name="subject">{% for s in subjects %}<option value="{{ s.0 }}">{{ s.1 }}</option>{% endfor %}</select></div>
+<button type="submit" class="btn btn-p">{{ c.t.get("test-create") }}</button>
+</form>
+{% endif %}
+{% endif %}
+{% if items.is_empty() %}
+<div class="empty"><strong>{{ c.t.get("tests-none") }}</strong></div>
+{% else %}
+<div class="tbl-scroll"><table class="t">
+<thead><tr><th scope="col">{{ c.t.get("test-title") }}</th><th scope="col">{{ c.t.get("q-subject") }}</th><th scope="col">{{ c.t.get("test-max") }}</th><th scope="col">{{ c.t.get("test-assigned") }}</th><th scope="col">{{ c.t.get("q-updated") }}</th></tr></thead>
+<tbody>
+{% for i in items %}
+<tr><td><a href="/tests/{{ i.id }}">{{ i.title }}</a></td><td data-l="{{ c.t.get("q-subject") }}">{{ i.subject }}</td><td class="num" data-l="{{ c.t.get("test-max") }}">{% if i.status == "draft" %}—{% else %}{{ i.max }}{% endif %}</td><td class="num" data-l="{{ c.t.get("test-assigned") }}">{{ i.assignments }}</td><td class="num" data-l="{{ c.t.get("q-updated") }}"><time data-ts="{{ i.updated }}">{{ self.when(i.updated) }}</time></td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+{% endblock %}

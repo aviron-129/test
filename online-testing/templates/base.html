@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="{{ c.t.lang.code() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %} · {{ c.t.get("app-name") }}</title>
+<link rel="stylesheet" href="/static/app.css?v={{ c.static_v }}">
+<script src="/static/app.js?v={{ c.static_v }}" defer></script>
+</head>
+<body class="grid-bg">
+<header class="hd">
+{% include "brand.html" %}
+{% if c.user.is_some() %}
+<nav class="hd-nav" aria-label="{{ c.t.get("nav-label") }}">
+{% for n in c.nav %}<a href="{{ n.href }}"{% if n.current %} aria-current="page"{% endif %}>{{ n.label }}</a>{% endfor %}
+</nav>
+<div class="hd-right">
+<form method="post" action="/lang" class="langs">
+<input type="hidden" name="_csrf" value="{{ c.csrf }}"><input type="hidden" name="back" value="{{ c.path }}">
+{% for (code, short, native, on) in c.langs() %}<button type="submit" name="lang" value="{{ code }}" class="lang-link" title="{{ native }}"{% if on %} aria-current="true" disabled{% endif %}>{{ short }}</button>{% endfor %}
+</form>
+<a href="/profile" class="muted-link">{{ c.user_name }}<span class="hd-role"> · {{ c.user_role }}</span></a>
+<form method="post" action="/logout"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><button type="submit" class="link">{{ c.t.get("logout") }}</button></form>
+</div>
+{% endif %}
+</header>
+<main class="wrap{% block wrapclass %}{% endblock %}">
+{% for f in c.flashes %}
+{% if f.kind == "notice" %}<div class="notice" role="status">{{ f.text }}</div>
+{% else if f.kind == "error" %}<div class="alert" role="alert">{{ f.text }}</div>
+{% else %}
+<div class="pw-panel" role="status">
+<span class="pw-who">{{ c.t.a("new-password-for", "name", f.text) }}</span>
+<span>{{ c.t.get("login-label") }} <strong class="code">{{ f.login }}</strong></span>
+<span>{{ c.t.get("password-label") }} <strong class="code pw" data-copy-src>{{ f.password }}</strong></span>
+<button type="button" class="btn" data-copy data-done="{{ c.t.get("copied") }}" hidden>{{ c.t.get("copy") }}</button>
+<p class="muted pw-hint">{{ c.t.get("new-password-hint") }}</p>
+</div>
+{% endif %}
+{% endfor %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

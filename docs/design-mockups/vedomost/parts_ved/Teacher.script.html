@@ -1,0 +1,20 @@
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":970}}'>
+const TR = { а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'yo',ж:'j',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'sh',ъ:'',ы:'i',ь:'',э:'e',ю:'yu',я:'ya',ў:'o',қ:'q',ғ:'g',ҳ:'h' };
+const lat = (w) => w.toLowerCase().split('').map((c) => TR[c] ?? c).join('').replace(/[^a-z]/g, '');
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { addOpen: false, fio: '', tried: false, created: '' }; }
+  renderVals() {
+    const s = this.state; const parts = s.fio.trim().split(/\s+/).filter(Boolean);
+    const login = parts.length ? lat(parts[0]) + (parts[1] ? '.' + lat(parts[1])[0] : '') + '.zf21' : '';
+    const bad = parts.length < 2;
+    return {
+      addOpen: s.addOpen, addOpenFlag: s.addOpen ? 'true' : 'false',
+      toggleAdd: () => this.setState({ addOpen: !s.addOpen, tried: false, created: '' }),
+      fio: s.fio, onFio: (e) => this.setState({ fio: e.target.value, created: '' }), login,
+      showFioErr: s.tried && bad, fioErr: s.tried && bad ? 'true' : 'false',
+      create: () => bad ? this.setState({ tried: true }) : this.setState({ created: parts.slice(0, 2).join(' '), fio: '', tried: false }),
+      created: !!s.created, createdName: s.created, pw: 'r8T-wq2-Lm5'
+    };
+  }
+}
+</script>

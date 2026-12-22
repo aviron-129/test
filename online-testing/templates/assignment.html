@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ test_title }} · {{ group }}{% endblock %}
+{% block content %}
+<div class="title-row"><h1>{{ test_title }} · {{ group }}</h1><span class="muted">{% if is_author %}<a href="/tests/{{ test_id }}">{{ c.t.get("test-back") }}</a> · {% endif %}{{ c.t.get("test-max") }}: {{ max }}</span></div>
+{% if rows.is_empty() %}
+<div class="empty"><strong>{{ c.t.get("att-none") }}</strong></div>
+{% else %}
+<div class="tbl-scroll"><table class="t">
+<thead><tr><th scope="col">{{ c.t.get("col-name") }}</th><th scope="col">№</th><th scope="col">{{ c.t.get("att-status") }}</th><th scope="col">{{ c.t.get("att-score") }}</th><th scope="col">{{ c.t.get("att-device") }}</th><th scope="col">{{ c.t.get("att-violations") }}</th><th scope="col">{{ c.t.get("att-started") }}</th></tr></thead>
+<tbody>
+{% for r in rows %}
+<tr{% if r.flagged %} class="flagged"{% endif %}><td><a href="/attempts/{{ r.id }}">{{ r.student }}</a></td><td class="num" data-l="№">{{ r.no }}</td>
+<td data-l="{{ c.t.get("att-status") }}">{{ c.t.get(format!("att-st-{}", r.status).as_str()) }}{% if r.pending > 0 %} <span class="tag">{{ c.t.n("att-pending", r.pending) }}</span>{% endif %}</td>
+<td class="num" data-l="{{ c.t.get("att-score") }}">{{ r.score }}</td>
+<td data-l="{{ c.t.get("att-device") }}">{{ c.t.get(format!("dev-{}", r.device).as_str()) }}</td>
+<td class="num" data-l="{{ c.t.get("att-violations") }}">{% if r.flagged %}<strong class="err-text">{% endif %}{{ c.t.a2("att-viol-line", "f", r.focus.to_string().as_str(), "s", r.away_s.to_string().as_str()) }}{% if r.flagged %}</strong>{% endif %}{% if r.blocked > 0 || r.fs > 0 %}<br><span class="muted small">{{ c.t.a2("att-viol-line2", "b", r.blocked.to_string().as_str(), "x", r.fs.to_string().as_str()) }}</span>{% endif %}</td>
+<td class="num" data-l="{{ c.t.get("att-started") }}"><time data-ts="{{ r.started }}">{{ self.when(r.started) }}</time></td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+{% endblock %}

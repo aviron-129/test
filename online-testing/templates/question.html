@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ a.title }}{% endblock %}
+{% block content %}
+<div class="title-row"><h1>{{ a.title }}</h1>{% if a.archived %}<span class="tag">{{ c.t.get("status-archived") }}</span>{% endif %}{% if a.department_scope %}<span class="tag tag-soft">{{ c.t.get("q-in-dept") }}</span>{% endif %}<span class="muted"><a href="/bank{% if a.department_scope && !a.is_owner %}?tab=dept{% endif %}">{{ c.t.get("bank-title") }}</a></span></div>
+<dl class="facts">
+<dt>{{ c.t.get("q-kind") }}</dt><dd>{{ self.kind_label() }}</dd>
+<dt>{{ c.t.get("q-subject") }}</dt><dd>{{ subject }}{% if !topic.is_empty() %} · {{ topic }}{% endif %}</dd>
+<dt>{{ c.t.get("q-points") }}</dt><dd class="num">{{ points }}</dd>
+<dt>{{ c.t.get("q-author") }}</dt><dd>{{ author }}</dd>
+<dt>{{ c.t.get("q-version") }}</dt><dd class="num">{{ version }}</dd>
+</dl>
+
+<section class="stack">
+<div class="title-row"><h2>{{ c.t.get("q-preview") }}</h2>{% if has_params %}<a class="btn btn-q btn-sm" href="/bank/{{ a.id }}?seed={{ seed + 1 }}">{{ c.t.get("q-other-values") }}</a>{% endif %}</div>
+{% if !tex_ok %}<p class="hint">{{ c.t.get("q-tex-off") }}</p>{% endif %}
+<div class="panel q-paper">
+<div class="q-stem">{{ stem|safe }}</div>
+{% if !options.is_empty() %}<ol class="q-view-opts{% if kind == "ordering" %} q-ordered{% endif %}">{% for o in options %}<li{% if o.correct %} class="q-ok"{% endif %}>{{ o.html|safe }}{% if o.correct %} <span class="tag tag-soft">{{ c.t.get("q-correct") }}</span>{% endif %}</li>{% endfor %}</ol>{% endif %}
+{% if !pairs.is_empty() %}<table class="q-grid q-pairs"><tbody>{% for p in pairs %}<tr><td>{{ p.0|safe }}</td><td aria-hidden="true">→</td><td>{{ p.1|safe }}</td></tr>{% endfor %}{% for e in extra %}<tr><td></td><td></td><td class="muted">{{ e|safe }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+</div>
+{% if kind != "single" && kind != "multiple" && kind != "matching" %}<p><strong>{% if kind == "ordering" %}{{ c.t.get("q-order-right") }}{% else if kind == "open" %}{{ c.t.get("q-criteria") }}{% else %}{{ c.t.get("q-answer") }}{% endif %}:</strong> {% if kind != "ordering" %}<span class="code">{{ answer }}</span>{% else %}{{ c.t.get("q-order-as-shown") }}{% endif %}</p>{% endif %}
+{% if has_params %}<table class="q-grid q-params"><thead><tr><th scope="col">{{ c.t.get("q-param-name") }}</th><th scope="col">{{ c.t.get("q-param-range") }}</th><th scope="col">{{ c.t.get("q-param-now") }}</th></tr></thead><tbody>{% for p in params %}<tr><td class="code">{{ p.0 }}</td><td class="num">{{ p.1 }}</td><td class="num">{{ p.2 }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+</section>
+
+<div class="actions">
+{% if a.can_edit %}<a class="btn btn-p" href="/bank/{{ a.id }}/edit">{{ c.t.get("q-edit") }}</a>{% endif %}
+<form method="post" action="/bank/{{ a.id }}/copy"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><button type="submit" class="btn">{{ c.t.get("q-copy") }}</button></form>
+{% if a.is_owner && !a.department_scope && !a.archived %}<form method="post" action="/bank/{{ a.id }}/publish"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><button type="submit" class="btn">{{ c.t.get("q-publish") }}</button></form>{% endif %}
+{% if a.can_edit && a.department_scope %}<form method="post" action="/bank/{{ a.id }}/unpublish"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><button type="submit" class="btn btn-q">{{ c.t.get("q-unpublish") }}</button></form>{% endif %}
+{% if a.can_edit %}{% if a.archived %}<form method="post" action="/bank/{{ a.id }}/restore"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><button type="submit" class="btn">{{ c.t.get("q-restore") }}</button></form>{% else %}<form method="post" action="/bank/{{ a.id }}/archive"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><button type="submit" class="btn btn-q btn-danger">{{ c.t.get("q-archive") }}</button></form>{% endif %}{% endif %}
+</div>
+<p class="muted small">{{ c.t.get("q-archive-hint") }}</p>
+{% endblock %}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="{{ c.t.lang.code() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ c.t.get("login-title") }} · {{ c.t.get("app-name") }}</title>
+<link rel="stylesheet" href="/static/app.css?v={{ c.static_v }}">
+<script src="/static/app.js?v={{ c.static_v }}" defer></script>
+</head>
+<body class="grid-bg page-login">
+<header class="hd">
+{% include "brand.html" %}
+<span class="muted">{{ c.t.get("app-subtitle") }}</span>
+<form method="post" action="/lang" class="langs langs-full" aria-label="{{ c.t.get("lang-label") }}">
+<input type="hidden" name="back" value="/login">
+{% for (code, short, native, on) in c.langs() %}<button type="submit" name="lang" value="{{ code }}" lang="{{ code }}" class="lang-btn"{% if on %} aria-current="true"{% endif %}>{{ native }}</button>{% endfor %}
+</form>
+</header>
+<main class="wrap login-wrap">
+<form method="post" action="/login" class="login-form" novalidate>
+<h1>{{ c.t.get("login-title") }}</h1>
+{% if let Some(e) = error %}<div class="alert" role="alert" id="login-err">{{ e }}</div>{% endif %}
+<div class="fld">
+<label for="lg">{{ c.t.get("login-label") }}</label>
+<input id="lg" name="login" autocomplete="username" autocapitalize="none" spellcheck="false" required value="{{ login }}"{% if error.is_some() %} aria-invalid="true" aria-describedby="login-err"{% endif %}>
+</div>
+<div class="fld">
+<div class="fld-head"><label for="pw">{{ c.t.get("password-label") }}</label><button type="button" class="btn btn-q btn-xs" data-toggle-pw="pw" data-show="{{ c.t.get("show") }}" data-hide="{{ c.t.get("hide") }}" hidden>{{ c.t.get("show") }}</button></div>
+<input id="pw" name="password" type="password" autocomplete="current-password" required{% if error.is_some() %} aria-invalid="true" aria-describedby="login-err"{% endif %}>
+</div>
+<button type="submit" class="btn btn-p btn-lg">{{ c.t.get("login-submit") }}</button>
+</form>
+</main>
+</body>
+</html>

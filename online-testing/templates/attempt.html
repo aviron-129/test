@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="{{ c.t.lang.code() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{ title }} · {{ c.t.get("app-name") }}</title>
+<link rel="stylesheet" href="/static/app.css?v={{ c.static_v }}">
+<script src="/static/test.js?v={{ c.static_v }}" defer></script>
+</head>
+<body class="exam" data-attempt="{{ id }}" data-csrf="{{ c.csrf }}" data-mark="{{ mark }}">
+<header class="ex-hd">
+<span class="ex-title">{{ title }}</span>
+<span id="qnum" class="ex-qnum"></span>
+<span class="ex-right"><span id="net" class="net" role="status" aria-live="polite"></span><span id="timer" class="ex-timer num" aria-label="{{ c.t.get("take-time-left") }}"></span></span>
+</header>
+<main class="ex-main">
+<div id="stage" class="ex-stage">
+<img id="qimg" class="ex-img" alt="{{ c.t.get("take-img-alt") }}" draggable="false">
+<div id="wm" class="wm" aria-hidden="true"></div>
+</div>
+<div id="inputs" class="ex-inputs"></div>
+<p id="hint" class="hint"></p>
+<p id="msg" class="err-text" role="alert"></p>
+<div class="ex-actions"><button type="button" id="btnNext" class="btn btn-p btn-lg" disabled>{{ c.t.get("take-answer") }}</button></div>
+</main>
+<div id="ovFs" class="ov" hidden><div class="ov-box"><p id="ovFsText">{{ c.t.get("take-fs-start") }}</p><button type="button" id="btnFs" class="btn btn-p btn-lg">{{ c.t.get("take-fs-button") }}</button></div></div>
+<div id="ovDim" class="ov ov-dim" hidden><div class="ov-box"><p>{{ c.t.get("take-dim") }}</p></div></div>
+<div id="i18n" hidden
+ data-q="{{ c.t.get("take-q") }}"
+ data-answer="{{ c.t.get("take-answer") }}"
+ data-submit="{{ c.t.get("take-submit") }}"
+ data-done="{{ c.t.get("take-done") }}"
+ data-skip="{{ c.t.get("take-skip") }}"
+ data-nan="{{ c.t.get("take-nan") }}"
+ data-offline="{{ c.t.get("take-offline") }}"
+ data-online="{{ c.t.get("take-online") }}"
+ data-retry="{{ c.t.get("take-retry") }}"
+ data-fs-back="{{ c.t.get("take-fs-back") }}"
+ data-h-single="{{ c.t.get("take-h-single") }}"
+ data-h-multiple="{{ c.t.get("take-h-multiple") }}"
+ data-h-ordering="{{ c.t.get("take-h-ordering") }}"
+ data-h-matching="{{ c.t.get("take-h-matching") }}"
+ data-h-number="{{ c.t.get("take-h-number") }}"
+ data-h-formula="{{ c.t.get("take-h-formula") }}"
+ data-h-short_text="{{ c.t.get("take-h-short") }}"
+ data-h-open="{{ c.t.get("take-h-open") }}"
+ data-reset="{{ c.t.get("take-reset") }}"
+ data-photo="{{ c.t.get("take-photo") }}"
+ data-photo-ok="{{ c.t.get("take-photo-ok") }}"
+ data-none="{{ c.t.get("take-none") }}"
+ data-points="{{ c.t.get("take-points") }}"></div>
+</body>
+</html>

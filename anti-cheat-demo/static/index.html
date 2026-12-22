@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пробный тест: демонстрация защиты</title>
+<meta name="claude:search" content="Демонстрационная страница пробного теста с защитой от списывания. Студент вводит ФИО и проходит семь вопросов в полноэкранном режиме, а справа виден журнал событий: потеря фокуса, смена вкладки, копирование, горячие клавиши. Вопросы нарисованы картинкой с шумом и водяным знаком. Строгий светлый интерфейс, похожий на систему онлайн-экзаменов.">
+<style>
+:root {
+  --bg: #f4f4f1; --paper: #fff; --ink: #1b1b1b; --muted: #6a6a66; --line: #d6d6d0;
+  --accent: #1f3a5f; --bad: #9b2423; --warn: #8a5a00; --ok: #2e5e2e;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 15px/1.45 "Segoe UI", Arial, "Helvetica Neue", sans-serif;
+}
+body.armed { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+body.armed input, body.armed textarea { user-select: text; -webkit-user-select: text; }
+button {
+  font: inherit; border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  padding: 7px 16px; cursor: pointer; border-radius: 2px;
+}
+button.ghost { background: transparent; color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+input[type=text], textarea {
+  font: inherit; border: 1px solid #9a9a94; background: #fff; padding: 6px 8px; border-radius: 2px; width: 100%;
+}
+textarea { min-height: 110px; resize: vertical; }
+h1 { font-size: 20px; font-weight: 600; margin: 0 0 12px; }
+h2 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+.hidden { display: none !important; }
+.mono { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 12.5px; }
+
+/* стартовый экран */
+#start { max-width: 640px; margin: 48px auto; background: var(--paper); border: 1px solid var(--line); padding: 28px 32px; }
+#start ul { padding-left: 18px; margin: 8px 0 16px; color: #333; }
+#start li { margin: 2px 0; }
+#start label { display: block; margin: 14px 0 4px; font-weight: 600; }
+#modeNote { font-size: 13px; color: var(--muted); margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+
+/* экзамен */
+#exam { display: grid; grid-template-columns: 1fr 360px; grid-template-rows: auto 1fr; height: 100vh; }
+#bar {
+  grid-column: 1 / 3; display: flex; gap: 22px; align-items: center;
+  padding: 8px 18px; background: var(--paper); border-bottom: 1px solid var(--line); font-size: 14px;
+}
+#bar .sp { flex: 1; }
+#timer { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 64px; text-align: right; }
+#timer.low { color: var(--bad); }
+#main { overflow: auto; padding: 20px 26px; }
+#stage { position: relative; max-width: 760px; background: var(--paper); border: 1px solid var(--line); }
+#qcanvas { display: block; width: 100%; height: auto; pointer-events: none; }
+#wm { position: absolute; inset: 0; pointer-events: none; opacity: 1; }
+#answerBox { max-width: 760px; margin-top: 14px; }
+.opts { display: flex; gap: 8px; flex-wrap: wrap; }
+.opt { min-width: 52px; background: #fff; color: var(--ink); border: 1px solid #9a9a94; }
+.opt.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+#hint { color: var(--muted); font-size: 13px; margin: 6px 0 10px; }
+#actions { margin-top: 14px; display: flex; gap: 10px; align-items: center; }
+#msg { color: var(--bad); font-size: 13px; }
+
+/* затемнение */
+body.dim #main, body.dim #bar { filter: blur(14px) brightness(.35); }
+body.soft #main { filter: blur(6px) brightness(.8); }
+.overlay {
+  position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 50;
+  background: rgba(10,12,16,.72); color: #fff; text-align: center;
+}
+.overlay div { max-width: 460px; padding: 24px; border: 1px solid rgba(255,255,255,.35); background: #111; }
+.overlay p { margin: 0 0 14px; }
+.overlay button { background: #fff; color: #111; border-color: #fff; }
+
+/* журнал */
+#side { border-left: 1px solid var(--line); background: var(--paper); display: flex; flex-direction: column; min-height: 0; }
+#side h2 { padding: 12px 14px 0; }
+#side .note { padding: 0 14px 8px; color: var(--muted); font-size: 12.5px; }
+#counters { display: grid; grid-template-columns: 1fr auto; gap: 1px 10px; padding: 6px 14px 10px; border-bottom: 1px solid var(--line); font-size: 13px; }
+#counters b { font-variant-numeric: tabular-nums; text-align: right; }
+#counters b.nz { color: var(--bad); }
+#log { flex: 1; overflow: auto; margin: 0; padding: 0; list-style: none; }
+#log li { padding: 5px 14px; border-bottom: 1px solid #ececE8; font-size: 13px; display: grid; grid-template-columns: 62px 1fr; gap: 2px 8px; }
+#log li .t { color: var(--muted); }
+#log li .s { grid-column: 2; color: var(--muted); font-size: 11.5px; }
+#log li.bad .d { color: var(--bad); }
+#log li.warn .d { color: var(--warn); }
+
+/* результат */
+#result { max-width: 980px; margin: 32px auto; background: var(--paper); border: 1px solid var(--line); padding: 24px 30px; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0 20px; font-size: 14px; }
+th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 5px 8px; vertical-align: top; }
+th { font-weight: 600; background: #f7f7f4; }
+td.ok { color: var(--ok); } td.bad { color: var(--bad); }
+
+@media print { body * { display: none !important; } body::after { content: "Печать во время теста запрещена"; display: block; } }
+</style>
+</head>
+<body>
+
+<section id="start">
+  <h1>Пробный тест: демонстрация защиты от списывания</h1>
+  <p>Это тренировочная попытка из 7 вопросов на 10 минут. Во время теста фиксируется:</p>
+  <ul>
+    <li>выход из полноэкранного режима, переключение вкладок и окон;</li>
+    <li>попытки копировать, вставить, выделить текст, открыть меню правой кнопкой, распечатать;</li>
+    <li>горячие клавиши (Ctrl+C, Ctrl+V, Ctrl+P, F12, PrintScreen и другие);</li>
+    <li>уход курсора за пределы окна и признаки открытых инструментов разработчика.</li>
+  </ul>
+  <p>Пока окно теста не активно, вопрос затемняется. Поверх вопроса выводится водяной знак с вашими ФИО. Все события видны справа и сохраняются в журнале.</p>
+  <label for="fio">ФИО</label>
+  <input type="text" id="fio" autocomplete="off" spellcheck="false" placeholder="Иванов Иван Иванович" maxlength="120">
+  <div id="actions"><button id="btnStart">Начать тест</button><span id="startMsg" class="mono"></span></div>
+  <div id="modeNote">Проверяем режим работы…</div>
+</section>
+
+<section id="exam" class="hidden">
+  <div id="bar">
+    <span id="who"></span>
+    <span id="qnum"></span>
+    <span class="sp"></span>
+    <span id="modeTag" class="mono"></span>
+    <span>Осталось</span><span id="timer">--:--</span>
+  </div>
+  <div id="main">
+    <div id="stage"><canvas id="qcanvas"></canvas><div id="wm"></div></div>
+    <div id="answerBox">
+      <div id="hint"></div>
+      <div id="inputs"></div>
+      <div id="actions2" style="margin-top:14px;display:flex;gap:10px;align-items:center">
+        <button id="btnNext">Ответить и перейти дальше</button>
+        <span id="msg"></span>
+      </div>
+      <p id="nav" style="color:var(--muted);font-size:13px;margin-top:10px">Вопросы выдаются по одному. Вернуться к предыдущему вопросу нельзя.</p>
+    </div>
+  </div>
+  <aside id="side">
+    <h2>Журнал событий</h2>
+    <div class="note">То, что видит преподаватель. Время локальное, сервер ставит свою отметку.</div>
+    <div id="counters"></div>
+    <ul id="log"></ul>
+  </aside>
+</section>
+
+<section id="result" class="hidden"></section>
+
+<div id="ovDim" class="overlay hidden"><div><p><b>Окно теста не активно.</b></p><p>Вопрос скрыт. Событие записано в журнал. Нажмите в это окно, чтобы продолжить.</p></div></div>
+<div id="ovFs" class="overlay hidden"><div><p><b>Тест проходит только в полноэкранном режиме.</b></p><p>Выход из него записывается в журнал. Вопрос скрыт, пока режим не включён.</p><button id="btnFs">Вернуться в полноэкранный режим</button></div></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   Банк вопросов. Здесь только тексты и отрисовка. Числа и порядок задаёт
+   сервер, правильные ответы хранятся только на сервере (src/main.rs).
+   В демо-режиме без сервера ключи есть в LocalApi ниже: так и задумано
+   для просмотра, в боевой версии их в браузере нет.
+   ===================================================================== */
+const BANK = {
+  odd: { kind: "single", text: () => "Какая из функций является нечётной?",
+         options: () => ["y = x²", "y = cos x", "y = x³", "y = |x|"] },
+  energy: { kind: "number",
+    text: ([m, v]) => `Тело массой ${m} кг движется со скоростью ${v} м/с. Найдите его кинетическую энергию в джоулях.` },
+  integral: { kind: "number", text: () => "Вычислите определённый интеграл. Ответ округлите до сотых.", figure: drawIntegral },
+  parabola: { kind: "number",
+    text: () => "На рисунке изображён график функции y = (x − p)² + q. Определите по графику абсциссу вершины параболы.",
+    figure: drawParabola },
+  triangle: { kind: "number",
+    text: () => "Дан прямоугольный треугольник, длины катетов указаны на рисунке. Найдите длину гипотенузы c.",
+    figure: drawTriangle },
+  primes: { kind: "multi", text: () => "Отметьте все простые числа.", options: (p) => p.map(String) },
+  explain: { kind: "text",
+    text: () => "Объясните своими словами, почему производная постоянной функции равна нулю. Этот ответ проверяет преподаватель." },
+};
+const LETTERS = "АБВГДЕЖЗ";
+const QNAMES = { odd: "Нечётная функция", energy: "Кинетическая энергия", integral: "Интеграл (формула)", parabola: "График параболы", triangle: "Треугольник (рисунок)", primes: "Простые числа", explain: "Открытый вопрос" };
+const HINTS = {
+  single: "Выберите один вариант.",
+  multi: "Выберите все подходящие варианты.",
+  number: "Введите число. Дробную часть можно отделять точкой или запятой.",
+  text: "Введите ответ. Вставка из буфера обмена отключена.",
+};
+
+/* ===================== API: сервер или локальный демо-режим ===================== */
+class RemoteApi {
+  constructor() { this.mode = "server"; }
+  async call(method, url, body) {
+    const r = await fetch(url, {
+      method, headers: body ? { "Content-Type": "application/json" } : {},
+      body: body ? JSON.stringify(body) : undefined, keepalive: true, credentials: "same-origin",
+    });
+    const j = await r.json().catch(() => ({}));
+    return { status: r.status, ...j };
+  }
+  start(name) { return this.call("POST", "/api/start", { name }); }
+  current(id) { return this.call("GET", `/api/attempt/${id}/current`); }
+  answer(id, index, answer) { return this.call("POST", `/api/attempt/${id}/answer`, { index, answer }); }
+  events(id, events) { return this.call("POST", `/api/attempt/${id}/events`, { events }); }
+  finish(id) { return this.call("POST", `/api/attempt/${id}/finish`); }
+}
+
+/* Демо без сервера: та же логика, что в src/main.rs, но в браузере. */
+class LocalApi {
+  constructor() { this.mode = "local"; this.a = null; }
+  rnd(lo, hi) { const u = new Uint32Array(1); crypto.getRandomValues(u); return lo + (u[0] % (hi - lo + 1)); }
+  shuffle(v) { for (let i = v.length - 1; i > 0; i--) { const j = this.rnd(0, i); [v[i], v[j]] = [v[j], v[i]]; } return v; }
+  item(qid) {
+    const isPrime = (n) => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
+    let params = [], nOpts = 0, key;
+    if (qid === "odd") { nOpts = 4; key = { single: 2 }; }
+    if (qid === "energy") { const m = this.rnd(2, 9), v = this.rnd(2, 12); params = [m, v]; key = { num: m * v * v / 2, tol: .01 }; }
+    if (qid === "integral") { const k = this.rnd(1, 3), a = this.rnd(2, 5); params = [k, a]; key = { num: k * a ** 3 / 3, tol: .006 }; }
+    if (qid === "parabola") { const p = this.rnd(-3, 3), q = this.rnd(-4, 2); params = [p, q]; key = { num: p, tol: .01 }; }
+    if (qid === "triangle") { const T = [[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15]][this.rnd(0, 4)]; params = [T[0], T[1]]; key = { num: T[2], tol: .01 }; }
+    if (qid === "primes") {
+      for (;;) { const s = new Set(); while (s.size < 6) s.add(this.rnd(2, 60)); params = [...s];
+        const c = params.map((n, i) => isPrime(n) ? i : -1).filter(i => i >= 0);
+        if (c.length >= 2 && c.length <= 4) { key = { multi: c }; break; } }
+      nOpts = 6;
+    }
+    if (qid === "explain") key = { manual: true };
+    return { qid, params, opts: this.shuffle([...Array(nOpts).keys()]), key, answer: undefined };
+  }
+  ms() { return Math.max(0, this.a.deadline - Date.now()); }
+  log(kind, detail) { this.a.log.push({ at_ms: Date.now() - this.a.started, kind, detail, source: "браузер" }); }
+  tick() { if (!this.a.finished && Date.now() >= this.a.deadline) { this.a.finished = "время вышло"; this.log("timeout", "время вышло, попытка закрыта"); } }
+  view() {
+    const a = this.a; this.tick();
+    if (a.finished) return { finished: true, reason: a.finished, remaining_ms: 0 };
+    if (a.cur >= a.items.length) return { done: true, total: a.items.length, remaining_ms: this.ms() };
+    const it = a.items[a.cur];
+    return { index: a.cur, total: a.items.length, qid: it.qid, params: it.params, opts: it.opts, remaining_ms: this.ms() };
+  }
+  async start(name) {
+    const order = this.shuffle(["odd", "energy", "integral", "parabola", "triangle", "primes", "explain"]);
+    this.a = { name, started: Date.now(), deadline: Date.now() + 10 * 60 * 1000, items: order.map(q => this.item(q)), cur: 0, finished: null, log: [] };
+    this.log("start", "начало попытки: " + name);
+    return { status: 200, id: String(this.rnd(100000, 999999)), total: 7, remaining_ms: this.ms() };
+  }
+  async current() { return { status: 200, ...this.view() }; }
+  async answer(id, index, answer) {
+    this.tick();
+    if (this.a.finished) return { status: 410, ...this.view() };
+    if (index !== this.a.cur) return { status: 409, error: "Возврат к прошлым вопросам запрещён" };
+    this.a.items[this.a.cur].answer = answer; this.a.cur++;
+    this.log("answer", `принят ответ на вопрос ${index + 1}`);
+    return { status: 200, ...this.view() };
+  }
+  async events(id, evs) { for (const e of evs) this.log(e.kind, e.detail); this.tick(); return { status: 200, remaining_ms: this.ms(), finished: !!this.a.finished }; }
+  async finish() {
+    const a = this.a; this.tick();
+    if (!a.finished) { a.finished = "сдано студентом"; this.log("finish", "попытка сдана"); }
+    let score = 0, max = 0;
+    const items = a.items.map((it, i) => {
+      const k = it.key, ans = it.answer || {}; let ok = null, correct;
+      const orig = (p) => it.opts[p];
+      if (k.single !== undefined) { ok = orig(ans.choice) === k.single; correct = "вариант " + LETTERS[it.opts.indexOf(k.single)]; }
+      else if (k.multi) { const g = [...new Set((ans.choices || []).map(orig))].sort((x, y) => x - y);
+        ok = JSON.stringify(g) === JSON.stringify(k.multi);
+        correct = "варианты " + k.multi.map(c => it.opts.indexOf(c)).sort((x, y) => x - y).map(p => LETTERS[p]).join(", "); }
+      else if (k.num !== undefined) { ok = typeof ans.number === "number" && Math.abs(ans.number - k.num) <= k.tol;
+        correct = Number.isInteger(k.num) ? String(k.num) : k.num.toFixed(2); }
+      else correct = "проверяет преподаватель";
+      if (ok !== null) { max++; if (ok) score++; }
+      return { n: i + 1, qid: it.qid, answered: it.answer !== undefined, ok, correct };
+    });
+    return { status: 200, reason: a.finished, score, max, items, log: a.log, elapsed_s: Math.round((Date.now() - a.started) / 1000) };
+  }
+}
+
+/* ===================== Отрисовка вопроса в картинку с шумом ===================== */
+const $ = (id) => document.getElementById(id);
+const FONT = '"Segoe UI", Arial, "DejaVu Sans", sans-serif';
+const SERIF = '"Cambria Math", "Times New Roman", "DejaVu Serif", serif';
+const jit = (k) => (Math.random() - .5) * k;
+
+/* Текст по одной букве со случайным сдвигом и наклоном: так текст хуже распознаётся OCR. */
+function jtext(ctx, s, x, y) {
+  for (const ch of s) {
+    const w = ctx.measureText(ch).width;
+    ctx.save(); ctx.translate(x, y + jit(1.6)); ctx.rotate(jit(.06)); ctx.fillText(ch, 0, 0); ctx.restore();
+    x += w + jit(.6);
+  }
+  return x;
+}
+function wrap(ctx, text, maxW) {
+  const words = text.split(" "), lines = []; let cur = "";
+  for (const w of words) { const t = cur ? cur + " " + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
+  if (cur) lines.push(cur); return lines;
+}
+
+function drawIntegral(ctx, x, y, [k, a]) {
+  ctx.fillStyle = "#111";
+  ctx.font = `64px ${SERIF}`; jtext(ctx, "∫", x + 10, y + 70);
+  ctx.font = `19px ${SERIF}`; jtext(ctx, String(a), x + 44, y + 20); jtext(ctx, "0", x + 26, y + 92);
+  ctx.font = `italic 28px ${SERIF}`;
+  jtext(ctx, (k === 1 ? "" : k + "·") + "x² dx", x + 66, y + 58);
+  return 110;
+}
+
+function drawParabola(ctx, x0, y0, [p, q]) {
+  const W = 440, H = 320, X = [-6, 6], Y = [-5, 9];
+  const sx = (x) => x0 + (x - X[0]) / (X[1] - X[0]) * W, sy = (y) => y0 + H - (y - Y[0]) / (Y[1] - Y[0]) * H;
+  ctx.lineWidth = 1; ctx.strokeStyle = "#dcdcd6";
+  for (let x = X[0]; x <= X[1]; x++) { ctx.beginPath(); ctx.moveTo(sx(x), y0); ctx.lineTo(sx(x), y0 + H); ctx.stroke(); }
+  for (let y = Y[0]; y <= Y[1]; y++) { ctx.beginPath(); ctx.moveTo(x0, sy(y)); ctx.lineTo(x0 + W, sy(y)); ctx.stroke(); }
+  ctx.strokeStyle = "#333"; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(x0, sy(0)); ctx.lineTo(x0 + W, sy(0)); ctx.moveTo(sx(0), y0); ctx.lineTo(sx(0), y0 + H); ctx.stroke();
+  ctx.fillStyle = "#444"; ctx.font = `12px ${FONT}`;
+  for (let x = X[0] + 1; x < X[1]; x++) if (x) jtext(ctx, String(x), sx(x) - 4, sy(0) + 14);
+  for (let y = Y[0] + 1; y < Y[1]; y++) if (y && y % 2 === 0) jtext(ctx, String(y), sx(0) + 5, sy(y) + 4);
+  ctx.font = `italic 14px ${SERIF}`; jtext(ctx, "x", x0 + W - 10, sy(0) - 6); jtext(ctx, "y", sx(0) + 8, y0 + 12);
+  ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, W, H); ctx.clip();
+  ctx.strokeStyle = "#1f3a5f"; ctx.lineWidth = 2.2; ctx.beginPath();
+  for (let i = 0; i <= 240; i++) { const x = X[0] + (X[1] - X[0]) * i / 240, y = (x - p) ** 2 + q;
+    i ? ctx.lineTo(sx(x), sy(y)) : ctx.moveTo(sx(x), sy(y)); }
+  ctx.stroke(); ctx.restore();
+  return H + 10;
+}
+
+function drawTriangle(ctx, x0, y0, [a, b]) {
+  const s = 200 / Math.max(a, b), A = [x0 + 40, y0 + 20], C = [x0 + 40, y0 + 20 + a * s], B = [x0 + 40 + b * s, y0 + 20 + a * s];
+  ctx.strokeStyle = "#111"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...C); ctx.lineTo(...B); ctx.closePath(); ctx.stroke();
+  ctx.lineWidth = 1; ctx.strokeRect(C[0], C[1] - 14, 14, 14);
+  ctx.fillStyle = "#111"; ctx.font = `italic 18px ${SERIF}`;
+  jtext(ctx, `a = ${a}`, x0 - 30 + (a > 9 ? -8 : 0), (A[1] + C[1]) / 2 + 6);
+  jtext(ctx, `b = ${b}`, (C[0] + B[0]) / 2 - 22, C[1] + 26);
+  jtext(ctx, "c = ?", (A[0] + B[0]) / 2 + 12, (A[1] + B[1]) / 2 - 6);
+  return a * s + 50;
+}
+
+function renderQuestion(q, wmText) {
+  const def = BANK[q.qid], cv = $("qcanvas"), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = 760, PAD = 28;
+  // Предварительный проход для высоты.
+  const meas = document.createElement("canvas").getContext("2d");
+  meas.font = `19px ${FONT}`;
+  const lines = wrap(meas, def.text(q.params), W - PAD * 2);
+  const optTexts = def.options ? q.opts.map(o => def.options(q.params)[o]) : [];
+  const figH = { integral: 110, parabola: 330, triangle: 260 }[q.qid] || 0;
+  const H = PAD + lines.length * 29 + (figH ? figH + 18 : 0) + optTexts.length * 34 + PAD + 8;
+
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.aspectRatio = `${W} / ${H}`;
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+
+  // Фоновые линии-помехи.
+  for (let i = 0; i < 14; i++) {
+    ctx.strokeStyle = `rgba(0,0,0,${.05 + Math.random() * .06})`; ctx.lineWidth = .6 + Math.random();
+    ctx.beginPath(); ctx.moveTo(Math.random() * W, Math.random() * H);
+    ctx.bezierCurveTo(Math.random() * W, Math.random() * H, Math.random() * W, Math.random() * H, Math.random() * W, Math.random() * H);
+    ctx.stroke();
+  }
+
+  let y = PAD + 18;
+  ctx.fillStyle = "#151515"; ctx.font = `19px ${FONT}`;
+  for (const l of lines) { jtext(ctx, l, PAD, y); y += 29; }
+  if (def.figure) { y += 8; def.figure(ctx, PAD + 10, y, q.params); y += figH + 10; ctx.fillStyle = "#151515"; }
+  ctx.font = `19px ${FONT}`;
+  optTexts.forEach((t, i) => { jtext(ctx, `${LETTERS[i]})  ${t}`, PAD + 6, y + 8); y += 34; });
+
+  // Водяной знак прямо в картинке.
+  ctx.save(); ctx.font = `13px ${FONT}`; ctx.fillStyle = "rgba(31,58,95,.2)"; ctx.rotate(-.33);
+  for (let yy = -60; yy < H + 260; yy += 70) for (let xx = -200; xx < W + 100; xx += 330) ctx.fillText(wmText, xx + (yy / 70 % 2) * 110, yy);
+  ctx.restore();
+
+  // Пиксельный шум.
+  const img = ctx.getImageData(0, 0, cv.width, cv.height), d = img.data;
+  for (let i = 0, n = d.length; i < n; i += 4) {
+    const r = (Math.random() * 255) | 0;
+    if (r < 22) { const g = 150 + (r * 4); d[i] = d[i + 1] = d[i + 2] = Math.min(d[i], g); }
+    else if (r > 248) { d[i] = d[i + 1] = d[i + 2] = 255; }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+/* ===================== Состояние и журнал ===================== */
+const S = {
+  api: null, id: null, name: "", armed: false, q: null, sel: new Set(),
+  deadlineAt: 0, queue: [], counters: {}, lastFocusLost: 0, lastHidden: 0, devtools: false, finished: false,
+};
+const COUNTERS = [
+  ["focus", "Потеря фокуса окна"], ["tab", "Смена вкладки, сворачивание"], ["fs", "Выход из полноэкранного"],
+  ["clip", "Копирование, вставка, вырезание"], ["keys", "Запрещённые клавиши"], ["menu", "Правая кнопка мыши"],
+  ["select", "Попытки выделения"], ["mouse", "Курсор за пределами окна"], ["print", "Печать, снимок экрана"],
+  ["dev", "Признаки DevTools, вмешательство"],
+];
+function drawCounters() {
+  $("counters").innerHTML = COUNTERS.map(([k, t]) => { const v = S.counters[k] || 0; return `<span>${t}</span><b class="${v ? "nz" : ""}">${v}</b>`; }).join("");
+}
+const fmtT = (d = new Date()) => d.toLocaleTimeString("ru-RU", { hour12: false });
+const throttles = {};
+
+/* Запись события: сразу на экран, затем пакетом на сервер. */
+function ev(kind, detail, { level = "bad", counter = null, throttle = 0 } = {}) {
+  if (!S.armed && kind !== "start") return;
+  const now = Date.now();
+  if (throttle && throttles[kind] && now - throttles[kind] < throttle) return;
+  throttles[kind] = now;
+  if (counter) { S.counters[counter] = (S.counters[counter] || 0) + 1; drawCounters(); }
+  const li = document.createElement("li"); li.className = level;
+  li.innerHTML = `<span class="t mono"></span><span class="d"></span><span class="s">ждёт отправки</span>`;
+  li.querySelector(".t").textContent = fmtT(); li.querySelector(".d").textContent = detail;
+  $("log").prepend(li);
+  S.queue.push({ kind, detail, li });
+}
+async function flush() {
+  if (!S.id || S.finished) return;
+  const batch = S.queue.splice(0, 100);
+  try {
+    const r = await S.api.events(S.id, batch.map(({ kind, detail }) => ({ kind, detail })));
+    if (r.status !== 200) throw new Error();
+    const where = S.api.mode === "server" ? "записано на сервере" : "записано (демо без сервера)";
+    batch.forEach(b => b.li.querySelector(".s").textContent = where);
+    syncTimer(r.remaining_ms);
+    if (r.finished) finish();
+  } catch { S.queue.unshift(...batch); batch.forEach(b => b.li.querySelector(".s").textContent = "нет связи, повтор"); }
+}
+
+/* ===================== Таймер: источник истины на сервере ===================== */
+function syncTimer(ms) { if (typeof ms === "number") S.deadlineAt = performance.now() + ms; }
+function tickTimer() {
+  if (!S.armed) return;
+  const left = Math.max(0, S.deadlineAt - performance.now()), s = Math.ceil(left / 1000);
+  $("timer").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  $("timer").classList.toggle("low", s <= 60);
+  if (left <= 0 && !S.finished) loadCurrent();
+}
+
+/* ===================== Ход теста ===================== */
+function wmText() { return `${S.name} · попытка ${S.id} · ${new Date().toLocaleDateString("ru-RU")}`; }
+
+function buildWatermark() {
+  const c = document.createElement("canvas"); c.width = 420; c.height = 190;
+  const x = c.getContext("2d"); x.font = `14px ${FONT}`; x.fillStyle = "rgba(155,36,35,.16)";
+  x.translate(20, 150); x.rotate(-.33); x.fillText(wmText(), 0, 0); x.fillText(fmtT(), 0, 20);
+  const wm = $("wm"); wm.style.backgroundImage = `url(${c.toDataURL()})`;
+}
+
+function showQuestion(v) {
+  S.q = v; S.sel.clear(); $("msg").textContent = "";
+  const def = BANK[v.qid];
+  $("qnum").textContent = `Вопрос ${v.index + 1} из ${v.total}`;
+  renderQuestion(v, wmText());
+  buildWatermark();
+  $("hint").textContent = HINTS[def.kind];
+  const box = $("inputs"); box.innerHTML = "";
+  if (def.kind === "single" || def.kind === "multi") {
+    const wrapEl = document.createElement("div"); wrapEl.className = "opts";
+    v.opts.forEach((_, i) => {
+      const b = document.createElement("button"); b.className = "opt"; b.textContent = LETTERS[i];
+      b.onclick = () => {
+        if (def.kind === "single") { S.sel.clear(); wrapEl.querySelectorAll(".opt").forEach(o => o.classList.remove("on")); }
+        if (S.sel.has(i)) { S.sel.delete(i); b.classList.remove("on"); } else { S.sel.add(i); b.classList.add("on"); }
+      };
+      wrapEl.appendChild(b);
+    });
+    box.appendChild(wrapEl);
+  } else {
+    const el = document.createElement(def.kind === "text" ? "textarea" : "input");
+    if (def.kind === "number") { el.type = "text"; el.inputMode = "decimal"; }
+    el.id = "ans"; el.autocomplete = "off"; el.spellcheck = false;
+    box.appendChild(el); setTimeout(() => el.focus(), 50);
+  }
+  $("btnNext").textContent = v.index + 1 === v.total ? "Ответить" : "Ответить и перейти дальше";
+  $("btnNext").disabled = false;
+}
+
+function collectAnswer() {
+  const def = BANK[S.q.qid];
+  if (def.kind === "single") return S.sel.size ? { choice: [...S.sel][0] } : null;
+  if (def.kind === "multi") return { choices: [...S.sel].sort() };
+  const raw = ($("ans").value || "").trim();
+  if (def.kind === "number") { if (!raw) return null; const n = Number(raw.replace(",", ".").replace(/\s/g, "")); return Number.isFinite(n) ? { number: n } : undefined; }
+  return { text: raw.slice(0, 3000) };
+}
+
+async function onNext() {
+  const a = collectAnswer();
+  if (a === undefined) { $("msg").textContent = "Это не число."; return; }
+  if (a === null && !confirmSkip()) return;
+  $("btnNext").disabled = true;
+  const r = await S.api.answer(S.id, S.q.index, a ?? {});
+  if (r.status === 409) { $("msg").textContent = r.error; $("btnNext").disabled = false; return; }
+  handleView(r);
+}
+let skipArmed = false;
+function confirmSkip() { // без диалоговых окон: второй клик подтверждает пропуск
+  if (skipArmed) { skipArmed = false; return true; }
+  skipArmed = true; $("msg").textContent = "Ответ пустой. Нажмите ещё раз, чтобы пропустить вопрос."; return false;
+}
+
+function handleView(v) {
+  skipArmed = false;
+  syncTimer(v.remaining_ms);
+  if (v.finished) return finish();
+  if (v.done) {
+    $("qnum").textContent = "Все ответы приняты";
+    const ctx = $("qcanvas").getContext("2d"); $("qcanvas").height = 120 * Math.min(2, devicePixelRatio || 1);
+    $("qcanvas").style.aspectRatio = "760 / 120";
+    ctx.setTransform(Math.min(2, devicePixelRatio || 1), 0, 0, Math.min(2, devicePixelRatio || 1), 0, 0);
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, 760, 120); ctx.fillStyle = "#151515"; ctx.font = `19px ${FONT}`;
+    jtext(ctx, "Ответы на все вопросы приняты. Нажмите «Сдать работу».", 28, 66);
+    $("hint").textContent = ""; $("inputs").innerHTML = "";
+    $("btnNext").textContent = "Сдать работу"; $("btnNext").disabled = false; $("btnNext").onclick = finish;
+    return;
+  }
+  showQuestion(v);
+}
+
+async function loadCurrent() { handleView(await S.api.current(S.id)); }
+
+async function finish() {
+  if (S.finished) return;
+  await flush();
+  S.finished = true; S.armed = false;
+  document.body.classList.remove("armed", "dim", "soft");
+  $("ovDim").classList.add("hidden"); $("ovFs").classList.add("hidden");
+  const r = await S.api.finish(S.id);
+  try { sessionStorage.removeItem("demoAttempt"); } catch {}
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  $("exam").classList.add("hidden");
+  const res = $("result"); res.classList.remove("hidden");
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const mmss = (ms) => { const s = Math.floor(ms / 1000); return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
+  res.innerHTML = `
+    <h1>Попытка завершена: ${esc(r.reason || "")}</h1>
+    <p>${esc(S.name)}. Автопроверка: <b>${r.score} из ${r.max}</b>. Открытый вопрос ждёт проверки преподавателем. Время в тесте: ${mmss(r.elapsed_s * 1000)}.</p>
+    <p style="color:var(--muted);font-size:13px">Правильные ответы показываются только после сдачи: до этого их в браузере не было (в режиме с сервером).</p>
+    <h2>Ответы</h2>
+    <table><tr><th>№</th><th>Вопрос</th><th>Ответ дан</th><th>Результат</th><th>Правильный ответ</th></tr>
+    ${r.items.map(i => `<tr><td>${i.n}</td><td>${esc(QNAMES[i.qid] || i.qid)}</td><td>${i.answered ? "да" : "нет"}</td>
+      <td class="${i.ok === null ? "" : i.ok ? "ok" : "bad"}">${i.ok === null ? "на проверке" : i.ok ? "верно" : "неверно"}</td><td>${esc(i.correct)}</td></tr>`).join("")}
+    </table>
+    <h2>Сводка нарушений</h2>
+    <table>${COUNTERS.map(([k, t]) => `<tr><td>${t}</td><td>${S.counters[k] || 0}</td></tr>`).join("")}</table>
+    <h2>Журнал попытки, как его видит преподаватель (${r.log.length} записей)</h2>
+    <table class="mono"><tr><th>От начала</th><th>Источник</th><th>Код</th><th>Событие</th></tr>
+    ${r.log.map(e => `<tr><td>${mmss(e.at_ms)}</td><td>${esc(e.source)}</td><td>${esc(e.kind)}</td><td>${esc(e.detail)}</td></tr>`).join("")}
+    </table>
+    <button onclick="location.reload()">Пройти ещё раз</button>`;
+}
+
+/* ===================== Защита ===================== */
+async function enterFs() {
+  try { await document.documentElement.requestFullscreen({ navigationUI: "hide" }); return true; }
+  catch { ev("fs_fail", "полноэкранный режим недоступен в этом окне браузера", { level: "warn" }); return false; }
+}
+
+function arm() {
+  S.armed = true; document.body.classList.add("armed"); drawCounters();
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { S.lastHidden = Date.now(); ev("tab_hidden", "вкладка скрыта или окно свёрнуто", { counter: "tab" }); }
+    else ev("tab_visible", `вернулся на вкладку через ${((Date.now() - S.lastHidden) / 1000).toFixed(1)} с`, { level: "warn" });
+  });
+  window.addEventListener("blur", () => {
+    if (!S.armed) return;
+    S.lastFocusLost = Date.now(); document.body.classList.add("dim"); $("ovDim").classList.remove("hidden");
+    ev("focus_lost", "окно теста потеряло фокус (другое окно, Alt+Tab, программа снимка экрана)", { counter: "focus" });
+  });
+  window.addEventListener("focus", () => {
+    if (!S.armed) return;
+    document.body.classList.remove("dim"); $("ovDim").classList.add("hidden");
+    if (S.lastFocusLost) ev("focus_back", `фокус возвращён через ${((Date.now() - S.lastFocusLost) / 1000).toFixed(1)} с`, { level: "warn" });
+  });
+  document.addEventListener("fullscreenchange", () => {
+    if (!S.armed) return;
+    if (document.fullscreenElement) { $("ovFs").classList.add("hidden"); ev("fs_enter", "полноэкранный режим включён", { level: "ok" }); }
+    else { $("ovFs").classList.remove("hidden"); ev("fs_exit", "выход из полноэкранного режима", { counter: "fs" }); }
+  });
+
+  for (const t of ["copy", "cut", "paste"]) document.addEventListener(t, (e) => {
+    if (!S.armed) return; e.preventDefault();
+    if (t === "copy" || t === "cut") e.clipboardData?.setData("text/plain", "Копирование во время теста запрещено");
+    ev(t, { copy: "попытка копирования", cut: "попытка вырезать", paste: "попытка вставки из буфера" }[t], { counter: "clip" });
+  }, true);
+  document.addEventListener("contextmenu", (e) => { if (!S.armed) return; e.preventDefault(); ev("contextmenu", "правая кнопка мыши", { counter: "menu", throttle: 800 }); }, true);
+  document.addEventListener("selectstart", (e) => {
+    if (!S.armed || e.target.closest?.("input,textarea")) return;
+    e.preventDefault(); ev("select", "попытка выделить текст", { counter: "select", level: "warn", throttle: 3000 });
+  }, true);
+  document.addEventListener("dragstart", (e) => { if (S.armed) { e.preventDefault(); ev("drag", "попытка перетащить содержимое", { counter: "clip" }); } }, true);
+  document.addEventListener("drop", (e) => { if (S.armed) { e.preventDefault(); ev("drop", "попытка перетащить текст в поле ответа", { counter: "clip" }); } }, true);
+
+  document.addEventListener("keydown", (e) => {
+    if (!S.armed) return;
+    const k = e.key, code = e.code, ctrl = e.ctrlKey || e.metaKey, inField = !!e.target.closest?.("input,textarea");
+    let what = null;
+    if (k === "F12") what = "F12 (инструменты разработчика)";
+    else if (ctrl && e.shiftKey && ["KeyI", "KeyJ", "KeyC", "KeyK"].includes(code)) what = `Ctrl+Shift+${code.slice(3)} (инструменты разработчика)`;
+    else if (ctrl && ["KeyC", "KeyX", "KeyV", "KeyP", "KeyS", "KeyU", "KeyF", "KeyG", "KeyR", "KeyO", "KeyH", "KeyJ"].includes(code)) what = `Ctrl+${code.slice(3)}`;
+    else if (ctrl && code === "KeyA" && !inField) what = "Ctrl+A";
+    else if (k === "F3" || k === "F5" || k === "F7") what = k;
+    else if (k === "PrintScreen") what = "PrintScreen";
+    else if (k === "Meta" || k === "OS") what = "клавиша Win/Cmd (возможен Win+Shift+S)";
+    else if (k === "ContextMenu") what = "клавиша контекстного меню";
+    else if (e.altKey && k === "Tab") what = "Alt+Tab";
+    if (what) {
+      e.preventDefault(); e.stopPropagation();
+      ev("key", `запрещённая клавиша: ${what}`, { counter: what.startsWith("PrintScreen") ? "print" : "keys" });
+      if (k === "Meta" || k === "OS" || k === "PrintScreen") flashDim();
+    }
+  }, true);
+  document.addEventListener("keyup", (e) => {
+    // PrintScreen в Windows часто приходит только как keyup.
+    if (!S.armed || e.key !== "PrintScreen") return;
+    flashDim(); navigator.clipboard?.writeText?.("Снимок экрана во время теста запрещён").catch(() => {});
+    ev("printscreen", "нажата PrintScreen, буфер обмена перезаписан", { counter: "print", throttle: 500 });
+  }, true);
+  window.addEventListener("beforeprint", () => ev("print", "попытка печати", { counter: "print" }));
+
+  document.documentElement.addEventListener("mouseleave", () => {
+    if (!S.armed) return; document.body.classList.add("soft");
+    ev("mouse_out", "курсор вышел за пределы окна", { counter: "mouse", level: "warn", throttle: 2000 });
+  });
+  document.documentElement.addEventListener("mouseenter", () => document.body.classList.remove("soft"));
+
+  let lastSize = `${innerWidth}x${innerHeight}`;
+  window.addEventListener("resize", () => {
+    const now = `${innerWidth}x${innerHeight}`; if (now === lastSize) return; lastSize = now;
+    ev("resize", `размер окна изменён: ${now}`, { level: "warn", throttle: 1500 });
+  });
+  window.addEventListener("offline", () => ev("offline", "пропала сеть", { level: "warn" }));
+  window.addEventListener("online", () => ev("online", "сеть восстановлена", { level: "warn" }));
+  window.addEventListener("pagehide", () => { ev("leave", "страница закрывается или перезагружается"); flush(); });
+
+  // Признак DevTools: окно браузера заметно больше области страницы (панель пристыкована).
+  setInterval(() => {
+    if (!S.armed) return;
+    const open = outerWidth - innerWidth > 170 || outerHeight - innerHeight > 220;
+    if (open !== S.devtools) { S.devtools = open;
+      if (open) ev("devtools", "похоже, открыты инструменты разработчика или боковая панель", { counter: "dev" }); }
+  }, 1000);
+
+  // Водяной знак нельзя тихо убрать через DevTools: удаление и правка стиля фиксируются.
+  const wmObs = new MutationObserver(() => {
+    if (!S.armed) return;
+    if (!$("wm") || !$("stage").contains($("wm")) || getComputedStyle($("wm")).display === "none" || $("wm").style.opacity !== "") {
+      ev("tamper", "вмешательство в страницу: водяной знак изменён или удалён", { counter: "dev" });
+      if (!$("wm")) { const d = document.createElement("div"); d.id = "wm"; $("stage").appendChild(d); }
+      $("wm").removeAttribute("style"); buildWatermark();
+    }
+  });
+  wmObs.observe($("stage"), { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class", "hidden"] });
+
+  setInterval(flush, 2000);   // пакеты событий
+  setInterval(() => { if (!S.queue.length) S.api.events(S.id, []).then(r => { syncTimer(r.remaining_ms); if (r.finished) finish(); }).catch(() => {}); }, 5000); // пульс
+  setInterval(tickTimer, 250);
+}
+let dimTimer = 0;
+function flashDim() { document.body.classList.add("dim"); clearTimeout(dimTimer); dimTimer = setTimeout(() => { if (document.hasFocus()) document.body.classList.remove("dim"); }, 1500); }
+
+/* ===================== Запуск ===================== */
+async function begin(resumeId) {
+  $("start").classList.add("hidden"); $("exam").classList.remove("hidden");
+  $("who").textContent = S.name;
+  $("modeTag").textContent = S.api.mode === "server" ? "режим: сервер" : "режим: демо без сервера";
+  arm();
+  ev("start", resumeId ? "страница перезагружена, попытка продолжена" : "тест начат", { level: resumeId ? "bad" : "ok" });
+  if (!document.fullscreenElement) {
+    if (document.fullscreenEnabled) $("ovFs").classList.remove("hidden");
+    else ev("fs_fail", "полноэкранный режим недоступен в этом окне браузера", { level: "warn" });
+  }
+  await loadCurrent();
+}
+
+$("btnStart").onclick = async () => {
+  const name = $("fio").value.trim();
+  if (name.length < 3) { $("startMsg").textContent = "Введите ФИО"; return; }
+  // Полноэкранный режим можно включить только по нажатию, поэтому сразу здесь.
+  const fsP = document.documentElement.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {});
+  const r = await S.api.start(name);
+  if (r.status !== 200) { $("startMsg").textContent = r.error || "Ошибка запуска"; return; }
+  await fsP;
+  S.id = r.id; S.name = name; syncTimer(r.remaining_ms);
+  if (S.api.mode === "server") sessionStorage.setItem("demoAttempt", JSON.stringify({ id: S.id, name }));
+  begin(null);
+};
+$("btnFs").onclick = enterFs;
+$("btnNext").onclick = onNext;
+$("ovDim").onclick = () => { window.focus(); };
+
+(async function init() {
+  let server = false;
+  try { const r = await fetch("/api/ping", { cache: "no-store" }); server = r.ok && (await r.text()) === "ok"; } catch {}
+  S.api = server ? new RemoteApi() : new LocalApi();
+  $("modeNote").textContent = server
+    ? "Режим: с сервером. Таймер, порядок вопросов, индивидуальные числа и проверка на сервере; правильных ответов в браузере нет."
+    : "Режим: демо без сервера. Всё работает в браузере, включая проверку, поэтому ключи ответов есть в коде страницы. Для полной картины запустите сервер на Rust (см. README).";
+  const saved = server && JSON.parse(sessionStorage.getItem("demoAttempt") || "null");
+  if (saved) {
+    const v = await S.api.current(saved.id);
+    if (v.status === 200 && !v.finished) {
+      S.id = saved.id; S.name = saved.name;
+      $("start").querySelector("p").textContent = "Попытка уже идёт. Перезагрузка страницы записана в журнал, таймер не останавливался.";
+      $("fio").value = saved.name; $("fio").disabled = true; $("btnStart").textContent = "Продолжить попытку";
+      $("btnStart").onclick = async () => { await document.documentElement.requestFullscreen?.().catch(() => {}); begin(saved.id); };
+    } else sessionStorage.removeItem("demoAttempt");
+  }
+})();
+</script>
+</body>
+</html>

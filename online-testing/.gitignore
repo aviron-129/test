@@ -1,0 +1,7 @@
+target/
+data/
+*.db
+*.db-wal
+*.db-shm
+*.bak
+tools/mathjax/node_modules/

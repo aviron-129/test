@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ c.t.get("profile-title") }}{% endblock %}
+{% block wrapclass %} narrow{% endblock %}
+{% block content %}
+<h1>{{ full_name }}</h1>
+<dl class="facts">
+<dt>{{ c.t.get("login-label") }}</dt><dd class="code">{{ login }}</dd>
+<dt>{{ c.t.get("profile-role") }}</dt><dd>{{ role }}</dd>
+{% if let Some(d) = department %}<dt>{{ c.t.get("profile-department") }}</dt><dd>{{ d }}</dd>{% endif %}
+</dl>
+<section class="stack">
+<h2>{{ c.t.get("profile-lang") }}</h2>
+<form method="post" action="/lang" class="langs langs-full">
+<input type="hidden" name="_csrf" value="{{ c.csrf }}"><input type="hidden" name="back" value="/profile">
+{% for (code, short, native, on) in c.langs() %}<button type="submit" name="lang" value="{{ code }}" lang="{{ code }}" class="lang-btn"{% if on %} aria-current="true"{% endif %}>{{ native }}</button>{% endfor %}
+</form>
+</section>
+<p><a href="/password" class="btn">{{ c.t.get("password-title") }}</a></p>
+<p class="muted small">{{ c.t.get("profile-name-hint") }}</p>
+{% endblock %}

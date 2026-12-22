@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сравнение стилей интерфейса</title>
+<meta name="claude:search" content="Страница сравнения шести стилей интерфейса для системы онлайн-тестирования: вход, прохождение теста и результаты с журналом событий. Стиль переключается кнопками сверху, а режим «Все стили рядом» показывает один экран во всех стилях сразу. Похоже на подборку макетов или дизайн-ревью.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600;700&text=%CA%BB&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,600&family=Source+Sans+3:wght@400;600&family=Onest:wght@400;500;700&family=Fira+Sans:wght@400;500;600&family=Nunito:wght@400;600;700&family=Commissioner:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#EDECE8,#18191B);--ink:light-dark(#1B1D1F,#ECEBE7);--mute:light-dark(#575B60,#A9ABAE);--line:light-dark(#D3D1CA,#35373A);--card:light-dark(#fff,#222326)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+.top h1{margin:0;font-size:18px;font-weight:600}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:0 14px;min-height:40px;cursor:pointer;border-right:1px solid var(--line);transition:background-color .12s ease}
+.seg button:last-child{border-right:0}.seg button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,.pick:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
+.wrap{max-width:1240px;margin:0 auto;padding:20px}
+.about{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px 32px;margin-bottom:20px}
+.about h2{margin:0 0 4px;font-size:22px;font-weight:600}.about p{margin:0;color:var(--mute);max-width:65ch}
+.sw{display:flex;flex-wrap:wrap;gap:6px}.sw span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:3px 8px 3px 4px}
+.sw i{width:18px;height:18px;border-radius:4px;border:1px solid rgba(0,0,0,.15)}
+.fonts{font-size:13px;color:var(--mute);margin-top:8px}
+.cap{font-size:13px;color:var(--mute);margin:20px 0 8px}
+.stage{transition:opacity .15s ease}.stage.fade{opacity:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.grid .zoom{zoom:.5;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.grid figure{margin:0}.grid figcaption{font-size:14px;font-weight:600;margin-bottom:6px}
+@media(max-width:800px){.about,.grid{grid-template-columns:minmax(0,1fr)}}
+.frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:24px;box-shadow:0 1px 0 var(--line)}
+
+/* ===== themes: tokens ===== */
+.s{--r:6px;--r2:8px;--bw:1px;--pad:16px;--fs:15px;--h1:28px;--big:28px;--hw:600;
+ font-family:var(--f);font-size:var(--fs);line-height:1.5;color:var(--ink2);background:var(--bg2)}
+.s.ved{--f:"IBM Plex Sans",sans-serif;--hf:var(--f);--bg2:#F3F2EE;--panel:#fff;--ink2:#1B1D1F;--mute2:#565B61;--line2:#D6D4CD;--acc:#1E4E8C;--acc-ink:#fff;--soft:#E3EAF4;--bar:#2F6BB8;--hdr:#1B1D1F;--hdr-ink:#F3F2EE;--warn:#8A4200;--warnbg:#FBEEDD;--bad:#A3231A;--badbg:#F9E4E1;--fs:14px}
+.s.uni{--f:"Source Sans 3",sans-serif;--hf:"Literata",serif;--bg2:#F5F1E8;--panel:#FFFDF8;--ink2:#23211D;--mute2:#5F5A50;--line2:#DCD3C2;--acc:#1F5135;--acc-ink:#F5F1E8;--soft:#E2ECE4;--bar:#2F6E4B;--hdr:#1F5135;--hdr-ink:#F5F1E8;--warn:#7E4A00;--warnbg:#F6EBD3;--bad:#9B2C1F;--badbg:#F6E1DB;--r:4px;--r2:6px;--fs:16px;--h1:32px;--big:32px}
+.s.swi{--f:"Onest",sans-serif;--hf:var(--f);--bg2:#fff;--panel:#fff;--ink2:#111;--mute2:#595959;--line2:#E2E2E2;--acc:#C2410C;--acc-ink:#fff;--soft:#FDEBDD;--bar:#C2410C;--hdr:#fff;--hdr-ink:#111;--warn:#7A4500;--warnbg:#FFF1D6;--bad:#B3261E;--badbg:#FBE3E1;--r:2px;--r2:2px;--fs:15px;--h1:44px;--big:56px;--hw:700}
+.s.lab{--f:"Fira Sans",sans-serif;--hf:var(--f);--bg2:#E6EBF0;--panel:#F7F9FB;--ink2:#16202A;--mute2:#4E5C6A;--line2:#C6D0DA;--acc:#0E6B78;--acc-ink:#fff;--soft:#D9ECEF;--bar:#1A7F8E;--hdr:#16202A;--hdr-ink:#E6EBF0;--warn:#7A4A00;--warnbg:#F7ECD6;--bad:#A3231A;--badbg:#F6E0DE;--r:4px;--r2:4px;--pad:12px;--fs:14px;--h1:24px;--big:24px;--hw:500}
+.s.nb{--f:"Raleway","Nunito",sans-serif;--hf:var(--f);--bg2:#FBF7EE;--panel:#FFFEFA;--ink2:#2B2A33;--mute2:#5F5C68;--line2:#E4DCCB;--acc:#2B5BA6;--acc-ink:#fff;--soft:#E3EBF7;--bar:#3A6BB8;--hdr:transparent;--hdr-ink:#2B2A33;--warn:#865000;--warnbg:#FCEFD2;--bad:#B23A2E;--badbg:#FBE4E0;--r:10px;--r2:14px;--fs:16px;--h1:30px;--big:30px;--hw:700;
+ background-color:#FBF7EE;background-image:linear-gradient(#E6EDF5 1px,transparent 1px),linear-gradient(90deg,#E6EDF5 1px,transparent 1px);background-size:24px 24px}
+.s.con{--f:"Commissioner",sans-serif;--hf:var(--f);--bg2:#fff;--panel:#fff;--ink2:#000;--mute2:#333;--line2:#000;--acc:#000;--acc-ink:#fff;--soft:#FFD400;--bar:#555;--hdr:#000;--hdr-ink:#fff;--warn:#000;--warnbg:#FFD400;--bad:#000;--badbg:#fff;--r:0;--r2:0;--bw:2px;--fs:16px;--h1:34px;--big:34px;--hw:800}
+
+/* ===== shared screen parts ===== */
+.s h1,.s h2{font-family:var(--hf);font-weight:var(--hw);margin:0;letter-spacing:-.01em;text-wrap:balance}
+.s h1{font-size:var(--h1);line-height:1.15}.s h2{font-size:16px;line-height:1.3}
+.s .n{font-variant-numeric:tabular-nums}.s code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.92em}
+.s .m{color:var(--mute2)}.s .sm{font-size:13px}
+.hd{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;padding:10px 24px;min-height:52px;background:var(--hdr);color:var(--hdr-ink);font-size:14px}
+.swi .hd,.nb .hd{border-bottom:var(--bw) solid var(--line2)}
+.hd b{font-weight:600}.hd .r{margin-left:auto;display:flex;gap:16px;align-items:center}
+.in{max-width:1120px;margin:0 auto;padding:28px 24px 36px}
+.pn{background:var(--panel);border:var(--bw) solid var(--line2);border-radius:var(--r2)}
+.bt{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:var(--r);border:var(--bw) solid var(--line2);background:var(--panel);color:var(--ink2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:background-color .12s ease,border-color .12s ease,transform .1s cubic-bezier(.23,1,.32,1)}
+.bt:hover{border-color:var(--ink2)}.bt:active{transform:scale(.97)}
+.bt.p{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}.bt.p:hover{filter:brightness(.9)}
+.con .bt.p:hover{filter:none;background:#FFD400;color:#000;border-color:#000}
+.s input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:var(--bw) solid color-mix(in srgb,var(--ink2) 45%,transparent);border-radius:var(--r);background:var(--panel);color:var(--ink2);width:100%;transition:border-color .12s ease,box-shadow .12s ease}
+.s input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.con input:focus{border-color:#000;box-shadow:0 0 0 4px #FFD400}
+.s :focus-visible{outline:2px solid var(--acc);outline-offset:2px}.con :focus-visible{outline:3px solid #000;box-shadow:0 0 0 6px #FFD400}
+.s label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:var(--r)}
+.badge svg{flex:none}
+.b-i{background:color-mix(in srgb,var(--ink2) 8%,transparent);color:var(--ink2)}.b-w{background:var(--warnbg);color:var(--warn)}.b-s{background:var(--badbg);color:var(--bad)}
+.con .b-s{border:2px solid #000}.con .b-i{background:#fff;border:1px solid #000}
+
+/* login */
+.lg{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:40px 80px;align-items:start}
+.lg form{display:grid;gap:16px}.lg ol{margin:0;padding-left:20px;display:grid;gap:10px}
+.swi .lg h1{font-size:56px;line-height:1}
+.nb .lg form{background:var(--panel);border:var(--bw) solid var(--line2);border-radius:var(--r2);padding:24px}
+.nb .lg aside{background:var(--panel);border-radius:var(--r2);padding:20px;border:var(--bw) solid var(--line2)}
+.lab .lg form,.lab .lg aside{background:var(--panel);border:1px solid var(--line2);border-radius:var(--r2);padding:16px}
+.err{display:flex;gap:8px;padding:10px 12px;border-radius:var(--r);background:var(--badbg);color:var(--bad);font-size:14px;animation:in .18s cubic-bezier(.23,1,.32,1)}
+.con .err{border:2px solid #000;background:#FFD400;color:#000}
+
+/* attempt */
+.at{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;align-items:start}
+.q{position:relative;overflow:hidden;padding:22px 26px 26px;display:grid;gap:18px}
+.wm{position:absolute;inset:-60% -30%;transform:rotate(-18deg);display:flex;flex-direction:column;justify-content:space-around;pointer-events:none;color:color-mix(in srgb,var(--ink2) 8%,transparent);font-size:14px;white-space:nowrap}
+.cells{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;list-style:none;margin:0;padding:0}
+.cells li{height:36px;display:flex;align-items:center;justify-content:center;font-size:13px;border-radius:var(--r);border:1px solid color-mix(in srgb,var(--ink2) 30%,transparent);color:var(--mute2)}
+.cells .d{background:var(--ink2);border-color:var(--ink2);color:var(--panel)}
+.cells .c{border:2px solid var(--acc);color:var(--acc);font-weight:600;background:var(--panel)}
+.con .cells .c{background:#FFD400;border:2px solid #000;color:#000}
+.timer{font-size:28px;font-weight:500;line-height:1}
+.swi .timer{font-size:44px;font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{width:64px;min-height:52px;font:inherit;font-weight:600;font-size:16px;border-radius:var(--r);border:var(--bw) solid color-mix(in srgb,var(--ink2) 40%,transparent);background:var(--panel);cursor:pointer;color:var(--ink2);transition:background-color .12s ease,transform .1s cubic-bezier(.23,1,.32,1)}
+.opt:active{transform:scale(.97)}.opt[aria-checked=true]{background:var(--ink2);color:var(--panel);border-color:var(--ink2)}
+.con .opt[aria-checked=true]{background:#FFD400;color:#000;border:3px solid #000}
+.log li{display:flex;gap:10px;font-size:13px}
+
+/* results */
+.stats{display:flex;flex-wrap:wrap;gap:12px 40px}
+.stats b{display:block;font-size:var(--big);font-weight:var(--hw);line-height:1.1;font-family:var(--hf)}
+.swi .stats b{font-family:var(--f)}
+.charts{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 40px;padding:20px}
+.hist{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--ink2)}
+.hist div{flex:1;height:100%;display:flex;align-items:flex-end;position:relative}
+.hist i{width:100%;background:var(--bar);border-radius:4px 4px 0 0;transform-origin:bottom;animation:gy .5s cubic-bezier(.23,1,.32,1) backwards}
+.hist div:hover i{filter:brightness(.82)}.con .hist div:hover i{background:#FFD400;filter:none;outline:2px solid #000}
+.hist span{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translate(-50%,3px);opacity:0;background:var(--ink2);color:var(--panel);font-size:12px;padding:3px 7px;border-radius:var(--r);white-space:nowrap;pointer-events:none;transition:opacity .12s ease,transform .12s ease}
+.hist div:hover span{opacity:1;transform:translate(-50%,0)}
+.xl{display:flex;gap:2px;font-size:11px;color:var(--mute2)}.xl span{flex:1;text-align:center}
+.pq{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.pq li{display:grid;grid-template-columns:34px minmax(0,1fr) 40px 64px;gap:8px;align-items:center;font-size:12px}
+.pq em{height:10px;background:color-mix(in srgb,var(--ink2) 9%,transparent);position:relative;border-radius:var(--r)}
+.pq em i{position:absolute;inset:0 auto 0 0;background:var(--bar);border-radius:0 4px 4px 0;transform-origin:left;animation:gx .5s cubic-bezier(.23,1,.32,1) backwards}
+.tb{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.tb th{text-align:left;font-size:12px;font-weight:600;color:var(--mute2);padding:9px 12px;border-bottom:var(--bw) solid var(--line2);white-space:nowrap}
+.tb td{padding:9px 12px;border-bottom:1px solid color-mix(in srgb,var(--line2) 70%,transparent);vertical-align:top}
+.tb tr:last-child td{border-bottom:0}.tb .rt{text-align:right}
+.tb tbody tr{transition:background-color .12s ease}.tb tbody tr:hover{background:color-mix(in srgb,var(--ink2) 4%,transparent)}
+.tb tr.sel{background:var(--soft)}.tb tr.sel button{font-weight:600}
+.lab .tb td,.lab .tb th{padding:6px 10px}
+.pick{font:inherit;background:none;border:0;padding:0;color:var(--acc);cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--acc) 35%,transparent);text-underline-offset:3px}
+.con .pick{color:#000;text-decoration-color:#000}
+.swap{animation:in .2s cubic-bezier(.23,1,.32,1)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}@keyframes gy{from{transform:scaleY(0)}}@keyframes gx{from{transform:scaleX(0)}}
+@media(max-width:760px){.lg,.at,.charts{grid-template-columns:minmax(0,1fr)}.swi .lg h1{font-size:40px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}.hist i,.pq em i{animation:none}.swap,.err{animation:fade .15s ease-out}.stage{transition:opacity .1s}}
+@keyframes fade{from{opacity:0}}
+</style>
+</head>
+<body>
+<header class="top">
+<h1>Стили интерфейса</h1>
+<div class="seg" role="group" aria-label="Стиль" id="styles"></div>
+<div class="seg" role="group" aria-label="Экран" id="modes"></div>
+</header>
+<div class="wrap">
+<section class="about" id="about"></section>
+<div class="stage" id="stage"></div>
+<p class="cap">Данные на экранах примерные.</p>
+</div>
+<script>
+{
+const ST=[
+ {id:'uni',name:'Университет',f:'Literata (заголовки) и Source Sans 3 (текст)',c:[['Фон','#F5F1E8'],['Панель','#FFFDF8'],['Текст','#23211D'],['Акцент','#1F5135'],['График','#2F6E4B']],d:'Тёплый бумажный фон, тёмно-зелёный акцент вузовской печати, заголовки с засечками. Спокойный и официальный, ближе всего к привычным документам вуза.'},
+ {id:'swi',name:'Швейцарский',f:'Onest, одна гарнитура',c:[['Фон','#FFFFFF'],['Текст','#111111'],['Линии','#E2E2E2'],['Акцент','#C2410C'],['Ошибка','#B3261E']],d:'Белый фон, крупные заголовки и цифры, один оранжевый акцент. Строже всех, главное на экране видно издалека.'},
+ {id:'lab',name:'Лаборатория',f:'Fira Sans, одна гарнитура',c:[['Фон','#E6EBF0'],['Панель','#F7F9FB'],['Текст','#16202A'],['Акцент','#0E6B78'],['График','#1A7F8E']],d:'Холодный серо-голубой, плотные панели, мелкий кегль. Больше всего данных на экране, удобно преподавателю с длинными журналами.'},
+ {id:'nb',name:'Тетрадь',f:'Nunito, одна гарнитура',c:[['Фон','#FBF7EE'],['Клетка','#E6EDF5'],['Текст','#2B2A33'],['Акцент','#2B5BA6'],['Ошибка','#B23A2E']],d:'Клетка по краям страницы, мягкие скругления, цвет шариковой ручки. Самый дружелюбный, снимает напряжение перед тестом.'},
+ {id:'con',name:'Контраст',f:'Commissioner, одна гарнитура',c:[['Фон','#FFFFFF'],['Текст','#000000'],['Рамки','#000000'],['Сигнал','#FFD400'],['График','#555555']],d:'Чёрное на белом, толстые рамки, жёлтый только для сигнала: текущий вопрос, фокус, предупреждение. Лучше всех читается на слабом экране и при солнце.'},
+ {id:'ved',name:'Ведомость',f:'IBM Plex Sans и IBM Plex Mono (только логины)',c:[['Фон','#F3F2EE'],['Текст','#1B1D1F'],['Линии','#D6D4CD'],['Акцент','#1E4E8C'],['График','#2F6BB8']],d:'Текущий вариант, для сравнения. Плотные таблицы и чернильно-синий акцент.'}
+];
+const SC=[['login','Вход'],['attempt','Тест'],['results','Результаты']];
+const S={style:'uni',mode:'all',screen:'attempt',pick:0,sel:0,showErr:false};
+try{const s=JSON.parse(localStorage.getItem('styles-cmp')||'{}');Object.assign(S,s)}catch(e){}
+const $=i=>document.getElementById(i);
+const ic={i:'M6 0a6 6 0 1 0 0 12A6 6 0 0 0 6 0zM5.3 5h1.4v4.5H5.3zm0-2.4h1.4V4H5.3z',w:'M6 .5l5.8 10.5H.2zM5.3 4.3v3.4h1.4V4.3zm0 4.4V10h1.4V8.7z',s:'M3.5 0h5L12 3.5v5L8.5 12h-5L0 8.5v-5zM5.3 2.6v4.6h1.4V2.6zm0 5.6v1.4h1.4V8.2z'};
+const sv=k=>`<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="${ic[k]}" fill="currentColor" fill-rule="evenodd"/></svg>`;
+const badge=k=>`<span class="badge b-${k}">${sv(k)}${{i:'Запись',w:'Внимание',s:'Серьёзно'}[k]}</span>`;
+const hdr=(nav,user)=>`<div class="hd"><b>[НАЗВАНИЕ ВУЗА]</b><span>${nav}</span><span class="r"><span>${user}</span><span>Выйти</span></span></div>`;
+
+function login(){
+ return `${hdr('Заочное отделение','RU · UZ · EN')}<div class="in"><div class="lg">
+<form onsubmit="return false"><h1>Вход</h1>
+${S.showErr?`<div class="err" role="alert">${sv('s')}<span>Неверный логин или пароль. Проверьте раскладку и Caps Lock: логины пишутся латиницей.</span></div>`:''}
+<div><label>Логин</label><input value="karimov.a.zf21" autocomplete="off" ${S.showErr?'aria-invalid="true"':''}></div>
+<div><label>Пароль</label><input type="password" value="zf21-Karimov" autocomplete="off" ${S.showErr?'aria-invalid="true"':''}></div>
+<button type="button" class="bt p" data-act="err">Войти</button>
+<p class="m sm" style="margin:0">Логин и пароль выдаёт преподаватель. Забыли пароль — обратитесь к нему или на кафедру.</p></form>
+<aside><h2 style="margin-bottom:10px">Перед началом теста</h2><ol>
+<li>Тест открывается на весь экран. Выход из него и переключение окна записываются в журнал.</li>
+<li>Копирование, вставка и печать отключены.</li>
+<li>На каждом вопросе стоят ваше ФИО и номер попытки, поэтому по фото экрана видно, чья это попытка.</li>
+<li>Время считает сервер, и перезагрузка страницы таймер не останавливает.</li></ol></aside>
+</div></div>`}
+
+const wmT='Каримов А. Б. · ЗФ-21 · попытка 3 · 18.12.2026 10:41';
+const wm=`<div class="wm" aria-hidden="true">${Array(10).fill(`<div>${Array(4).fill(wmT).join('&#160;&#160;&#160;&#160;')}</div>`).join('')}</div>`;
+function attempt(){
+ const cells=Array.from({length:12},(_,i)=>`<li class="n ${i<4?'d':i===4?'c':''}">${i+1}</li>`).join('');
+ const opts=['A','B','C','D'].map((l,i)=>`<button type="button" role="radio" class="opt" aria-checked="${S.pick===i}" data-opt="${i}">${l}</button>`).join('');
+ return `<div class="hd" style="background:var(--panel);color:var(--ink2);border-bottom:var(--bw) solid var(--line2)"><span><span class="m sm">Высшая математика · Тошматов Б. Р.</span><br><b>Контрольная 2: определённые интегралы</b></span><span class="sm">Вопрос <b class="n">5</b> из 12</span><span class="r"><span style="text-align:right"><span class="m sm">Осталось</span><br><span class="timer n">23:40</span></span><button class="bt" type="button">Завершить тест</button></span></div>
+<div class="in"><div class="at"><section class="pn q">
+<div class="sm m" style="display:flex;justify-content:space-between"><span>Вопрос 5 · один вариант</span><span class="n">6 баллов</span></div>
+<svg viewBox="0 0 760 190" style="width:100%;height:auto" role="img" aria-label="Текст вопроса выводится картинкой">
+<text x="10" y="32" font-size="20" fill="currentColor" style="font-family:var(--f)" rotate="1 -2 0 2 -1 1 -2 2 0 -1 2 -1 1">Какой интеграл равен площади под графиком y = x² на отрезке [0; 2]?</text>
+<text x="24" y="92" font-size="22" fill="currentColor" style="font-family:var(--f)">A)  ∫₀² x² dx</text><text x="400" y="92" font-size="22" fill="currentColor" style="font-family:var(--f)">B)  ∫₀² 2x dx</text>
+<text x="24" y="150" font-size="22" fill="currentColor" style="font-family:var(--f)">C)  x³ / 3</text><text x="400" y="150" font-size="22" fill="currentColor" style="font-family:var(--f)">D)  ∫₀⁴ √x dx</text>
+<path d="M0 60 C 200 10, 480 170, 760 70 M20 170 C 260 120, 520 30, 740 160" fill="none" stroke="currentColor" stroke-opacity=".2"/>
+</svg>
+<div role="radiogroup" aria-label="Вариант ответа" class="opts">${opts}</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center"><button type="button" class="bt p">Ответить и перейти к вопросу 6</button><span class="sm m">Вернуться к прошлым вопросам нельзя.</span></div>
+${wm}</section>
+<aside style="display:grid;gap:22px"><div style="display:grid;gap:8px"><h2>Ход теста</h2><ol class="cells">${cells}</ol><p class="sm m" style="margin:0">Тёмные клетки — отвеченные, в рамке — текущий.</p></div>
+<div style="display:grid;gap:8px"><h2>Записано в журнал</h2><ul class="log" style="list-style:none;margin:0;padding:0;display:grid;gap:6px"><li><span class="n m">10:44:03</span><span>Копирование заблокировано</span></li><li><span class="n m">10:45:30</span><span>Окно неактивно 4 с</span></li></ul></div></aside>
+</div></div>`}
+
+const BINS=[['0–9',0],['10–19',1],['20–29',0],['30–39',2],['40–49',2],['50–59',3],['60–69',5],['70–79',3],['80–89',2],['90–100',1]];
+const PQ=[92,85,78,46,71,38,64,55,29,60,73,41];
+const STU=[
+ {n:'Каримов Азиз Бахтиёрович',t:3,b:64,e:6,c:'Проверено',log:[['10:41:02','i','Попытка начата','Полноэкранный режим включён'],['10:42:15','w','Окно потеряло фокус','Неактивно 4 с'],['10:46:58','s','Нажата PrintScreen','Вопрос затемнён на 1,5 с'],['10:47:12','s','Выход из полноэкранного режима','Вернулся через 9 с'],['10:52:40','w','Перезагрузка страницы','Попытка продолжена'],['11:13:20','i','Попытка сдана','12 из 12 ответов']]},
+ {n:'Абдуллаева Малика Рустамовна',t:1,b:81,e:0,c:'Проверено',log:[['21:08:11','i','Попытка начата','Полноэкранный режим включён'],['21:44:52','i','Попытка сдана','12 из 12 ответов']]},
+ {n:'Сафаров Отабек Иргашевич',t:4,b:47,e:11,c:'Ждёт проверки В12',log:[['22:30:02','w','Признаки DevTools','Окно браузера на 340 px шире страницы'],['22:31:44','s','Слой водяного знака изменён','Слой восстановлен'],['22:33:10','w','Окно потеряло фокус','Неактивно 41 с'],['22:48:30','s','Нет связи','Сервер не получал сигнал 22 с'],['23:10:00','i','Время вышло','Попытка закрыта, 10 из 12 ответов']]},
+ {n:'Нурматов Жасур Олимович',t:0,b:null,e:null,c:'Не начинал',log:[]}];
+function results(){
+ const mx=6;
+ const hist=BINS.map(([l,v],i)=>`<div tabindex="0" aria-label="${l} баллов: ${v} студ."><i style="height:${v/mx*100}%;animation-delay:${i*35}ms"></i><span class="n">${l}: ${v} студ.</span></div>`).join('');
+ const pq=PQ.map((p,i)=>`<li><span class="m n">В${i+1}</span><em><i style="width:${p}%;animation-delay:${150+i*30}ms"></i></em><span class="n" style="text-align:right">${p}%</span><span class="m">${p<40?'Трудный':''}</span></li>`).join('');
+ const rows=STU.map((s,i)=>`<tr class="${S.sel===i?'sel':''}"><td><button class="pick" type="button" data-sel="${i}">${s.n}</button></td><td class="rt n">${s.t}</td><td class="rt n">${s.b??'—'}</td><td class="rt n">${s.e??'—'}</td><td>${s.c}</td></tr>`).join('');
+ const cur=STU[S.sel];
+ const log=logHtml(cur);
+ const _u=cur.log.length?`<table class="tb"><thead><tr><th style="width:14%">Время сервера</th><th style="width:16%">Важность</th><th style="width:32%">Событие</th><th>Подробности</th></tr></thead><tbody>${cur.log.map(([t,k,w,d])=>`<tr><td class="n">${t}</td><td>${badge(k)}</td><td>${w}</td><td class="m">${d}</td></tr>`).join('')}</tbody></table>`
+  :`<div style="padding:20px"><b>Попыток нет, журнал пуст</b><p class="m" style="margin:4px 0 12px">Логин выдан 01.12.2026, входов не было. Возможно, студент потерял пароль.</p><button class="bt" type="button">Сбросить пароль</button></div>`;
+ return `${hdr('Группы и тесты · Результаты','Тошматов Б. Р.')}<div class="in" style="display:grid;gap:24px">
+<div style="display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end"><div><p class="sm m" style="margin:0">ЗФ-21</p><h1>Контрольная 2: определённые интегралы</h1><p class="m" style="margin:4px 0 0">Открыт с 15 по 20 декабря 2026, 12 вопросов на 100 баллов.</p></div><span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="bt" type="button">Скачать ведомость</button><button class="bt p" type="button">Проверить ответы (4)</button></span></div>
+<div class="stats"><div><b class="n">19<span class="m" style="font-size:.5em"> / 28</span></b><span class="sm m">Сдали хотя бы раз</span></div><div><b class="n">63</b><span class="sm m">Средний лучший балл</span></div><div><b class="n">47</b><span class="sm m">Попыток всего</span></div><div><b class="n">4</b><span class="sm m">Ждут проверки</span></div></div>
+<div class="pn charts"><figure style="margin:0;display:grid;gap:8px"><figcaption><h2>Сколько студентов в каждом интервале баллов</h2></figcaption><div class="hist">${hist}</div><div class="xl">${BINS.map(b=>`<span class="n">${b[0]}</span>`).join('')}</div></figure>
+<figure style="margin:0;display:grid;gap:8px"><figcaption><h2>Доля верных ответов по вопросам</h2></figcaption><ol class="pq">${pq}</ol></figure></div>
+<div class="pn" style="overflow-x:auto"><table class="tb"><thead><tr><th style="width:40%">ФИО</th><th class="rt">Попыток</th><th class="rt">Лучший балл</th><th class="rt">Записей в журнале</th><th>Проверка</th></tr></thead><tbody>${rows}</tbody></table></div>
+<section style="display:grid;gap:8px"><h2 class="lt">Журнал событий: ${cur.n}</h2><div class="pn swap" style="overflow-x:auto" data-log="1">${log}</div></section>
+</div>`}
+function logHtml(cur){return cur.log.length?`<table class="tb"><thead><tr><th style="width:14%">Время сервера</th><th style="width:16%">Важность</th><th style="width:32%">Событие</th><th>Подробности</th></tr></thead><tbody>${cur.log.map(([t,k,w,d])=>`<tr><td class="n">${t}</td><td>${badge(k)}</td><td>${w}</td><td class="m">${d}</td></tr>`).join('')}</tbody></table>`
+  :`<div style="padding:20px"><b>Попыток нет, журнал пуст</b><p class="m" style="margin:4px 0 12px">Логин выдан 01.12.2026, входов не было. Возможно, студент потерял пароль.</p><button class="bt" type="button">Сбросить пароль</button></div>`}
+const R={login,attempt,results};
+
+function draw(fade){
+ $('styles').innerHTML=`<button type="button" aria-pressed="${S.mode==='all'}" data-mode="all">Все рядом</button>`+ST.map(s=>`<button type="button" aria-pressed="${S.mode==='one'&&S.style===s.id}" data-style="${s.id}">${s.name}</button>`).join('');
+ $('modes').innerHTML=SC.map(([k,n])=>`<button type="button" aria-pressed="${S.screen===k}" data-screen="${k}">${n}</button>`).join('');
+ const st=ST.find(s=>s.id===S.style);
+ if(S.mode==='one'){
+  $('about').innerHTML=`<div><h2>${st.name}</h2><p>${st.d}</p></div><div><div class="sw">${st.c.map(([n,h])=>`<span><i style="background:${h}"></i>${n} ${h}</span>`).join('')}</div><p class="fonts">Шрифты: ${st.f}. Есть кириллица и узбекский знак&nbsp;ʻ (oʻ, gʻ).</p></div>`;
+  $('stage').innerHTML=`<div class="frame s ${st.id}">${R[S.screen]()}</div>`;
+ }else{
+  $('about').innerHTML=`<div><h2>Экран «${SC.find(x=>x[0]===S.screen)[1]}» во всех стилях</h2><p>Нажмите название стиля, чтобы открыть его крупно с палитрой и шрифтами.</p></div>`;
+  $('stage').innerHTML=`<div class="grid">${ST.map(s=>`<figure><figcaption>${s.name}</figcaption><div class="zoom s ${s.id}">${R[S.screen]()}</div></figure>`).join('')}</div>`;
+ }
+ try{localStorage.setItem('styles-cmp',JSON.stringify({style:S.style,mode:S.mode,screen:S.screen}))}catch(e){}
+}
+function go(p){const st=$('stage');st.classList.add('fade');setTimeout(()=>{Object.assign(S,p);draw();st.classList.remove('fade')},120)}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.style)go({style:b.dataset.style,mode:'one'});
+ else if(b.dataset.mode)go({mode:'all'});
+ else if(b.dataset.screen)go({screen:b.dataset.screen});
+ else if(b.dataset.opt){S.pick=+b.dataset.opt;document.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-checked',o.dataset.opt==b.dataset.opt))}
+ else if(b.dataset.sel){S.sel=+b.dataset.sel;const cur=STU[S.sel];
+  document.querySelectorAll('[data-sel]').forEach(x=>x.closest('tr').classList.toggle('sel',+x.dataset.sel===S.sel));
+  document.querySelectorAll('.lt').forEach(h=>h.textContent='Журнал событий: '+cur.n);
+  document.querySelectorAll('[data-log]').forEach(l=>{l.innerHTML=logHtml(cur);l.classList.remove('swap');void l.offsetWidth;l.classList.add('swap')})}
+ else if(b.dataset.act==='err'){S.showErr=!S.showErr;draw()}
+});
+draw();
+}
+</script>
+</body>
+</html>

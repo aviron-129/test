@@ -1,0 +1,44 @@
+<div style="min-height: 100vh; background: #F3F2EE; color: #1B1D1F; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+<header class="hd" style="background: #1B1D1F; color: #F3F2EE; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 8px 24px; min-height: 48px; box-sizing: border-box; font-size: 14px">
+<span style="font-weight: 600">[НАЗВАНИЕ ВУЗА]</span>
+<nav style="display: flex; flex-wrap: wrap; gap: 6px 20px"><a href="Department.dc.html" aria-current="page" style="text-decoration: underline; text-underline-offset: 6px">Преподаватели</a><a href="#">Группы</a><a href="#">Сводка</a></nav>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 14px">
+<span style="color: #D8D6CF">RU · <a href="#">UZ</a> · <a href="#">EN</a></span>
+<span style="color: #D8D6CF">Хасанова Г. М. · руководитель каф. высшей математики</span>
+<a href="Main.dc.html">Выйти</a>
+</div>
+</header>
+<div style="max-width: 1240px; margin: 0 auto; padding: 28px 24px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<div><h1 style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 600">Преподаватели кафедры высшей математики</h1><p style="margin: 2px 0 0; color: #565B61">5 преподавателей, 11 групп, 283 студента</p></div>
+<form style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; background: #fff; border: 1px solid #D6D4CD; border-radius: 8px; padding: 14px 16px">
+<div style="display: flex; flex-direction: column; gap: 4px; flex: 2 1 260px"><label for="fio">ФИО нового преподавателя</label><input id="fio" value="{{fio}}" onChange="{{onFio}}" aria-invalid="{{fioErr}}" placeholder="Фамилия Имя Отчество"><sc-if value="{{showErr}}" hint-placeholder-val="{{ false }}"><span class="err">Введите фамилию и имя.</span></sc-if></div>
+<div style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 180px"><label for="lgn">Логин</label><input id="lgn" class="code" value="{{login}}" readonly="{{ true }}" placeholder="Создаётся из ФИО" style="background: #F7F6F2"></div>
+<button type="button" class="btn btn-p" onClick="{{create}}" style="margin-top: 20px">Создать и выдать пароль</button>
+</form>
+<sc-if value="{{shown}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="{{panelStyle}}">
+<span>Новый пароль для <strong style="font-weight: 600">{{who}}</strong>:</span>
+<span class="code" style="font-size: 16px; font-weight: 500">{{pw}}</span>
+<span style="font-size: 14px; color: #565B61; flex: 1 1 260px">Передайте его преподавателю. Второй раз пароль не покажется, при входе его попросят сменить.</span>
+<button type="button" class="btn" onClick="{{copy}}">{{copyLabel}}</button><button type="button" class="btn btn-q" onClick="{{hide}}">Закрыть</button>
+</div>
+</sc-if>
+<div style="overflow-x: auto"><table class="t" style="min-width: 900px">
+<thead><tr><th scope="col" style="width: 27%">ФИО</th><th scope="col" style="width: 13%">Логин</th><th scope="col" style="width: 8%; text-align: right">Групп</th><th scope="col" style="width: 10%; text-align: right">Студентов</th><th scope="col" style="width: 11%; text-align: right">Открыто тестов</th><th scope="col" style="width: 15%">Последний вход</th><th scope="col" style="width: 16%"><br></th></tr></thead>
+<tbody>
+<sc-for list="{{teachers}}" as="p" hint-placeholder-count="5"><tr><td>{{p.name}}</td><td class="code">{{p.login}}</td><td class="num" style="text-align: right">{{p.groups}}</td><td class="num" style="text-align: right">{{p.studs}}</td><td class="num" style="text-align: right">{{p.tests}}</td><td class="num">{{p.last}}</td><td style="text-align: right"><button type="button" class="btn btn-q" onClick="{{p.reset}}" style="min-height: 32px; font-size: 14px">Сбросить пароль</button></td></tr></sc-for>
+</tbody></table></div>
+<p style="margin: 0; font-size: 14px; color: #565B61">Руководитель кафедры может сбросить пароль своим преподавателям и их студентам. Свой пароль руководителю сбрасывает администратор.</p>
+<section style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Тесты за семестр по группам</h2>
+<div style="overflow-x: auto"><table class="t" style="min-width: 760px">
+<thead><tr><th scope="col" style="width: 14%">Группа</th><th scope="col" style="width: 30%">Преподаватель</th><th scope="col" style="width: 14%; text-align: right">Тестов</th><th scope="col" style="width: 22%; text-align: right">Сдали хотя бы раз</th><th scope="col" style="width: 20%; text-align: right">Средний лучший балл</th></tr></thead>
+<tbody>
+<tr><td class="num">ЗФ-21</td><td>Тошматов Б. Р.</td><td class="num" style="text-align: right">3</td><td class="num" style="text-align: right">23 из 28</td><td class="num" style="text-align: right">68</td></tr>
+<tr><td class="num">ЗФ-22</td><td>Тошматов Б. Р.</td><td class="num" style="text-align: right">3</td><td class="num" style="text-align: right">25 из 31</td><td class="num" style="text-align: right">71</td></tr>
+<tr><td class="num">ЗБ-11</td><td>Юсупова Н. К.</td><td class="num" style="text-align: right">2</td><td class="num" style="text-align: right">14 из 24</td><td class="num" style="text-align: right">59</td></tr>
+<tr><td class="num">ЗМ-31</td><td>Алимов Ш. Т.</td><td class="num" style="text-align: right">2</td><td class="num" style="text-align: right">19 из 19</td><td class="num" style="text-align: right">77</td></tr>
+</tbody></table></div>
+</section>
+</div>
+</div>

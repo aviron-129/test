@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ name }}{% endblock %}
+{% block content %}
+<div class="title-row"><h1>{{ name }}</h1>
+<span class="muted">{{ c.t.n("count-teachers", teachers.len()) }}, {{ c.t.n("count-groups", groups.len()) }}, {{ c.t.n("count-students", students_total) }}</span></div>
+<p><a href="/departments/{{ id }}/subjects">{{ c.t.get("dept-subjects-link") }}</a></p>
+
+<section class="stack">
+<h2>{{ c.t.get("heads-title") }}</h2>
+<div class="tbl-scroll"><table class="t">
+<thead><tr><th scope="col">{{ c.t.get("col-name") }}</th><th scope="col">{{ c.t.get("login-label") }}</th><th scope="col">{{ c.t.get("col-last-login") }}</th><th scope="col"><span class="sr">{{ c.t.get("col-actions") }}</span></th></tr></thead>
+<tbody>
+{% for p in heads %}
+<tr{% if !p.active %} class="blocked"{% endif %}><td>{{ p.name }}{% if !p.active %} <span class="tag">{{ c.t.get("status-blocked") }}</span>{% endif %}</td><td class="code" data-l="{{ c.t.get("login-label") }}">{{ p.login }}</td><td class="num" data-l="{{ c.t.get("col-last-login") }}">{% include "last_login.html" %}</td><td class="r"><div class="row-actions">{% include "person_actions.html" %}</div></td></tr>
+{% endfor %}
+</tbody></table></div>
+{% if is_admin %}
+<form method="post" action="/departments/{{ id }}/heads" class="panel form-row">
+<input type="hidden" name="_csrf" value="{{ c.csrf }}">
+<div class="fld grow2"><label for="hf">{{ c.t.get("head-new-fio") }}</label><input id="hf" name="fio" required placeholder="{{ c.t.get("fio-placeholder") }}"></div>
+<button type="submit" class="btn">{{ c.t.get("create-and-issue") }}</button>
+</form>
+{% else %}
+<p class="muted small">{{ c.t.get("heads-hint") }}</p>
+{% endif %}
+</section>
+
+<section class="stack">
+<h2>{{ c.t.get("teachers-title") }}</h2>
+<form method="post" action="/departments/{{ id }}/teachers" class="panel form-row">
+<input type="hidden" name="_csrf" value="{{ c.csrf }}">
+<div class="fld grow2"><label for="tf">{{ c.t.get("teacher-new-fio") }}</label><input id="tf" name="fio" required placeholder="{{ c.t.get("fio-placeholder") }}" aria-describedby="tf-hint"><span class="hint" id="tf-hint">{{ c.t.get("login-auto-hint") }}</span></div>
+<button type="submit" class="btn btn-p">{{ c.t.get("create-and-issue") }}</button>
+</form>
+{% if teachers.is_empty() %}
+<div class="empty"><strong>{{ c.t.get("teachers-empty") }}</strong></div>
+{% else %}
+<div class="tbl-scroll"><table class="t">
+<thead><tr><th scope="col">{{ c.t.get("col-name") }}</th><th scope="col">{{ c.t.get("login-label") }}</th><th scope="col" class="r">{{ c.t.get("col-groups") }}</th><th scope="col" class="r">{{ c.t.get("col-students") }}</th><th scope="col">{{ c.t.get("col-last-login") }}</th><th scope="col"><span class="sr">{{ c.t.get("col-actions") }}</span></th></tr></thead>
+<tbody>
+{% for tr in teachers %}{% let p = tr.person %}
+<tr{% if !p.active %} class="blocked"{% endif %}><td>{{ p.name }}{% if !p.active %} <span class="tag">{{ c.t.get("status-blocked") }}</span>{% endif %}</td><td class="code" data-l="{{ c.t.get("login-label") }}">{{ p.login }}</td><td class="num r" data-l="{{ c.t.get("col-groups") }}">{{ tr.groups }}</td><td class="num r" data-l="{{ c.t.get("col-students") }}">{{ tr.students }}</td><td class="num" data-l="{{ c.t.get("col-last-login") }}">{% include "last_login.html" %}</td><td class="r"><div class="row-actions">{% include "person_actions.html" %}</div></td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+<p class="muted small">{{ c.t.get("reset-rule-head") }}</p>
+</section>
+
+<section class="stack">
+<h2>{{ c.t.get("dept-groups-title") }}</h2>
+{% if groups.is_empty() %}
+<p class="muted">{{ c.t.get("dept-groups-empty") }}</p>
+{% else %}
+<div class="tbl-scroll"><table class="t">
+<thead><tr><th scope="col">{{ c.t.get("col-group") }}</th><th scope="col">{{ c.t.get("col-owner") }}</th><th scope="col" class="r">{{ c.t.get("col-students") }}</th></tr></thead>
+<tbody>
+{% for g in groups %}<tr><td><a href="/groups/{{ g.id }}" class="strong">{{ g.name }}</a></td><td data-l="{{ c.t.get("col-owner") }}">{{ g.owner }}</td><td class="num r" data-l="{{ c.t.get("col-students") }}">{{ g.students }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endif %}
+</section>
+
+{% if is_admin %}
+<details class="panel">
+<summary>{{ c.t.get("department-rename") }}</summary>
+<form method="post" action="/departments/{{ id }}" class="form-grid">
+<input type="hidden" name="_csrf" value="{{ c.csrf }}">
+<div class="fld grow2"><label for="rn">{{ c.t.get("department-name-ru") }}</label><input id="rn" name="name_ru" value="{{ name_ru }}" required maxlength="200"></div>
+<div class="fld grow2"><label for="ruz">{{ c.t.get("department-name-uz") }} <span class="opt">{{ c.t.get("optional") }}</span></label><input id="ruz" name="name_uz" value="{{ name_uz }}" maxlength="200"></div>
+<div class="fld grow2"><label for="ren">{{ c.t.get("department-name-en") }} <span class="opt">{{ c.t.get("optional") }}</span></label><input id="ren" name="name_en" value="{{ name_en }}" maxlength="200"></div>
+<div class="span-all"><button type="submit" class="btn">{{ c.t.get("save") }}</button> <span class="muted small">{{ c.t.get("department-code") }}: <span class="code">{{ code }}</span></span></div>
+</form>
+</details>
+{% endif %}
+{% endblock %}

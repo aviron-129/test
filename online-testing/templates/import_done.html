@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ c.t.get("imp-done-title") }}{% endblock %}
+{% block content %}
+<h1>{{ c.t.get("imp-done-title") }}</h1>
+<div class="notice" role="status">{{ c.t.n("imp-done-created", created) }}{% if added > 0 %}, {{ c.t.n("imp-done-added", added) }}{% endif %}{% if groups_created > 0 %}, {{ c.t.n("imp-done-groups", groups_created) }}{% endif %}{% if skipped > 0 %}. {{ c.t.n("imp-done-skipped", skipped) }}{% endif %}.</div>
+{% if created > 0 %}
+<div class="pw-panel">
+<span class="pw-who">{{ c.t.get("imp-done-passwords") }}</span>
+<a href="/import/file/{{ file }}" class="btn btn-p" download>{{ c.t.get("imp-download") }}</a>
+<p class="muted pw-hint">{{ c.t.get("imp-done-hint") }}</p>
+</div>
+{% endif %}
+<div class="tbl-scroll"><table class="t">
+<thead><tr><th scope="col">{{ c.t.get("col-name") }}</th><th scope="col">{{ c.t.get("col-group") }}</th><th scope="col">{{ c.t.get("login-label") }}</th><th scope="col">{{ c.t.get("password-label") }}</th></tr></thead>
+<tbody>
+{% for r in rows %}<tr><td>{{ r.name }}</td><td data-l="{{ c.t.get("col-group") }}">{{ r.group }}</td><td class="code" data-l="{{ c.t.get("login-label") }}">{{ r.login }}</td><td class="code" data-l="{{ c.t.get("password-label") }}">{% if r.password.is_empty() %}<span class="muted">{{ c.t.get("imp-note-existing") }}</span>{% else %}{{ r.password }}{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+<p><a href="/groups">{{ c.t.get("imp-to-groups") }}</a></p>
+{% endblock %}

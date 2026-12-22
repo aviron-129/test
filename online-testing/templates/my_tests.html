@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ c.t.get("tests-title") }}{% endblock %}
+{% block content %}
+<h1>{{ c.t.get("tests-title") }}</h1>
+{% if open.is_empty() && upcoming.is_empty() && past.is_empty() %}
+<div class="empty"><strong>{{ c.t.get("tests-empty") }}</strong><p class="muted">{{ c.t.get("tests-empty-hint") }}</p></div>
+{% endif %}
+{% if !open.is_empty() %}
+<section class="stack"><h2>{{ c.t.get("my-open") }}</h2>
+<ul class="cards">
+{% for r in open %}
+<li class="card"><div class="card-main"><a class="card-title" href="/take/{{ r.id }}">{{ r.title }}</a><span class="muted small">{{ r.subject }}{% if let Some(m) = r.limit_min %} · {{ c.t.a("my-limit", "m", m.to_string().as_str()) }}{% endif %}{% if let Some(x) = r.closes %} · {{ c.t.get("my-until") }} <time data-ts="{{ x }}">{{ self.when(x) }}</time>{% endif %}</span></div>
+<div class="card-side">{% if let Some(s) = r.score %}<span class="score num">{{ s }} / {{ r.max }}</span>{% endif %}<a class="btn{% if r.running.is_some() || r.attempts == 0 %} btn-p{% endif %}" href="/take/{{ r.id }}">{% if r.running.is_some() %}{{ c.t.get("my-continue") }}{% else if r.attempts > 0 %}{{ c.t.get("my-again") }}{% else %}{{ c.t.get("my-start") }}{% endif %}</a></div></li>
+{% endfor %}
+</ul></section>
+{% endif %}
+{% if !upcoming.is_empty() %}
+<section class="stack"><h2>{{ c.t.get("my-upcoming") }}</h2>
+<ul class="cards">
+{% for r in upcoming %}
+<li class="card"><div class="card-main"><span class="card-title">{{ r.title }}</span><span class="muted small">{{ r.subject }}{% if let Some(o) = r.opens %} · {{ c.t.get("my-from") }} <time data-ts="{{ o }}">{{ self.when(o) }}</time>{% endif %}</span></div></li>
+{% endfor %}
+</ul></section>
+{% endif %}
+{% if !past.is_empty() %}
+<section class="stack"><h2>{{ c.t.get("my-past") }}</h2>
+<ul class="cards">
+{% for r in past %}
+<li class="card"><div class="card-main"><a class="card-title" href="/take/{{ r.id }}">{{ r.title }}</a><span class="muted small">{{ r.subject }} · {{ c.t.n("my-attempts", r.attempts) }}</span></div>
+<div class="card-side">{% if let Some(s) = r.score %}<span class="score num">{{ s }} / {{ r.max }}</span>{% if r.pending %} <span class="tag">{{ c.t.get("my-pending") }}</span>{% endif %}{% else %}<span class="muted">—</span>{% endif %}</div></li>
+{% endfor %}
+</ul></section>
+{% endif %}
+{% endblock %}

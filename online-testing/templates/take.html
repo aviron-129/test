@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="title-row"><h1>{{ title }}</h1><span class="muted"><a href="/tests">{{ c.t.get("tests-title") }}</a> · {{ subject }}</span></div>
+<dl class="facts">
+<dt>{{ c.t.get("take-time") }}</dt><dd>{% if let Some(m) = limit_min %}{{ c.t.a("my-limit", "m", m.to_string().as_str()) }}{% else %}{{ c.t.get("take-no-limit") }}{% endif %}</dd>
+<dt>{{ c.t.get("take-until") }}</dt><dd>{% if let Some(x) = closes %}<time data-ts="{{ x }}">{{ self.when(x) }}</time>{% else %}{{ c.t.get("test-always") }}{% endif %}</dd>
+<dt>{{ c.t.get("test-max") }}</dt><dd class="num">{{ max }}</dd>
+<dt>{{ c.t.get("take-counted") }}</dt><dd>{% if rule_last %}{{ c.t.get("test-rule-last") }}{% else %}{{ c.t.get("test-rule-best") }}{% endif %}{% if let Some(s) = score %}: <strong class="num">{{ s }}</strong>{% endif %}</dd>
+</dl>
+{% if open || running.is_some() %}
+<section class="panel stack rules">
+<h2 class="h3">{{ c.t.get("take-rules") }}</h2>
+<ul>
+<li>{{ c.t.get("take-rule-1") }}</li>
+<li>{{ c.t.get("take-rule-2") }}</li>
+<li>{{ c.t.get("take-rule-3") }}</li>
+<li>{{ c.t.get("take-rule-4") }}</li>
+</ul>
+<p class="muted small">{{ c.t.get("take-rule-honest") }}</p>
+{% if mobile_blocked && running.is_none() %}
+<p class="alert">{{ c.t.get("take-err-mobile") }}</p>
+{% else %}
+<form method="post" action="/take/{{ id }}/start"><input type="hidden" name="_csrf" value="{{ c.csrf }}"><button type="submit" class="btn btn-p btn-lg" data-fullscreen>{% if running.is_some() %}{{ c.t.get("my-continue") }}{% else %}{{ c.t.get("my-start") }}{% endif %}</button></form>
+{% endif %}
+</section>
+{% else %}
+<p class="notice">{{ c.t.get("take-closed") }}</p>
+{% endif %}
+{% if !attempts.is_empty() %}
+<section class="stack"><h2>{{ c.t.get("take-history") }}</h2>
+<div class="tbl-scroll"><table class="t">
+<thead><tr><th scope="col">№</th><th scope="col">{{ c.t.get("att-status") }}</th><th scope="col">{{ c.t.get("att-score") }}</th><th scope="col">{{ c.t.get("att-finished") }}</th></tr></thead>
+<tbody>{% for a in attempts %}<tr><td class="num"><a href="/attempt/{{ a.id }}/result">{{ a.no }}</a></td><td data-l="{{ c.t.get("att-status") }}">{{ c.t.get(format!("att-st-{}", a.status).as_str()) }}{% if a.pending > 0 %} <span class="tag">{{ c.t.get("my-pending") }}</span>{% endif %}</td><td class="num" data-l="{{ c.t.get("att-score") }}">{{ a.score }}</td><td class="num" data-l="{{ c.t.get("att-finished") }}">{% if let Some(f) = a.finished %}<time data-ts="{{ f }}">{{ self.when(f) }}</time>{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% endif %}
+{% endblock %}

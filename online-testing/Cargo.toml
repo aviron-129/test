@@ -1,0 +1,44 @@
+[package]
+name = "zaochka-test"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+argon2 = "0.6.0"
+askama = "0.16.1"
+axum = { version = "0.8", features = ["multipart"] }
+calamine = "0.40.0"
+csv = "1.4.0"
+encoding_rs = "0.8.44"
+fluent-bundle = "0.16.0"
+getrandom = "0.3"
+imagesize = "0.15.0"
+jpeg-encoder = "0.7.1"
+resvg = { version = "0.51.0", default-features = false, features = ["text", "fontdb", "raster-images"] }
+rusqlite = { version = "0.44.0", features = ["bundled", "functions"] }
+rust_xlsxwriter = { version = "0.106.0", default-features = false }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+serde_urlencoded = "0.7.1"
+sha2 = "0.11.3"
+subtle = "2.6.1"
+tokio = { version = "1.54.2", features = ["rt-multi-thread", "macros", "net", "signal", "time", "fs"] }
+tower-http = { version = "0.7.1", features = ["trace", "request-id", "util"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+ttf-parser = "0.25.1"
+unic-langid = "0.9.6"
+
+[dev-dependencies]
+http-body-util = "0.1.5"
+tempfile = "3.27.0"
+tower = { version = "0.5.3", features = ["util"] }
+
+# argon2 в отладочной сборке считает хэш секундами; тесты от этого тормозят.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

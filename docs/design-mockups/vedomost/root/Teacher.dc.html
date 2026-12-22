@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Преподаватель: группы и тесты</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#F3F2EE;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2{letter-spacing:-0.012em;text-wrap:balance}p{text-wrap:pretty}
+a{color:#1E4E8C;text-decoration-color:rgba(30,78,140,.35);text-underline-offset:3px;transition:color .12s,text-decoration-color .12s}a:hover{color:#163B6A;text-decoration-color:currentColor}
+.hd a{color:#F3F2EE;text-decoration:none}.hd a:hover{color:#fff;text-decoration:underline}
+.btn{font:inherit;font-weight:500;min-height:40px;padding:0 16px;border:1px solid #8E8C84;border-radius:6px;background:#fff;color:#1B1D1F;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;white-space:nowrap;transition:background-color .12s ease,border-color .12s ease,color .12s ease,transform .1s cubic-bezier(.23,1,.32,1)}
+.btn:hover{background:#ECEBE6;border-color:#565B61;color:#1B1D1F}.btn:active{transform:scale(.97)}.btn[disabled]{opacity:.55;cursor:default;transform:none}
+.btn-p{background:#1E4E8C;border-color:#1E4E8C;color:#fff}.btn-p:hover{background:#163B6A;border-color:#163B6A;color:#fff}
+.btn-q{border-color:transparent;background:transparent;color:#1E4E8C}.btn-q:hover{background:#E3EAF4;color:#163B6A}
+:focus-visible{outline:2px solid #1E4E8C;outline-offset:2px}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;background:#fff;border:1px solid #D6D4CD;border-radius:8px}
+.t th{font-weight:500;text-align:left;color:#565B61;font-size:12px;padding:10px 12px 8px;border-bottom:1px solid #D6D4CD;white-space:nowrap}
+.t td{padding:10px 12px;border-bottom:1px solid #E8E6E0;vertical-align:top;transition:background-color .12s}
+.t tbody tr:last-child td{border-bottom:0}.t tbody tr:hover td{background:#F7F6F2}
+.num{font-variant-numeric:tabular-nums}.code{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.93em}
+input,select,textarea{font:inherit;color:#1B1D1F;background:#fff;border:1px solid #8E8C84;border-radius:6px;min-height:40px;padding:0 10px;box-sizing:border-box;transition:border-color .12s,box-shadow .12s}
+input:hover,select:hover,textarea:hover{border-color:#45494E}input:focus,select:focus,textarea:focus{outline:none;border-color:#1E4E8C;box-shadow:0 0 0 3px rgba(30,78,140,.18)}
+input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#A3231A;box-shadow:0 0 0 3px rgba(163,35,26,.12)}
+input::placeholder,textarea::placeholder{color:#6B6F74}
+label{font-size:12px;font-weight:500;color:#45494E}.err{font-size:13px;color:#A3231A;animation:fadein .16s ease-out}
+@keyframes fadein{from{opacity:0}}@keyframes rise{from{opacity:0;transform:translateY(10px)}}@keyframes riseB{from{opacity:0;transform:translateY(10px)}}
+@keyframes drop{from{opacity:0;transform:translateY(-10px) scale(.98)}}@keyframes slidein{from{transform:translateX(100%)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.5}}
+.swapA{animation:rise .2s cubic-bezier(.23,1,.32,1)}.swapB{animation:riseB .2s cubic-bezier(.23,1,.32,1)}.drop{animation:drop .18s cubic-bezier(.23,1,.32,1)}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;box-sizing:border-box}
+.skel{background:#E8E6E0;height:12px;animation:pulse 1.1s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.swapA,.swapB,.drop,.err{animation:fadein .15s ease-out!important}.btn:active{transform:none}*{transition-duration:.01ms!important}.bar .fill,.hb{animation:none!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F3F2EE; color: #1B1D1F; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+<header class="hd" style="background: #1B1D1F; color: #F3F2EE; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 8px 24px; min-height: 48px; box-sizing: border-box; font-size: 14px">
+<span style="font-weight: 600">[НАЗВАНИЕ ВУЗА]</span>
+<nav style="display: flex; flex-wrap: wrap; gap: 6px 20px"><a href="Teacher.dc.html" aria-current="page" style="text-decoration: underline; text-underline-offset: 6px">Группы и тесты</a><a href="Results.dc.html">Результаты</a></nav>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 14px">
+<span style="color: #D8D6CF">RU · <a href="#">UZ</a> · <a href="#">EN</a></span>
+<span style="color: #D8D6CF">Тошматов Б. Р. · каф. высшей математики</span>
+<a href="Main.dc.html">Выйти</a>
+</div>
+</header>
+<div style="max-width: 1240px; margin: 0 auto; padding: 28px 24px 48px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<aside style="flex: 1 1 220px; max-width: 260px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 14px; font-weight: 600">Мои группы</h2><a href="#" style="font-size: 14px">Добавить группу</a></div>
+<ul style="list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid #D6D4CD; border-radius: 8px">
+<li><a href="Teacher.dc.html" aria-current="true" style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; background: #1B1D1F; color: #F3F2EE; text-decoration: none"><span><strong style="font-weight: 600">ЗФ-21</strong><br><span style="font-size: 12px; color: #C9C7C0">Экономика, 2 курс</span></span><span class="num">28</span></a></li>
+<li><a href="Teacher.dc.html" style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; color: #1B1D1F; text-decoration: none; border-bottom: 1px solid #E4E2DC"><span><strong style="font-weight: 600">ЗФ-22</strong><br><span style="font-size: 12px; color: #565B61">Экономика, 2 курс</span></span><span class="num" style="color: #565B61">31</span></a></li>
+<li><a href="Teacher.dc.html" style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; color: #1B1D1F; text-decoration: none; border-bottom: 1px solid #E4E2DC"><span><strong style="font-weight: 600">ЗБ-11</strong><br><span style="font-size: 12px; color: #565B61">Бухучёт, 1 курс</span></span><span class="num" style="color: #565B61">24</span></a></li>
+<li><a href="Teacher.dc.html" style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; color: #1B1D1F; text-decoration: none; border-bottom: 1px solid #E4E2DC"><span><strong style="font-weight: 600">ЗМ-31</strong><br><span style="font-size: 12px; color: #565B61">Менеджмент, 3 курс</span></span><span class="num" style="color: #565B61">19</span></a></li>
+</ul>
+</aside>
+<main style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px">
+<div><h1 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 600">ЗФ-21</h1><p style="margin: 2px 0 0; color: #565B61">28 студентов, экономика, 2 курс. Предмет — высшая математика</p></div>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px"><a class="btn btn-p" href="TestEdit.dc.html">Новый тест</a></div>
+</div>
+<section style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Тесты группы</h2>
+<div style="overflow-x: auto"><table class="t" style="min-width: 820px">
+<thead><tr><th scope="col" style="width: 31%">Тест</th><th scope="col" style="width: 8%; text-align: right">Вопросов</th><th scope="col" style="width: 18%">Окно доступа</th><th scope="col" style="width: 9%">Время</th><th scope="col" style="width: 9%">Сдали</th><th scope="col" style="width: 13%">Ждут проверки</th><th scope="col" style="width: 12%">Статус</th></tr></thead>
+<tbody>
+<tr><td><a href="Results.dc.html" style="font-weight: 500">Контрольная 2: определённые интегралы</a></td><td class="num" style="text-align: right">12</td><td class="num">15.12–20.12.2026</td><td class="num">40 мин</td><td class="num">19 / 28</td><td><a href="Results.dc.html">Проверить 4</a></td><td><span style="display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 2px; background: #E3EAF4; color: #163B6A; border: 1px solid #E3EAF4">Открыт</span></td></tr>
+<tr><td><a href="Results.dc.html" style="font-weight: 500">Контрольная 1: производные</a></td><td class="num" style="text-align: right">15</td><td class="num">01.11–10.11.2026</td><td class="num">40 мин</td><td class="num">27 / 28</td><td><span style="color: #565B61">0</span></td><td><span style="display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 2px; background: #ECEBE6; color: #565B61; border: 1px solid #ECEBE6">Закрыт</span></td></tr>
+<tr><td><a href="TestEdit.dc.html" style="font-weight: 500">Пробный экзамен, 1 семестр</a></td><td class="num" style="text-align: right">30</td><td class="num">27.12–28.12.2026</td><td class="num">90 мин</td><td class="num"><span style="color: #565B61">—</span></td><td><span style="color: #565B61">—</span></td><td><span style="display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 2px; background: #fff; color: #565B61; border: 1px solid #8E8C84">Запланирован</span></td></tr>
+<tr><td><a href="TestEdit.dc.html" style="font-weight: 500">Контрольная 3: числовые ряды</a></td><td class="num" style="text-align: right">10</td><td class="num"><span style="color: #565B61">Не задано</span></td><td class="num">45 мин</td><td class="num"><span style="color: #565B61">—</span></td><td><span style="color: #565B61">—</span></td><td><span style="display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 2px; background: #fff; color: #565B61; border: 1px dashed #8E8C84">Черновик</span></td></tr>
+</tbody></table></div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Студенты <span class="num" style="font-weight: 400; color: #565B61">28</span></h2>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" class="btn" onClick="{{toggleAdd}}" aria-expanded="{{addOpenFlag}}">Добавить студента</button>
+<button type="button" class="btn">Загрузить из CSV</button>
+<button type="button" class="btn">Распечатать логины</button>
+</div>
+</div>
+<sc-if value="{{addOpen}}" hint-placeholder-val="{{ false }}">
+<div class="drop" style="background: #fff; border: 1px solid #1B1D1F; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px; flex: 2 1 280px"><label for="nf">ФИО студента</label><input id="nf" value="{{fio}}" onChange="{{onFio}}" aria-invalid="{{fioErr}}" placeholder="Фамилия Имя Отчество"><sc-if value="{{showFioErr}}" hint-placeholder-val="{{ false }}"><span class="err">Введите фамилию и имя.</span></sc-if></div>
+<div style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 200px"><label for="nl">Логин</label><input id="nl" class="code" value="{{login}}" readonly="{{ true }}" style="background: #F7F6F2"><span style="font-size: 12px; color: #565B61">Собирается из ФИО и группы</span></div>
+<div style="display: flex; gap: 8px; padding-top: 20px"><button type="button" class="btn btn-p" onClick="{{create}}">Создать</button><button type="button" class="btn btn-q" onClick="{{toggleAdd}}">Не добавлять</button></div>
+</div>
+<sc-if value="{{created}}" hint-placeholder-val="{{ false }}"><div class="drop" role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 10px 12px; background: #E3F0E5; color: #1F4D2A; font-size: 14px"><span>{{createdName}}: пароль для первого входа</span><span class="code" style="font-size: 16px; font-weight: 500">{{pw}}</span><span style="font-size: 14px">Второй раз он не покажется. При входе студент сменит его.</span></div></sc-if>
+</div>
+</sc-if>
+<div style="overflow-x: auto"><table class="t" style="min-width: 820px">
+<thead><tr><th scope="col" style="width: 30%">ФИО</th><th scope="col" style="width: 19%">Логин</th><th scope="col" style="width: 17%">Последний вход</th><th scope="col" style="width: 9%; text-align: right">Попыток</th><th scope="col" style="width: 10%; text-align: right">Ср. балл</th><th scope="col" style="width: 15%"><br></th></tr></thead>
+<tbody>
+<tr><td>Каримов Азиз Бахтиёрович</td><td class="code">karimov.a.zf21</td><td class="num">18.12.2026 10:41</td><td class="num" style="text-align: right">9</td><td class="num" style="text-align: right">64</td><td style="text-align: right"><button type="button" class="btn btn-q" style="min-height: 32px; font-size: 14px">Сбросить пароль</button></td></tr>
+<tr><td>Абдуллаева Малика Рустамовна</td><td class="code">abdullaeva.m.zf21</td><td class="num">17.12.2026 21:08</td><td class="num" style="text-align: right">4</td><td class="num" style="text-align: right">81</td><td style="text-align: right"><button type="button" class="btn btn-q" style="min-height: 32px; font-size: 14px">Сбросить пароль</button></td></tr>
+<tr><td>Ким Виктор Сергеевич</td><td class="code">kim.v.zf21</td><td class="num">16.12.2026 19:55</td><td class="num" style="text-align: right">2</td><td class="num" style="text-align: right">58</td><td style="text-align: right"><button type="button" class="btn btn-q" style="min-height: 32px; font-size: 14px">Сбросить пароль</button></td></tr>
+<tr><td>Нурматов Жасур Олимович</td><td class="code">nurmatov.j.zf21</td><td class="num">—</td><td class="num" style="text-align: right">0</td><td class="num" style="text-align: right">—</td><td style="text-align: right"><button type="button" class="btn btn-q" style="min-height: 32px; font-size: 14px">Сбросить пароль</button></td></tr>
+<tr><td>Расулова Дилноза Ахмедовна</td><td class="code">rasulova.d.zf21</td><td class="num">18.12.2026 08:12</td><td class="num" style="text-align: right">6</td><td class="num" style="text-align: right">92</td><td style="text-align: right"><button type="button" class="btn btn-q" style="min-height: 32px; font-size: 14px">Сбросить пароль</button></td></tr>
+<tr><td>Сафаров Отабек Иргашевич</td><td class="code">safarov.o.zf21</td><td class="num">12.12.2026 22:30</td><td class="num" style="text-align: right">3</td><td class="num" style="text-align: right">47</td><td style="text-align: right"><button type="button" class="btn btn-q" style="min-height: 32px; font-size: 14px">Сбросить пароль</button></td></tr>
+</tbody></table></div>
+<p style="margin: 0; font-size: 14px; color: #565B61">Показаны 6 из 28. <a href="#">Показать всех</a>. Новый пароль показывается один раз, при входе студент сменит его.</p>
+</section>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":970}}'>
+const TR = { а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'yo',ж:'j',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'sh',ъ:'',ы:'i',ь:'',э:'e',ю:'yu',я:'ya',ў:'o',қ:'q',ғ:'g',ҳ:'h' };
+const lat = (w) => w.toLowerCase().split('').map((c) => TR[c] ?? c).join('').replace(/[^a-z]/g, '');
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { addOpen: false, fio: '', tried: false, created: '' }; }
+  renderVals() {
+    const s = this.state; const parts = s.fio.trim().split(/\s+/).filter(Boolean);
+    const login = parts.length ? lat(parts[0]) + (parts[1] ? '.' + lat(parts[1])[0] : '') + '.zf21' : '';
+    const bad = parts.length < 2;
+    return {
+      addOpen: s.addOpen, addOpenFlag: s.addOpen ? 'true' : 'false',
+      toggleAdd: () => this.setState({ addOpen: !s.addOpen, tried: false, created: '' }),
+      fio: s.fio, onFio: (e) => this.setState({ fio: e.target.value, created: '' }), login,
+      showFioErr: s.tried && bad, fioErr: s.tried && bad ? 'true' : 'false',
+      create: () => bad ? this.setState({ tried: true }) : this.setState({ created: parts.slice(0, 2).join(' '), fio: '', tried: false }),
+      created: !!s.created, createdName: s.created, pw: 'r8T-wq2-Lm5'
+    };
+  }
+}
+</script>
+</body>
+</html>

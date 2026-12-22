@@ -1,0 +1,8 @@
+{
+  "name": "zaochka-mathjax",
+  "private": true,
+  "description": "LaTeX → SVG для сервера онлайн-тестирования",
+  "dependencies": {
+    "mathjax-full": "3.2.2"
+  }
+}
